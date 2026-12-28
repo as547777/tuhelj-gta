@@ -58,11 +58,13 @@ function creekMeshes(scene){ if(!CREEK.on) return; const S=CREEK.S, N=CREEK.N, T
   const idx=[]; for(let i=0;i<N-1;i++) for(let k=0;k<nk-1;k++){ const a=i*nk+k, b=a+1, c=a+nk, d=c+1; idx.push(a,b,c,b,d,c); }
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3)); g.setIndex(idx); g.computeVertexNormals();
   { const nr=g.attributes.normal; for(let i=0;i<N;i++) for(const k of [0,nk-1]){ const o=i*nk+k; const tn=terrainNormal(pos[o*3],pos[o*3+2]); nr.setXYZ(o,tn[0],tn[1],tn[2]); } }
-  const gm=makeTerrainMaterial(); gm.polygonOffset=true; gm.polygonOffsetFactor=-1; gm.polygonOffsetUnits=-2; const ground=new THREE.Mesh(g,gm); ground.receiveShadow=true; ground.matrixAutoUpdate=false; scene.add(ground);
+  if(NAT.ok){ const A=new Float32Array(N*nk*3); for(let i=0;i<N;i++){ const [tx,tz]=tang(i); for(let k=0;k<nk;k++){ const o=(i*nk+k)*3, out=Math.sign(ks[k]||1)*Math.max(6,Math.abs(ks[k])), e=smooth(2.2,3.5,Math.abs(ks[k])), q=out*(1-e)+ks[k]*e; A[o]=S[i][0]-tz*q; A[o+1]=S[i][1]+tx*q; A[o+2]=pos[o+1]-CREEK.lev[i]; } } g.setAttribute('aG',new THREE.BufferAttribute(A,3)); }
+  const gm=NAT.ok?creekGroundMat():makeTerrainMaterial(); gm.polygonOffset=true; gm.polygonOffsetFactor=-1; gm.polygonOffsetUnits=-2; const ground=new THREE.Mesh(g,gm); ground.receiveShadow=true; ground.matrixAutoUpdate=false; scene.add(ground);
   // water: the width at the water line found on the profile
-  const wpos=[], wuv=[], widx=[]; let sAcc=0; for(let i=0;i<N;i++){ if(i) sAcc+=Math.hypot(S[i][0]-S[i-1][0],S[i][1]-S[i-1][1]); const [tx,tz]=tang(i); const nx=-tz, nz=tx; const hc=_gh0(S[i][0],S[i][1]); const dep=Math.max(0,hc-CREEK.bed[i]); const wl=CREEK.lev[i];
+  const half=[]; const wpos=[], wuv=[], widx=[]; let sAcc=0; for(let i=0;i<N;i++){ if(i) sAcc+=Math.hypot(S[i][0]-S[i-1][0],S[i][1]-S[i-1][1]); const [tx,tz]=tang(i); const nx=-tz, nz=tx; const hc=_gh0(S[i][0],S[i][1]); const dep=Math.max(0,hc-CREEK.bed[i]); const wl=CREEK.lev[i];
     let hw=0.35; if(dep>0.4){ const target=1-(wl-CREEK.bed[i])/dep; let lo=CREEK.Bh*0.5, hi=T+0.5; for(let it=0;it<18;it++){ const mid=(lo+hi)/2; const f=1-smooth(CREEK.Bh,T+0.5,mid); if(f>1-target) lo=mid; else hi=mid; } hw=Math.max(0.35,lo+0.08); }
-    for(const sd of [-1,1]){ wpos.push(S[i][0]+nx*hw*sd, wl, S[i][1]+nz*hw*sd); wuv.push(sd<0?0:1, (CREEK.up0?sAcc:-sAcc)/3.2); } if(i){ const b=(i-1)*2; widx.push(b,b+1,b+2,b+1,b+3,b+2); } }
+    half.push(hw); for(const sd of [-1,1]){ wpos.push(S[i][0]+nx*hw*sd, wl, S[i][1]+nz*hw*sd); wuv.push(sd<0?0:1, (CREEK.up0?sAcc:-sAcc)/3.2); } if(i){ const b=(i-1)*2; widx.push(b,b+1,b+2,b+1,b+3,b+2); } }
+  if(NAT.ok){ creekWaterMesh(scene,half); creekScatter(scene); } else {
   const wg=new THREE.BufferGeometry(); wg.setAttribute('position',new THREE.Float32BufferAttribute(wpos,3)); wg.setAttribute('uv',new THREE.Float32BufferAttribute(wuv,2)); wg.setIndex(widx); wg.computeVertexNormals();
   const nt=TEX.waterN?TEX.waterN.clone():null; if(nt){ nt.wrapS=nt.wrapT=THREE.RepeatWrapping; nt.needsUpdate=true; }
   const wm=new THREE.MeshStandardMaterial({color:0x5b6a52,roughness:0.05,metalness:0.15,normalMap:nt,normalScale:new THREE.Vector2(0.55,0.55),transparent:true,opacity:0.86,envMapIntensity:1.3,depthWrite:false,side:THREE.DoubleSide});
@@ -70,7 +72,7 @@ function creekMeshes(scene){ if(!CREEK.on) return; const S=CREEK.S, N=CREEK.N, T
   // stones on the bed and tufts of grass on the banks
   { const R=mulberry32(808); const cs=new ChunkSet(); for(let i=2;i<N-2;i+=2){ if(R()<0.55) continue; const [tx,tz]=tang(i); const nx=-tz, nz=tx; const o=(R()-0.5)*0.7; const x=S[i][0]+nx*o, z=S[i][1]+nz*o; if(creekOnDeck(x,z)) continue; const y=creekChannelH(x,z,_gh0(x,z)); const G=cs.get('stonem',x,z); const r=0.08+R()*0.16; G.box(frame(x,z,R()*3,y-0.05),-r,r,0,r*0.9,-r*0.8,r*0.8,lin(R()<0.5?'#8b8578':'#6f6a60'),0.6);
       if(R()<0.6){ for(const sd of [-1,1]){ const o2=(T-0.2+R()*0.5)*sd; const bx=S[i][0]+nx*o2, bz=S[i][1]+nz*o2; if(creekOnDeck(bx,bz)) continue; const by=creekChannelH(bx,bz,_gh0(bx,bz)); const H2=cs.get('hedge',bx,bz); lathe(H2,frame(bx,bz,R()*3,by-0.05),[[0.32,0],[0.26,0.35],[0.12,0.62],[0,0.7]],7,lin(R()<0.5?'#5e7f3a':'#6f8a40')); } } }
-    for(const m of cs.meshes(GAME.bm)) scene.add(m); }
+    for(const m of cs.meshes(GAME.bm)) scene.add(m); } }
   // bridges: concrete deck under the road, wing walls in the channel, blue railings on both sides (Street View)
   { const cs=new ChunkSet(); const BLUE=lin('#2f63b8'), CON=lin('#b9b6ae');
     for(const c of CREEK.cross){ const [ctx,ctz]=tang(c.i); const sinT=Math.abs(ctx*c.rz-ctz*c.rx); const span=(T+0.9)/Math.max(0.45,sinT); const half=c.w/2+c.m; const a=Math.atan2(c.rz,c.rx); const ry=_gh0(c.x,c.z); const f=frame(c.x,c.z,a,0);
@@ -82,7 +84,7 @@ function creekMeshes(scene){ if(!CREEK.on) return; const S=CREEK.S, N=CREEK.N, T
       // wing walls along the banks under the deck
       for(const sd of [-1,1]){ const wx=c.x+(-ctz)*sd*(T-0.15), wz=c.z+ctx*sd*(T-0.15); const wf=frame(wx,wz,Math.atan2(ctz,ctx),0); const by=CREEK.bed[c.i]; const L2=half/Math.max(0.45,sinT)+0.6; G.box(wf,-L2,L2,by-0.2,ry-0.5,-0.18,0.18,CON,0.8); } }
     for(const m of cs.meshes(GAME.bm)) scene.add(m); } }
-function creekTick(dt){ if(CREEK.wtex){ CREEK.wtex.offset.y-=dt*0.32; } }
+function creekTick(dt){ if(NAT.ok) creekLookTick(dt); if(CREEK.wtex){ CREEK.wtex.offset.y-=dt*0.32; } }
 
 // a line of alders and willows along the creek where it runs through open fields (as along every Zagorje brook)
 function creekRiparian(){ const S=CREEK.S, R=mulberry32(4242); const col=[0x5f8a3c,0x6f9646,0x557f38,0x7a9a4a];

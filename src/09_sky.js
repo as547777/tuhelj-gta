@@ -66,6 +66,8 @@ function updateSun(p){ const d=SKY.dir; const sun=SKY.sun; // snap to shadow tex
   const base=new THREE.Vector3().addScaledVector(_sr,a).addScaledVector(_su,b).addScaledVector(fwd,c);
   sun.target.position.copy(base); sun.position.copy(base).addScaledVector(d,400); sun.target.updateMatrixWorld(); }
 function buildWater(scene){
+  if(NAT.ok){ for(const w of WATER){ if(/Pristav/.test(w.n||'')) continue; const S=resample(smoothCorners(w.P,4,2),2); if(S.length<2) continue; const T=tangents(S), wd=/Horvatska/.test(w.n||'')?2.4:1.5; const h=S.map((p,i)=>Math.min(getHeight(p[0],p[1]),getHeight(p[0]-T[i][1]*wd/2,p[1]+T[i][0]*wd/2),getHeight(p[0]+T[i][1]*wd/2,p[1]-T[i][0]*wd/2))+0.12); const dn=h[0]>=h[h.length-1]?1:-1; for(let i=1;i<h.length;i++) h[i]=Math.min(h[i],h[i-1]+0.05);
+      const rows=S.map((p,i)=>({x:p[0],y:h[i],z:p[1],tx:T[i][0]*dn,tz:T[i][1]*dn,hw:wd/2,l:p[2]*dn,rf:creekRif(i*2)*0.7,sh:1,dep:o=>0.45*(1-Math.pow(Math.abs(o)/(wd/2),2))})); if(dn<0) rows.reverse(); const m=new THREE.Mesh(waterStrip(rows,5),creekWaterMat()); m.receiveShadow=true; m.renderOrder=2; m.matrixAutoUpdate=false; scene.add(m); SKY.water=m.material; } return; }
   const gb=new GB(); const C=new THREE.Color(1,1,1);
   for(const w of WATER){ if(/Pristav/.test(w.n||'')) continue; const P=smoothCorners(w.P,4,2); const S=resample(P,2); if(S.length<2) continue; const T=tangents(S); const wd=w.n&&/Horvatska/.test(w.n)?2.4:1.5;
     let prevY=null; const rows=S.map((p,i)=>{ let y=Math.min(getHeight(p[0],p[1]),getHeight(p[0]-T[i][1]*wd/2,p[1]+T[i][0]*wd/2),getHeight(p[0]+T[i][1]*wd/2,p[1]-T[i][0]*wd/2))+0.12; if(prevY!==null) y=Math.min(y,prevY+0.05); prevY=y; return [[p[0]-T[i][1]*wd/2,y,p[1]+T[i][0]*wd/2],[p[0]+T[i][1]*wd/2,y,p[1]-T[i][0]*wd/2],p[2]]; });

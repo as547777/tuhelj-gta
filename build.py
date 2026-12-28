@@ -65,7 +65,7 @@ kbd{font-family:var(--sans);font-weight:700;font-size:11.5px;background:var(--ch
 #mini{position:fixed;right:16px;top:calc(16px + env(safe-area-inset-top,0px));width:168px;height:168px;border-radius:50%;box-shadow:0 8px 30px rgba(0,0,0,.35)}
 #hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;flex-wrap:wrap;justify-content:center;font-size:12px;color:rgba(255,255,255,.9)}
 #hint span{background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:6px 10px;border-radius:999px;border:1px solid var(--line)}
-#dot{position:fixed;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:0 0 3px rgba(0,0,0,.6)}
+#dot{position:fixed;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:0 0 3px rgba(0,0,0,.6)} body.onman.armed #dot{background:#ff3b30;width:6px;height:6px;margin:-3px 0 0 -3px}
 #toast{position:fixed;left:50%;top:calc(22px + env(safe-area-inset-top,0px));transform:translate(-50%,-10px);background:var(--panel-strong);padding:9px 16px;border-radius:999px;font-size:13.5px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:40;border:1px solid var(--line)}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 /* pause */

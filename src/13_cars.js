@@ -199,17 +199,20 @@ function buildCars(scene){
   for(const v of DRIVE){ freeSpot(v); poseVehicle(v); }
 }
 
-function carCollide(p,r,y){ for(const o of BHASH.near(p.x,p.z)){ if(o.hl<0.32&&o.hw<0.32) continue; if(y!==undefined && (y>o.y1+0.3 || y<o.y0-2)) continue; const dx=p.x-o.cx, dz=p.z-o.cz; let lx=dx*o.c+dz*o.s, lz=-dx*o.s+dz*o.c; const px=o.hl+r-Math.abs(lx), pz=o.hw+r-Math.abs(lz);
+function carCollide(p,r,y){ for(const o of BHASH.near(p.x,p.z)){ if(o.hl<0.32&&o.hw<0.32&&o.y1-o.y0<3) continue; /* low garden posts only: lamp and power poles stop a car */ if(y!==undefined && (y>o.y1+0.3 || y<o.y0-2)) continue; const dx=p.x-o.cx, dz=p.z-o.cz; let lx=dx*o.c+dz*o.s, lz=-dx*o.s+dz*o.c; const px=o.hl+r-Math.abs(lx), pz=o.hw+r-Math.abs(lz);
     if(px>0 && pz>0){ if(px<pz) lx+=Math.sign(lx||1)*px; else lz+=Math.sign(lz||1)*pz; p.x=o.cx+lx*o.c-lz*o.s; p.z=o.cz+lx*o.s+lz*o.c; } } }
 function vehicleCollide(v,fx,fz,damp){ const s=v.st; const rr=v.wid*0.46; let sx=0, sz=0, n=0; const TR=VEG.trunks?VEG.trunks.filter(t=>Math.abs(t[0]-s.x)<v.len+3&&Math.abs(t[1]-s.z)<v.len+3):[];
+  const V0=Math.abs(s.v||0), PE=v===PLAYER.driving&&V0<7?allPeople().filter(o=>!o.A.dead&&o.A.group.visible&&!(o.A.seatT&&GAME.time-o.A.seatT<0.5)&&Math.abs(o.A.group.position.x-s.x)<v.len&&Math.abs(o.A.group.position.z-s.z)<v.len&&Math.abs(o.A.group.position.y-s.y)<2):[];
+  const others=(q,o,w,l)=>{ const ox=-Math.sin(o.yaw||0), oz=-Math.cos(o.yaw||0), m=(w+v.wid)*0.47; let hit=false; for(const u of l>2.5?[-0.32,0,0.32]:[0]){ const cx=o.x+ox*l*u, cz=o.z+oz*l*u, dx=q.x-cx, dz=q.z-cz, d=Math.hypot(dx,dz); if(d<m&&d>1e-4){ q.x=cx+dx/d*m; q.z=cz+dz/d*m; hit=true; } } return hit; }; /* the whole length of the other car, not just its middle */
   for(let it=0;it<3;it++){ let mx=0, mz=0, hits=0;
     for(const t of [-0.36,0,0.36]){ const p={x:s.x+fx*v.len*t, z:s.z+fz*v.len*t}; const q={x:p.x,z:p.z}; carCollide(q,rr,s.y+0.6);
       for(const [tx,tz,tr] of TR){ const ddx=q.x-tx, ddz=q.z-tz, dd=Math.hypot(ddx,ddz), m=tr+rr*0.8; if(dd<m&&dd>1e-4){ q.x=tx+ddx/dd*m; q.z=tz+ddz/dd*m; } }
-      for(const o of DRIVE){ if(o===v) continue; const ddx=q.x-o.st.x, ddz=q.z-o.st.z, dd=Math.hypot(ddx,ddz), m=(o.wid+v.wid)*0.5; if(dd<m&&dd>1e-4){ q.x=o.st.x+ddx/dd*m; q.z=o.st.z+ddz/dd*m; } }
-      for(const T of aiCars()){ if(T.v===v) continue; const o=T.st; const ddx=q.x-o.x, ddz=q.z-o.z, dd=Math.hypot(ddx,ddz), m=(T.v.wid+v.wid)*0.5; if(dd<m&&dd>1e-4){ q.x=o.x+ddx/dd*m; q.z=o.z+ddz/dd*m; carBump(v,T); } }
+      for(const o of DRIVE){ if(o===v) continue; if(Math.abs(q.x-o.st.x)<9&&Math.abs(q.z-o.st.z)<9) others(q,o.st,o.wid,o.len||4); }
+      for(const P of PE){ const c=P.A.group.position, dx=q.x-c.x, dz=q.z-c.z, d=Math.hypot(dx,dz), m=rr+0.25; if(d<m&&d>1e-4){ q.x=c.x+dx/d*m; q.z=c.z+dz/d*m; if(V0>1.5&&GAME.time>(v._hey||0)){ v._hey=GAME.time+4; try{ bubble(P.A,['Pazi kud voziš!','Hej, polako!','Jesi normalan?!'][Math.floor(Math.random()*3)],2.2); }catch(e){} } } }
+      for(const T of aiCars()){ if(T.v===v) continue; const o=T.st; if(Math.abs(q.x-o.x)<9&&Math.abs(q.z-o.z)<9&&others(q,o,T.v.wid,T.v.len||4)) carBump(v,T); }
       const ddx=q.x-p.x, ddz=q.z-p.z; if(Math.abs(ddx)+Math.abs(ddz)>1e-4){ mx+=ddx; mz+=ddz; hits++; } }
     if(!hits) break; s.x+=mx/hits; s.z+=mz/hits; sx+=mx/hits; sz+=mz/hits; n++; }
-  if(n && damp){ const pl=Math.hypot(sx,sz); if(pl>1e-4){ const into=(fx*sx+fz*sz)/pl*Math.sign(s.v); if(into<-0.2) s.v*=Math.max(0.15,1+into*0.85*Math.min(1,pl*8)); else s.v*=0.985; } }
+  if(n && damp){ const pl=Math.hypot(sx,sz); if(pl>1e-4){ const into=(fx*sx+fz*sz)/pl*Math.sign(s.v); if(into<-0.2) s.v*=Math.max(0.15,1+into*0.85*Math.min(1,pl*8)); else s.v*=0.985; } if(v===PLAYER.driving&&V0-Math.abs(s.v)>2.2&&GAME.time>(v._bumpT||0)){ v._bumpT=GAME.time+0.5; crashSound(Math.min(1,(V0-Math.abs(s.v))/12)); if(V0>9) COMBAT.shake=Math.max(COMBAT.shake||0,0.35); } }
   return n>0; }
 function freeSpot(v){ const s=v.st; const fx=-Math.sin(s.yaw), fz=-Math.cos(s.yaw); for(let k=0;k<8;k++){ if(!vehicleCollide(v,fx,fz,false)) break; } }
 

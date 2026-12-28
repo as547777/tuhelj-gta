@@ -299,3 +299,11 @@ Web igra u three.js r159 (bez bundlera). Svi moduli iz `src/` spajaju se u JEDAN
 - Zastoj na pocetku igre: SVA svjetla moraju postojati prije pripreme materijala (`lightsInit`, `fxInit`), a priprema (`12_main.js`, `ttWarm`) mora ici za `POST.rt`, inace se sve slaze ponovno u prvom kadru.
 - Mjerenje: uvijek samo JEDAN testni preglednik (`tools/drzi.py stop`, pa provjeri da je port 9333 slobodan). Nakupljeni preglednici su jednom pokvarili sva mjerenja.
 
+### Runda 5: potok i mehanika (28. 12. 2026.)
+- `34a_creekwater.js`: voda Pristavčice i Horvatske (tok, odsjaj obale, dubina, pjena na brzacima), šljunak, šaš, trska, kamenje, zvuk po udaljenosti.
+- `63_solid.js`: igrač se odbija od svih vozila (kutija `vehBox`) i ljudi (krug; nakon ~1,2 s guranja može se provući), auto u pokretu ga ruši; kamera se digne iznad krova auta umjesto da ide kroz njega (kamion: `tpsFree`).
+- `13_cars.js` (`vehicleCollide`): auto staje na lampama i stupovima, na cijeloj dužini drugog auta i na ljudima (ispod 7 m/s; brže i dalje gazi).
+- `64_aim.js`: `shootRay` po točnim kutijama, `holdGun` (kundak u ramenu, obraz uz kundak, prsti oko drške; bez ciljanja puška je spuštena), cijev gleda u točku pod nišanom (`AIM.pt`), zoom `AIM.mag` / `AIM.lim`: kotačić, + i −, na mobitelu gumbi `.zbtn`; snajper 2,5-16×, daljina u metrima, disanje (Shift ili čučanj smiruje).
+- `26_tps.js`: pištolj je bio okrenut naopako, ispravljeno.
+- Provjera pogodaka: mora biti čista linija do mete (inače metak staje na zidu ili brdu i test lažno kaže 0/8).
+- `tools/drzi.py` se sad sam ugasi kad se zatvori preglednik (prije su ostajali procesi).

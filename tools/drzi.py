@@ -9,7 +9,7 @@ async def serve(port):
         c = await b.new_context(viewport={'width': 1280, 'height': 720})
         for n, q in [x for x in (('novo', ''), ('staro', '&stari')) if not os.environ.get('SAMO') or os.environ['SAMO'] == x[0]]:  # SAMO=novo opens just one
             pg = await c.new_page(); pg.on('pageerror', lambda e: print('PAGEERROR', str(e)[:300], flush=True)); await pg.goto(f'http://localhost:{port}/index.html?dev{q}#{n}'); await pg.evaluate("Promise.race([devReady(),new Promise(r=>setTimeout(r,90000))])"); print('spremno', n, flush=True)
-        await b.wait_for_event('disconnected', timeout=0) if hasattr(b, 'wait_for_event') else await asyncio.sleep(3600)
+        while b.is_connected(): await asyncio.sleep(1)  # ends itself when the browser is closed
 async def ask(name, f, shot):
     async with async_playwright() as p:
         b = await p.chromium.connect_over_cdp(f'http://127.0.0.1:{CDP}')

@@ -24,7 +24,7 @@ applyCamera=function(cam){ if(!tpsActive()){ _fpApplyCamera(cam); return; }
     const piv=new THREE.Vector3(P.pos.x,P.pos.y+1.05,P.pos.z); const want=new THREE.Vector3(P.pos.x+ox*2.1-fz*0.5,P.pos.y+1.35,P.pos.z+oz*2.1+fx*0.5); const fr=tpsFree(piv,want); cam.position.lerpVectors(piv,want,Math.max(0.45,fr*0.95)); cam.lookAt(P.pos.x-fz*0.35,P.pos.y+1.0,P.pos.z+fx*0.35); return; }
   const pitch=clamp(P.pitch,-1.15,0.95);
   const indoor=!!INSIDE||floorAt(P.pos.x,P.pos.z)>getHeight(P.pos.x,P.pos.z)+0.4; TPS.indoor=indoor;
-  let dist=lerp(lerp(2.55,2.05,a),1.2,k), side=lerp(lerp(0.36,0.52,a),0.6,k), up=lerp(0.16,0.1,k);
+  let dist=lerp(lerp(2.55,2.05,a),1.0,k), side=lerp(lerp(0.36,0.52,a),0.5,k), up=lerp(0.16,0.12,k);
   if(indoor){ dist=Math.min(dist,lerp(2.2,1.25,k)); side=Math.min(side,0.45); }
   if(dead){ dist=4.2; side=0; up=0.9; }
   const piv=_tv.set(P.pos.x,(TPS.ys!==undefined&&P.ground?TPS.ys:P.pos.y)+(dead?0.4:1.6-0.55*TPS.ck),P.pos.z);
@@ -50,7 +50,7 @@ function tpsTick(dt){ TPS.dt=dt; const C=COMBAT, act=tpsActive(); TPS.ck=(TPS.ck
   if(!act){ TPS.hasMuzzle=false; for(const k in TPS.guns) TPS.guns[k].visible=false; if(!PLAYER.driving&&!PLAYER.riding&&ME_AV&&!PLAYER.heli) ME_AV.group.visible=false; return; }
   const A=meAvatar(), P=PLAYER; A.group.visible=TPS.cur>0.7||C.dead; for(const bp of A.body) bp.visible=true; if(A.sprite) A.sprite.visible=false;
   const hs=Math.hypot(P.vel.x,P.vel.z); if(C.dead){ P.yaw+=dt*0.22; P.pitch+=(-0.5-P.pitch)*Math.min(1,dt*1.5); }
-  let want=TPS.face; if(armed||C.ads) want=P.yaw; else if(hs>0.6) want=faceYaw(P.vel.x,P.vel.z);
+  let want=TPS.face; if(armed||C.ads) want=P.yaw-(TPS.blade||0); else if(hs>0.6) want=faceYaw(P.vel.x,P.vel.z);
   TPS.face=angLerp(TPS.face,want,Math.min(1,dt*(armed?16:10)));
   // steps and kerbs: ease the body up instead of popping (falling stays instant)
   if(TPS.ys===undefined||Math.abs(P.pos.y-TPS.ys)>1.2||!P.ground) TPS.ys=P.pos.y; else TPS.ys+=(P.pos.y-TPS.ys)*Math.min(1,dt*(P.pos.y>TPS.ys?11:20));
@@ -66,7 +66,7 @@ const GUN_HOLD=[ // per weapon: model key, grip offset along the barrel (m, + = 
   {k:'Pistol',f:0.035,u:0.045,two:true,pistol:true}, {k:'Shotgun',f:0.22,u:0.035,two:true}];
 function makeHeldGun(i){ const H=GUN_HOLD[i]; if(!H) return null; const W=MODELS.gltf.weapons; let inner=null, len=0.6;
   if(H.k==='bazooka'){ inner=bazookaModel(); len=1.1; }
-  else if(W&&W[H.k]){ inner=W[H.k].scene.clone(true); const b=new THREE.Box3().setFromObject(inner); if(H.k==='Pistol'){ inner.rotation.y=-Math.PI/2; len=b.max.x-b.min.x; } else len=b.max.z-b.min.z; }
+  else if(W&&W[H.k]){ inner=W[H.k].scene.clone(true); const b=new THREE.Box3().setFromObject(inner); if(H.k==='Pistol'){ inner.rotation.y=Math.PI/2; /* it was held backwards */ len=b.max.x-b.min.x; } else len=b.max.z-b.min.z; }
   else { inner=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.09,H.pistol?0.2:0.8),new THREE.MeshStandardMaterial({color:0x222426,metalness:0.8,roughness:0.35})); len=H.pistol?0.2:0.8; }
   const g=new THREE.Group(); g.add(inner); inner.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.frustumCulled=false; if(o.material&&!o.material.userData.gunfix){ o.material=gunMaterial(o.material); } } }); g.userData.len=len; g.userData.glb=!!(W&&W[H.k])||H.k==='bazooka'; g.visible=false; GAME.scene.add(g); return g; }
 function tpsGun(i){ const H=GUN_HOLD[i]; if(!H) return null; const have=TPS.guns[H.k]; if(have&&(have.userData.glb||!MODELS.gltf.weapons)) return have; if(have){ GAME.scene.remove(have); } return TPS.guns[H.k]=makeHeldGun(i); }
