@@ -174,7 +174,7 @@ function statueColumn(cs,x,z){ const y=getHeight(x,z); const f=frame(x,z,0.3); c
   addCollider(x,z,0.3,3.2,3.2,y-1,y+8);
   // low stone planter with flowers round the column; the square around it is asphalt (photoPaving)
   { const P=cs.get('stonem',x,z), Hd=cs.get('hedge',x,z); for(let k=0;k<12;k++){ const a0=k/12*TAU, a1=(k+1)/12*TAU; const R=2.7; const m=[(Math.cos(a0)+Math.cos(a1))/2*R,(Math.sin(a0)+Math.sin(a1))/2*R]; P.box(frame(x+m[0],z+m[1],(a0+a1)/2+Math.PI/2,y),-R*0.27,R*0.27,-0.3,0.38,-0.12,0.12,lin('#bdb7aa'),0.6); }
-    for(let k=0;k<26;k++){ const a=k/26*TAU*3.1, r=1.75+((k*37)%10)/10*0.75; const px=x+Math.cos(a)*r, pz=z+Math.sin(a)*r; lathe(Hd,frame(px,pz,a,y+0.22),[[0.16,0],[0.14,0.16],[0,0.22]],6,lin(k%3===0?'#d8344a':k%3===1?'#e9b81a':'#4f7d34')); } }
+    for(let k=0;k<26;k++){ const a=k/26*TAU*3.1, r=1.75+((k*37)%10)/10*0.75; const px=x+Math.cos(a)*r, pz=z+Math.sin(a)*r; if(NAT.ok){ plantAster(px,y+0.18,pz,0.42,900+k,k%3===0?new THREE.Color(1.3,0.5,0.42):k%3===1?new THREE.Color(1.45,1.5,0.3):null); continue; } lathe(Hd,frame(px,pz,a,y+0.22),[[0.16,0],[0.14,0.16],[0,0.22]],6,lin(k%3===0?'#d8344a':k%3===1?'#e9b81a':'#4f7d34')); } }
   LANDMARKS.column={x:x+8,z:z-6,look:[x,z]};
 }
 const LANDMARKS={};

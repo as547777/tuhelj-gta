@@ -280,3 +280,6 @@ Web igra u three.js r159 (bez bundlera). Svi moduli iz `src/` spajaju se u JEDAN
 - 07a_nature.js + assets/nature (paket models/nature.js, radi ga `tools/make_nature.py`): krošnje od grana s fotografiranim lišćem (Poly Haven CC0), jele, vrbe, astre, bršljan; daleka stabla su jedna karta sa slikom pravog stabla (bakeImpostors) umjesto 3 kugle
 - teren i ceste imaju normal mape; trava (GPU vlati) se nije vidjela od listopada jer ju je 47_perf.js skrivao — popravljeno; maskPaved() miče travu s popločenog
 - `?stari` u adresi = stari izgled; `tools/usporedi.py` slika prije/poslije i mjeri brzinu, `tools/mobitel.py` provjera mobitela
+- kuće: žbuka, crijep i cokl su fotografske teksture s reljefom (natureHouses), šljunak i beton toplije boje, sunce toplije, cvijeće na trgu
+- STARA GREŠKA popravljena: setTimeOfDay je klonirao nebo zajedno s pomakom na igrača, pa je nakon prvih 8 s igre svjetlo s neba (scene.environment) bilo crno
+- 47_perf.js skriva i srednje dijelove kad su daleko (pola manje crtanja); `tools/drzi.py` drži otvoren testni preglednik za brza mjerenja

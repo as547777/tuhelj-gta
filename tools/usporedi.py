@@ -2,7 +2,7 @@
   python tools/usporedi.py <port> <out dir> <name> [?query]   (serve test/ first: launch config "tuhelj-test")"""
 import asyncio, sys, os, time
 from playwright.async_api import async_playwright
-port, out, name = sys.argv[1:4]; q = sys.argv[4] if len(sys.argv) > 4 else ''
+port, out, name = sys.argv[1:4]; q = sys.argv[4] if len(sys.argv) > 4 else ''; ONLY = os.environ.get('MJESTA', '').split()  # e.g. MJESTA='kuca livada'
 os.makedirs(out, exist_ok=True)
 SH = {  # name: camera x, height, z, look x, look height, look z (heights above ground)
  'kuca': "[PHOTO.lamp[0]-7,1.7,PHOTO.lamp[1]+4,-300,8,-2]",
@@ -23,6 +23,7 @@ async def main():
         print(name, 'loaded', round(time.time() - t, 1), 's', await pg.evaluate("GAME.renderer.getContext().getParameter(37446)+' q='+GAME.q+' nature='+(typeof NAT!=='undefined'&&NAT.ok)+' trees='+TREES.n"), flush=True)
         await pg.evaluate("()=>{ const s=document.getElementById('start'); if(s) s.style.display='none'; document.querySelectorAll('body>*').forEach(e=>{ if(e.id!=='view') e.style.visibility='hidden'; }); GAME.started=true; GAME.paused=false; PLAYER.enabled=false; }")
         for k, v in SH.items():
+            if ONLY and k not in ONLY: continue
             r = await pg.evaluate("""async(v)=>{ const c=eval(v); teleport(c[0],c[2],c[3],c[5]); CAMG(...c); const w=()=>new Promise(r=>requestAnimationFrame(r)); GAME.renderer.shadowMap.needsUpdate=true; for(let i=0;i<14;i++) await w();
               const gl=GAME.renderer.getContext(), px=new Uint8Array(4); gl.finish(); const t=performance.now(); let n=0; while(performance.now()-t<900){ await w(); gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px); n++; } const ms=(performance.now()-t)/n; const i=GAME.renderer.info.render; return ms.toFixed(1)+' ms'; }""", v)
             await pg.screenshot(path=os.path.join(out, f'{k}_{name}.jpg'), quality=88, type='jpeg'); print(' ', k, r, flush=True)

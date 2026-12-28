@@ -4,10 +4,10 @@ const GAME={perf:{ema:16,t:0},basePR:1,started:false,paused:false,time:0,hour:16
 function VW(){ const v=document.getElementById('view'); const w=v?v.clientWidth:0; return w>0?w:innerWidth; }
 function VH(){ const v=document.getElementById('view'); const h=v?v.clientHeight:0; return h>0?h:innerHeight; }
 const START={x:-395,z:6,look:[-300,-2]};
-const GRASSN=[5000,11000,30000];
+const GRASSN=[5000,10000,20000];
 function detectQuality(){ if(GAME.qPref!==undefined) return GAME.qPref; if(!GAME.touch) return 2;  const mem=navigator.deviceMemory||4, cores=navigator.hardwareConcurrency||4; return (mem<=3||cores<=4)?0:1; } // phones: medium (or low on weak ones); the frame-time governor in the loop trims resolution further
 function setQuality(q){ GAME.q=q; const r=GAME.renderer; r.setPixelRatio(q===0?(GAME.touch?Math.min(devicePixelRatio,1.0):Math.min(devicePixelRatio,1)*0.85):q===1?Math.min(devicePixelRatio,1.25):Math.min(devicePixelRatio,GAME.touch?1.8:1.75)); r.setSize(VW(),VH());
-  GAME.basePR=r.getPixelRatio(); SKY.setShadowQuality(q); { const mts=Math.min(r.capabilities.maxTextureSize||4096,GAME.ios?2048:8192); if(SKY.sun.shadow.mapSize.x>mts){ SKY.sun.shadow.mapSize.set(mts,mts); } } if(q>=1&&!GAME.touch) setupPost(r); else { disposePost(); POST.enabled=false; } /* phones: draw straight to the screen with hardware anti-aliasing (smooth edges, faster than the post chain) */ if(VEG.grass) VEG.grass.geometry.instanceCount=GRASSN[q]; for(const m of VEG.far){ m.count=Math.max(1,Math.floor(m.userData.full*(NAT.ok?[1,1,1]:GAME.touch?[0.35,0.5,0.6]:[0.55,0.75,0.85])[q])); } VEG.uniforms.uLodR.value=[80,110,145][q]; VEG.lastRebuild.set(1e9,0,1e9); }
+  GAME.basePR=r.getPixelRatio(); SKY.setShadowQuality(q); { const mts=Math.min(r.capabilities.maxTextureSize||4096,GAME.ios?2048:8192); if(SKY.sun.shadow.mapSize.x>mts){ SKY.sun.shadow.mapSize.set(mts,mts); } } if(q>=1&&!GAME.touch) setupPost(r); else { disposePost(); POST.enabled=false; } /* phones: draw straight to the screen with hardware anti-aliasing (smooth edges, faster than the post chain) */ if(VEG.grass) VEG.grass.geometry.instanceCount=GRASSN[q]; for(const m of VEG.far){ m.count=Math.max(1,Math.floor(m.userData.full*(NAT.ok?[1,1,1]:GAME.touch?[0.35,0.5,0.6]:[0.55,0.75,0.85])[q])); } VEG.uniforms.uLodR.value=(NAT.ok?[50,65,95]:[80,110,145])[q]; VEG.lastRebuild.set(1e9,0,1e9); }
 async function main(){
   setTimeout(()=>{ try{ startModelPacks(); }catch(e){ console.warn('modeli',e); } },0);
   const step=async(f,l)=>{ UI.progress(f,l); await yieldFrame(); await yieldFrame(); };
@@ -44,7 +44,7 @@ async function main(){
   await step(0.66,'Oblikujem brežuljke…'); const tmat=makeTerrainMaterial({cut:true}); for(const m of buildTerrainMeshes(tmat)) scene.add(m); try{ creekMeshes(scene); }catch(e){ console.warn('potok-mesh',e); }
   await step(0.72,'Sadim šume i voćnjake…'); placeTrees(); try{ photoTrees(); photoHillWoods(); creekTreeFilter(); pristavaTrees(); }catch(e){ console.warn(e); }
   await step(0.8,'Sadim stabla…'); buildTrees(scene,q); buildCorn(scene); try{ photoWillows(scene); natureFlush(scene); }catch(e){ console.warn(e); }
-  await step(0.88,'Kosim travu…'); try{ maskPaved(); }catch(e){ console.warn('trava',e); } buildGrass(scene,GRASSN[2],GAME.touch?17:24); VEG.grass.geometry.instanceCount=GRASSN[q];
+  await step(0.88,'Kosim travu…'); try{ maskPaved(); }catch(e){ console.warn('trava',e); } buildGrass(scene,GRASSN[2],GAME.touch?17:20); VEG.grass.geometry.instanceCount=GRASSN[q];
   await step(0.92,'Palim sunce…'); buildSky(scene); SKY.setShadowQuality(q); setTimeOfDay(renderer,scene,GAME.hour); buildWater(scene); try{ lightsInit(scene); }catch(e){ console.warn('svjetla',e); }
   await step(0.96,'Crtam kartu…'); buildMapCanvas(); setupMap(); setupMenus();
   setupInput(renderer.domElement,onLock); scene.add(camera); buildViewModels(); buildDrinkMenu(); pkSetup(); renderer.shadowMap.autoUpdate=false; renderer.shadowMap.needsUpdate=true;

@@ -21,7 +21,7 @@ function paverTex(kind){ const S=512, c=cvs(S,S), g=c.getContext('2d'); const R=
     for(let i=0;i<2000;i++){ g.fillStyle='rgba(60,56,48,0.35)'; g.fillRect(R()*S,R()*S,1.5,1.5); } }
   const t=mkTex(c); t.anisotropy=ANISO; return t; }
 const PAVE={};
-function paveMat(kind){ if(!PAVE[kind]) PAVE[kind]=new THREE.MeshStandardMaterial({map:paverTex(kind),roughness:kind==='asphalt'?0.88:0.93,metalness:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}); return PAVE[kind]; }
+function paveMat(kind){ if(!PAVE[kind]) PAVE[kind]=new THREE.MeshStandardMaterial({map:paverTex(kind),...(NAT.ok?{color:{concrete:0xcfc6b6,gravel:0xd6cab4,setts:0xe6dfd2}[kind]||0xffffff}:{}),roughness:kind==='asphalt'?0.88:0.93,metalness:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}); return PAVE[kind]; }
 function onRoadOrWalk(x,z){ const n=nearestRoad(x,z,14); if(!n) return false; const big=n.s.t==='secondary'||n.s.t==='primary'||n.s.t==='tertiary'; return n.d<(big?1.9:0.25); }
 // ground-hugging surface over a polygon (world coords); the grid is aligned to `ang` so straight edges stay straight
 const PAVED=[]; function paveArea(scene,P,kind,o={}){ PAVED.push(P); const st=o.step||0.9, tile=o.tile||3, lift=o.lift||0.045;

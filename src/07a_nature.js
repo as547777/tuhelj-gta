@@ -14,8 +14,14 @@ function natureTextures(){ if(!NAT.ok) return; const S=GAME.touch?512:1024;
   TEX.hedge=mkTex(natCanvas('leafwall',512));
   TEX.grass=mkTex(natCanvas('grass',S),{srgb:false}); TEX.dirt=mkTex(natCanvas('dirt',S),{srgb:false});
   TEX.grassN=mkTex(natCanvas('grass_n',512),{srgb:false}); TEX.dirtN=mkTex(natCanvas('dirt_n',512),{srgb:false});
+  for(const [k,n,rep] of [['plaster','plaster',1],['tiles','rooftile',0.56],['plinth','plinth',1]]){ if(!NAT.img[n]) continue; TEX[k]=mkTex(natCanvas(n,S)); TEX[k+'N']=mkTex(natCanvas(n+'_n',512),{srgb:false}); for(const t of [TEX[k],TEX[k+'N']]) t.repeat.set(rep,rep); }
   TEX.asphalt=mkTex(natCanvas('asphalt',S)); TEX.asphaltOld=mkTex(natCanvas('asphalt',S,'rgba(176,172,164,0.2)')); TEX.asphaltN=mkTex(natCanvas('asphalt_n',512),{srgb:false});
 }
+/* photo relief on the house materials; walls also get broad weather stains so big facades are not one flat colour */
+function natureHouses(m){ if(!NAT.ok) return; const set=(mt,map,n,sc,ro)=>{ if(!mt||!map||!n) return; mt.map=map; mt.normalMap=n; mt.normalScale=new THREE.Vector2(sc,sc); if(ro) mt.roughness=ro; mt.needsUpdate=true; };
+  set(m.wall,TEX.plaster,TEX.plasterN,0.9,0.95); set(m.roof,TEX.tiles,TEX.tilesN,1.3,0.88); set(m.plinth,TEX.plinth,TEX.plinthN,1.0,0.95);
+  if(m.roof) m.roof.color.setRGB(0.74,0.8,0.86); // fired clay, not orange plastic
+  if(m.wall){ m.wall.onBeforeCompile=sh=>{ sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{ float st=texture2D(map,vMapUv*0.13+0.37).g*0.5+texture2D(map,vMapUv*vec2(0.9,0.06)).g*0.5; diffuseColor.rgb*=clamp(1.0+(st/0.74-1.0)*0.38,0.84,1.06); }'); }; m.wall.customProgramCacheKey=()=>'wallstain'; } }
 /* ---- cards: textured quads with a chosen normal direction ---- */
 const CELL_UV=[[0,0.5],[0.5,0.5],[0,0],[0.5,0]]; // atlas cells: 0 broadleaf, 1 fir bough, 2 willow strands, 3 asters
 function cardGeo(cards){ const n=cards.length; const P=new Float32Array(n*12), N=new Float32Array(n*12), U=new Float32Array(n*8), C=new Float32Array(n*12), I=new Uint32Array(n*6); const v=new THREE.Vector3();
@@ -69,7 +75,7 @@ function maskPaved(){ const g=GROUND.painter; if(!g||typeof PAVED==='undefined')
 /* ---- single plants placed by hand (ivy, asters, willows, planted trees) ---- */
 function plantCard(o){ NAT.cards.push(o); }
 function plantLeafBall(x,y,z,R,n,hex,seed,size,flat=0.9){ const col=new THREE.Color(hex); const c=new THREE.Vector3(x,y-R*0.4,z); for(const k of leafShell([[0,0,0,1]],n,size/R,seed,new THREE.Vector3(),-1,1,flat)){ k.p.multiplyScalar(R).add(new THREE.Vector3(x,y,z)); k.w*=R; k.h*=R; k.center=c; k.col=col; NAT.cards.push(k); } }
-function plantAster(x,y,z,s,seed){ const r=mulberry32(seed); for(let k=0;k<2;k++){ const a=r()*TAU+k*1.57; plantCard({p:new THREE.Vector3(x,y-0.03,z),q:new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),a),w:s*1.1,h:s,pivot:[0.5,0],cell:3,n:new THREE.Vector3(0,1,0),flip:r()<0.5,shade:0.85+0.3*r()}); } }
+function plantAster(x,y,z,s,seed,col){ const r=mulberry32(seed); for(let k=0;k<2;k++){ const a=r()*TAU+k*1.57; plantCard({p:new THREE.Vector3(x,y-0.03,z),q:new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),a),w:s*1.1,h:s,pivot:[0.5,0],cell:3,n:new THREE.Vector3(0,1,0),col,flip:r()<0.5,shade:0.85+0.3*r()}); } }
 function plantIvy(x,y,z,h,R,seed){ const r=mulberry32(seed), n=Math.round(h*22), col=new THREE.Color('#5f8a3c'); for(let i=0;i<n;i++){ const t=(i+0.5)/n, a=i*2.4, rr=R*(0.75+0.45*Math.sin(t*9+1)*0.5+0.3*r()); const d=new THREE.Vector3(Math.cos(a),0.15,Math.sin(a)).normalize(); const s=0.34+0.22*r(); plantCard({p:new THREE.Vector3(x+Math.cos(a)*rr,y+t*h,z+Math.sin(a)*rr),q:faceQ(d.clone().add(new THREE.Vector3((r()-0.5)*0.9,(r()-0.5)*0.9,(r()-0.5)*0.9)).normalize(),r()*TAU),w:s,h:s,cell:0,n:d,col,shade:0.6+0.5*r()}); } }
 function plantWillow(x,y,z,H,seed){ const r=mulberry32(seed), col=new THREE.Color('#76873f'), up=new THREE.Vector3(0,1,0); const R=H*0.42;
   for(let i=0;i<150;i++){ const a=i*2.39996, k=Math.sqrt((i+0.5)/150), rad=R*k; const top=H*(0.98-0.3*k*k)+(r()-0.5)*0.5; const len=(k<0.55?H*0.3:H*(0.46+0.2*r())); const d=new THREE.Vector3(Math.cos(a),0,Math.sin(a)); const q=new THREE.Quaternion().setFromAxisAngle(up,Math.atan2(d.x,d.z)+(r()-0.5)*1.1); plantCard({p:new THREE.Vector3(x+d.x*rad,y+top,z+d.z*rad),q,w:1.5+0.7*r(),h:Math.min(len,top-0.5),pivot:[0.5,1],cell:2,n:new THREE.Vector3(d.x*k,0.6,d.z*k).normalize(),col,flip:r()<0.5,shade:lerp(0.62,1.12,k)*(0.88+0.24*r())}); }

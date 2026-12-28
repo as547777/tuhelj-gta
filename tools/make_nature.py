@@ -205,8 +205,12 @@ def grass(N=2048):
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)), Image.fromarray((nm * 255).astype(np.uint8))
 
 
-def scan(name, p, gray, tgt):
-    save(flatten(f'{PH}/{p}_diff.jpg', 1024, gray, 1.0, tgt), name, 80); save(normal(f'{PH}/{p}_nor.jpg', 512), name + '_n', 82)
+def scan(name, p, gray, tgt, con=1.0, keep=0.0):
+    im = flatten(f'{PH}/{p}_diff.jpg', 1024, gray, con, tgt)
+    if keep:  # leave some of the big weathering blotches
+        raw = Image.open(f'{PH}/{p}_diff.jpg').convert('L').resize((1024, 1024), Image.LANCZOS).filter(ImageFilter.GaussianBlur(12)); r = np.asarray(raw).astype(float); r = 1 + (r / r.mean() - 1) * keep
+        im = Image.fromarray(np.clip(np.asarray(im) * r[..., None], 0, 255).astype(np.uint8))
+    save(im, name, 80); save(normal(f'{PH}/{p}_nor.jpg', 512), name + '_n', 82)
 
 
 def job(k):
@@ -216,11 +220,14 @@ def job(k):
     if k == 5: c, n = grass(); save(c, 'grass', 78); save(n, 'grass_n', 82)
     if k == 6: scan('dirt', 'gravel_road/gravel_road', .6, 128)
     if k == 7: scan('asphalt', 'asfalt_sivi/asfalt_sivi', .85, 98)
+    if k == 8: scan('plaster', 'white_plaster_02/white_plaster_02', .75, 224, .8, .45)
+    if k == 9: scan('rooftile', 'clay_roof_tiles_02/clay_roof_tiles_02', .72, 196, .85)
+    if k == 10: scan('plinth', 'granular_concrete/granular_concrete', .8, 176, 1.2)
 
 
 if __name__ == '__main__':
     from multiprocessing import Pool
-    with Pool(6) as pool: res = pool.map(job, range(8), chunksize=1)
+    with Pool(6) as pool: res = pool.map(job, range(11), chunksize=1)
     atlas = Image.new('RGBA', (1024, 1024))
     for i in range(4): atlas.paste(res[i], ((i % 2) * 512, (i // 2) * 512))
     save(atlas, 'leaves', 86)

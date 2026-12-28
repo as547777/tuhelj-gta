@@ -6,10 +6,10 @@ function sunDirFor(hour){ // simple late-August sun path for 46°N
   const az=Math.PI+t*1.95; // radians from north, clockwise (south at noon)
   const ce=Math.cos(el); return new THREE.Vector3(Math.sin(az)*ce, Math.sin(el), -Math.cos(az)*ce).normalize(); }
 function buildSky(scene){
-  const uni={uSun:{value:new THREE.Vector3(0,1,0)},uTime:{value:0},uZen:{value:new THREE.Color('#3f74c0')},uHor:{value:new THREE.Color('#c9dbe6')},uSunC:{value:new THREE.Color('#fff2d8')},uCloud:{value:0.32},uGlow:{value:new THREE.Color('#ffe2b8')}};
+  const uni={uSun:{value:new THREE.Vector3(0,1,0)},uTime:{value:0},uZen:{value:new THREE.Color('#3f74c0')},uHor:{value:new THREE.Color('#c9dbe6')},uSunC:{value:new THREE.Color('#fff2d8')},uCloud:{value:0.32},uGlow:{value:new THREE.Color('#ffe2b8')},uCl:{value:new THREE.Color(1,1,1)}};
   const mat=new THREE.ShaderMaterial({uniforms:uni,side:THREE.BackSide,depthWrite:false,fog:false,
     vertexShader:`varying vec3 vD; void main(){ vD=normalize(position); vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.0); gl_Position=p.xyww; }`,
-    fragmentShader:`uniform vec3 uSun,uZen,uHor,uSunC,uGlow; uniform float uTime,uCloud; varying vec3 vD;
+    fragmentShader:`uniform vec3 uSun,uZen,uHor,uSunC,uGlow,uCl; uniform float uTime,uCloud; varying vec3 vD;
       float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
       float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
       float fbm(vec2 p){ float s=0.0,a=0.5; for(int i=0;i<5;i++){ s+=a*n(p); p=p*2.03+vec2(1.7,9.2); a*=0.5; } return s; }
@@ -20,12 +20,12 @@ function buildSky(scene){
         col+=uSunC*smoothstep(0.9994,0.99975,sd)*8.0;
         // clouds on a virtual plane
         if(d.y>0.01){ vec2 cp=d.xz/(d.y+0.08)*1.6+vec2(uTime*0.004,uTime*0.0015); float c=fbm(cp*0.85+fbm(cp*2.2)*0.35); float th=0.8-uCloud*0.62; float dn=smoothstep(th,th+0.34,c); c=smoothstep(th,th+0.1,c); float fade=smoothstep(0.02,0.25,d.y);
-          vec3 cc=mix(vec3(1.02,1.01,0.99),vec3(0.66,0.71,0.79),dn*(0.55+0.6*fbm(cp*3.1+3.0)))*(0.9+0.35*pow(sd,4.0)); col=mix(col,cc,c*fade*0.92); }
+          vec3 cc=mix(vec3(1.02,1.01,0.99),vec3(0.66,0.71,0.79),dn*(0.55+0.6*fbm(cp*3.1+3.0)))*(0.9+0.35*pow(sd,4.0))*uCl; col=mix(col,cc,c*fade*0.92); }
         // cirrus streaks and a couple of contrails (photos: high, wispy, criss-crossed by planes)
         if(d.y>0.015){ vec2 q=d.xz/(d.y+0.1); vec2 r=vec2(q.x*0.8+q.y*0.6,-q.x*0.6+q.y*0.8); float fd=smoothstep(0.015,0.3,d.y)*(1.0-smoothstep(0.45,0.85,d.y));
-          float ci=fbm(vec2(r.x*0.8+uTime*0.0015+fbm(r*1.3)*0.9,r.y*2.3+fbm(r*0.9+4.0)*1.6)); ci=smoothstep(0.5,0.86,ci)*fbm(r*0.8+7.0); col=mix(col,vec3(0.96,0.97,1.0),clamp(ci*0.45,0.0,0.28)*fd);
+          float ci=fbm(vec2(r.x*0.8+uTime*0.0015+fbm(r*1.3)*0.9,r.y*2.3+fbm(r*0.9+4.0)*1.6)); ci=smoothstep(0.5,0.86,ci)*fbm(r*0.8+7.0); col=mix(col,vec3(0.96,0.97,1.0)*uCl,clamp(ci*0.45,0.0,0.28)*fd);
           float c1=abs(dot(q-vec2(0.6,-0.2),normalize(vec2(1.0,0.32)))), c2=abs(dot(q-vec2(-0.4,0.5),normalize(vec2(0.45,-1.0))));
-          float tr=smoothstep(0.03,0.004,c1)*smoothstep(4.0,1.0,length(q))+smoothstep(0.022,0.003,c2)*smoothstep(3.0,0.5,length(q))*0.8; col=mix(col,vec3(1.0),tr*0.22*fd*(1.0-uCloud*0.5)); }
+          float tr=smoothstep(0.03,0.004,c1)*smoothstep(4.0,1.0,length(q))+smoothstep(0.022,0.003,c2)*smoothstep(3.0,0.5,length(q))*0.8; col=mix(col,uCl,tr*0.22*fd*(1.0-uCloud*0.5)); }
         // below horizon: haze colour
         if(d.y<0.0) col=mix(uHor,uHor*0.92,clamp(-d.y*4.0,0.0,1.0));
         gl_FragColor=vec4(col,1.0);
@@ -49,12 +49,13 @@ function setTimeOfDay(renderer,scene,hour){
   const night=smooth(0.07,-0.14,el); SKY.night=night; for(const u of [SKY.uni.uHor.value,SKY.uni.uZen.value]) u.lerp(new THREE.Color(0.02,0.03,0.07),night*0.93); SKY.uni.uGlow.value.lerp(new THREE.Color(0.2,0.22,0.35),night);
   // golden hour: when the sun is within ~12° of the horizon the horizon turns peach-pink, the sky above violet-blue,
   // the sun glow and sunlight deep orange (then night takes over)
-  { const gold=smooth(0.22,0.03,el)*smooth(-0.1,0.02,el)*(1-night); if(gold>0){ SKY.uni.uHor.value.lerp(new THREE.Color(1.0,0.46,0.24),gold*0.88); SKY.uni.uZen.value.lerp(new THREE.Color(0.1,0.1,0.34),gold*0.7); SKY.uni.uGlow.value.lerp(new THREE.Color(1.0,0.38,0.1),gold*0.92); SKY.sun.color.lerp(new THREE.Color(1.0,0.5,0.24),gold*0.75); } SKY.gold=gold; }
+  { const gold=smooth(0.22,0.03,el)*smooth(-0.1,0.02,el)*(1-night); if(gold>0){ SKY.uni.uHor.value.lerp(new THREE.Color(1.0,0.46,0.24),gold*0.88); SKY.uni.uZen.value.lerp(new THREE.Color(0.1,0.1,0.34),gold*0.7); SKY.uni.uGlow.value.lerp(new THREE.Color(1.0,0.38,0.1),gold*0.92); SKY.sun.color.lerp(new THREE.Color(1.0,0.5,0.24),gold*0.75); } SKY.gold=gold; SKY.uni.uCl.value.setRGB(1,lerp(1,0.94,warm),lerp(1,0.86,warm)).lerp(new THREE.Color(1.0,0.56,0.4),gold*0.8).lerp(new THREE.Color(0.035,0.045,0.08),night); /* clouds: white by day, peach at sunset, dark at night */ }
+  if(NAT.ok){ SKY.sun.intensity*=1.45; SKY.sun.color.g*=0.96; SKY.sun.color.b*=0.88; } // warm sun against cooler shade
   scene.fog.color.copy(SKY.uni.uHor.value).multiplyScalar(0.98);
-  SKY.hemi.intensity=(NAT.ok?1.7:1)*lerp(1.1,0.75,warm)*smooth(-0.1,0.1,el)+0.1+night*0.06; SKY.hemi.color.setRGB(lerp(0.81,0.35,night),lerp(0.88,0.42,night),lerp(1,0.7,night));
+  SKY.hemi.intensity=(NAT.ok?1.35:1)*lerp(1.1,0.75,warm)*smooth(-0.1,0.1,el)+0.1+night*0.06; SKY.hemi.color.setRGB(lerp(NAT.ok?0.92:0.81,0.35,night),lerp(NAT.ok?0.94:0.88,0.42,night),lerp(1,0.7,night)); if(NAT.ok) SKY.hemi.groundColor.setRGB(0.3,0.28,0.17);
   // environment from sky
   if(!SKY.pmrem) SKY.pmrem=new THREE.PMREMGenerator(renderer);
-  const es=new THREE.Scene(); const sm=SKY.mesh.clone(); es.add(sm); sm.material=SKY.mesh.material; sm.scale.setScalar(0.01);
+  const es=new THREE.Scene(); const sm=SKY.mesh.clone(); es.add(sm); sm.material=SKY.mesh.material; sm.scale.setScalar(0.01); sm.position.set(0,0,0); sm.matrixAutoUpdate=true; /* the sky follows the player: the copy did too, so after the first clock tick the light probe sat outside it and all sky light went black */
   if(SKY.envRT) SKY.envRT.dispose(); SKY.envRT=SKY.pmrem.fromScene(es,0,0.1,200); scene.environment=SKY.envRT.texture;
 }
 const _sv=new THREE.Vector3(), _sr=new THREE.Vector3(), _su=new THREE.Vector3();

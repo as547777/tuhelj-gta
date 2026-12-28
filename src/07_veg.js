@@ -90,7 +90,7 @@ function buildTrees(scene,quality){
   if(NAT.ok){ leafShader(leafMat,1024); leafShader(needleMat,1024); NAT.imp=bakeImpostors(T); }
   const farMat=NAT.ok?impostorMaterial(NAT.imp):lodMaterial(new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.92,metalness:0}),false);
   const farBush=NAT.ok?farMat:lodMaterial(new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.92,metalness:0}),false);
-  for(const m of new Set([leafMat,needleMat,farMat,farBush])) foliageFill(m); needleMat.color.setRGB(1.7,1.75,1.6); /* pines were black silhouettes */ /* light through the leaves: crowns are never black blocks */
+  for(const m of new Set([leafMat,needleMat,farMat,farBush])) foliageFill(m); needleMat.color.setRGB(...(NAT.ok?[2.7,2.4,1.6]:[1.7,1.75,1.6])); /* pines were black silhouettes */ /* light through the leaves: crowns are never black blocks */
   VEG.T=T; VEG.mats={leafMat,needleMat,barkMat,farMat};
   // far chunks
   const CH=560; const chunks=new Map(); const n=TREES.n; const mtx=new THREE.Matrix4(), q=new THREE.Quaternion(), s=new THREE.Vector3(), p=new THREE.Vector3(), up=new THREE.Vector3(0,1,0);

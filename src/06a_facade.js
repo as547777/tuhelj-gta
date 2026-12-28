@@ -109,7 +109,7 @@ function heroMaterials(){ // extra materials for hero buildings
   };
   return M; }
 function addNormalMaps(mats){ const nm=(t,s)=>normalMapFrom(t,s); const set=(m,t,s,sc)=>{ if(!m||!t) return; const N=nm(t,s); if(!N) return; m.normalMap=N; m.normalScale=new THREE.Vector2(sc,sc); m.needsUpdate=true; };
-  set(mats.roof,TEX.tiles,3.0,1.0); set(mats.stonem,TEX.stone,3.0,1.1); set(mats.plinth,TEX.stone,3.0,1.1); set(mats.brick,TEX.brick,2.6,1.0); set(mats.wall,TEX.plaster,1.6,0.45); set(mats.wood,TEX.wood,2.0,0.6); set(mats.hedge,TEX.hedge,3.2,1.2); }
+  set(mats.roof,TEX.tiles,3.0,1.0); set(mats.stonem,TEX.stone,3.0,1.1); set(mats.plinth,TEX.stone,3.0,1.1); set(mats.brick,TEX.brick,2.6,1.0); set(mats.wall,TEX.plaster,1.6,0.45); set(mats.wood,TEX.wood,2.0,0.6); set(mats.hedge,TEX.hedge,3.2,1.2); natureHouses(mats); }
 /* ---- exact hipped roof over a convex footprint (straight skeleton = nearest edge line) ---- */
 function clipHalf(P,a,b,c){ const out=[]; for(let i=0;i<P.length;i++){ const p=P[i], q=P[(i+1)%P.length]; const vp=a*p[0]+b*p[1]+c, vq=a*q[0]+b*q[1]+c; if(vp>=0) out.push(p); if((vp>=0)!==(vq>=0)){ const t=vp/(vp-vq); out.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t]); } } return out; }
 function hipEdges(P){ const n=P.length, c=polyCentroid(P); const E=[]; for(let i=0;i<n;i++){ const a=P[i], b=P[(i+1)%n]; const L=Math.hypot(b[0]-a[0],b[1]-a[1]); const dir=[(b[0]-a[0])/L,(b[1]-a[1])/L]; let nIn=[-dir[1],dir[0]]; if((c[0]-a[0])*nIn[0]+(c[1]-a[1])*nIn[1]<0) nIn=[-nIn[0],-nIn[1]]; E.push({a,b,L,dir,nIn}); } return E; }

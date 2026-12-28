@@ -124,7 +124,7 @@ function buildRoads(scene){
   const railG=cs.get('rail',0,0); const railC=new THREE.Color(0.72,0.74,0.76);
   for(const r of ROADS){ if(!r.b || !r.S) continue; for(const side of [1,-1]){ for(let i=0;i<r.S.length-1;i++){ const p=r.S[i], t=r.T[i]; const nx=-t[1]*side, nz=t[0]*side; const x=p[0]+nx*(r.w/2+0.25), z=p[1]+nz*(r.w/2+0.25); const y=getHeight(x,z); const f=frame(x,z,Math.atan2(t[1],t[0]),y);
       if(i%2==0) railG.box(f,-0.05,0.05,0,0.95,-0.05,0.05,railC); railG.box(f,-0.78,0.78,0.72,0.9,-0.03,0.03,railC); } } }
-  const mats={gravel:new THREE.MeshStandardMaterial({map:TEX.gravel||TEX.track,roughness:1,metalness:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),main:matMain,local:matLocal,track:matTrack,paint:matPaint,curb:matCurb,rail:new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,metalness:0.6,roughness:0.4})};
+  const mats={gravel:new THREE.MeshStandardMaterial({map:TEX.gravel||TEX.track,...(NAT.ok?{color:0xcabda4,normalMap:TEX.dirtN,normalScale:new THREE.Vector2(1.3,1.3)}:{}),roughness:1,metalness:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),main:matMain,local:matLocal,track:matTrack,paint:matPaint,curb:matCurb,rail:new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,metalness:0.6,roughness:0.4})};
   const meshes=cs.meshes(mats,{cast:k=>k==='curb'||k==='rail'});
   for(const m of meshes){ if(m.material!==matCurb && m.material!==mats.rail){ m.castShadow=false; } scene.add(m); }
   ROADMESH.mats=mats;
