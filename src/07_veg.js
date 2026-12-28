@@ -70,6 +70,7 @@ function treeTemplates(){
   // bush (unit height)
   { const parts=[]; const center=new THREE.Vector3(0,0.45,0); const r=mulberry32(9); for(const [x,y,z,s] of [[0,0.45,0,0.42],[0.25,0.35,0.1,0.3],[-0.22,0.38,-0.12,0.32],[0.05,0.62,-0.15,0.28]]){ const m=new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion(),new THREE.Vector3(s,s*0.85,s)); parts.push({g:blobGeo(1,Math.floor(r()*1000)),m,sphereN:true,center,uvs:1.5,shade:shadeY(0.5,1.05,0.05,0.9)}); }
     T.bush=mergeGeos(parts); T.bushFar=mergeGeos([{g:blobGeo(0,3),m:new THREE.Matrix4().compose(new THREE.Vector3(0,0.42,0),new THREE.Quaternion(),new THREE.Vector3(0.45,0.4,0.45)),sphereN:true,center,shade:shadeY(0.55,1.0,0.05,0.9)}]); }
+  if(NAT.ok) natureTemplates(T);
   return T;
 }
 const VEG={near:[],far:[],uniforms:{uPlayer:{value:new THREE.Vector3()},uLodR:{value:110},uTime:{value:0}}, lastRebuild:new THREE.Vector3(1e9,0,1e9)};
@@ -83,18 +84,19 @@ function lodMaterial(base,near){
 }
 function buildTrees(scene,quality){
   const T=treeTemplates();
-  const leafMat=lodMaterial(new THREE.MeshStandardMaterial({map:TEX.leaves,alphaTest:0.42,side:THREE.DoubleSide,vertexColors:true,roughness:0.85,metalness:0}),true);
-  const needleMat=lodMaterial(new THREE.MeshStandardMaterial({map:TEX.needles,alphaTest:0.3,side:THREE.DoubleSide,vertexColors:true,roughness:0.9,metalness:0}),true);
-  const barkMat=lodMaterial(new THREE.MeshStandardMaterial({color:0x5b4a3c,vertexColors:true,roughness:0.95}),true);
-  const farMat=lodMaterial(new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.92,metalness:0}),false);
-  const farBush=lodMaterial(new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.92,metalness:0}),false);
-  for(const m of [leafMat,needleMat,farMat,farBush]) foliageFill(m); needleMat.color.setRGB(1.7,1.75,1.6); /* pines were black silhouettes */ /* light through the leaves: crowns are never black blocks */
+  const leafMat=lodMaterial(new THREE.MeshStandardMaterial({map:NAT.ok?TEX.leafAtlas:TEX.leaves,alphaTest:0.42,side:THREE.DoubleSide,vertexColors:true,roughness:0.85,metalness:0}),true);
+  const needleMat=lodMaterial(new THREE.MeshStandardMaterial({map:NAT.ok?TEX.leafAtlas:TEX.needles,alphaTest:0.3,side:THREE.DoubleSide,vertexColors:true,roughness:0.9,metalness:0}),true);
+  const barkMat=lodMaterial(new THREE.MeshStandardMaterial({color:NAT.ok?0x9c9a92:0x5b4a3c,vertexColors:true,roughness:0.95}),true);
+  if(NAT.ok){ leafShader(leafMat,1024); leafShader(needleMat,1024); NAT.imp=bakeImpostors(T); }
+  const farMat=NAT.ok?impostorMaterial(NAT.imp):lodMaterial(new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.92,metalness:0}),false);
+  const farBush=NAT.ok?farMat:lodMaterial(new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.92,metalness:0}),false);
+  for(const m of new Set([leafMat,needleMat,farMat,farBush])) foliageFill(m); needleMat.color.setRGB(1.7,1.75,1.6); /* pines were black silhouettes */ /* light through the leaves: crowns are never black blocks */
   VEG.T=T; VEG.mats={leafMat,needleMat,barkMat,farMat};
   // far chunks
   const CH=560; const chunks=new Map(); const n=TREES.n; const mtx=new THREE.Matrix4(), q=new THREE.Quaternion(), s=new THREE.Vector3(), p=new THREE.Vector3(), up=new THREE.Vector3(0,1,0);
   for(let i=0;i<n;i++){ const k=Math.floor(TREES.x[i]/CH)+'|'+Math.floor(TREES.z[i]/CH)+'|'+TREES.t[i]; let a=chunks.get(k); if(!a){a=[];chunks.set(k,a);} a.push(i); }
   const sr=mulberry32(77); for(const [k,list] of chunks){ for(let a=list.length-1;a>0;a--){ const b=Math.floor(sr()*(a+1)); const t2=list[a]; list[a]=list[b]; list[b]=t2; } const t=+k.split('|')[2]; const geo=t===0?T.broadFar:t===1?T.conFar:T.bushFar; const mesh=new THREE.InstancedMesh(geo,t===2?farBush:farMat,list.length);
-    list.forEach((i,j)=>{ q.setFromAxisAngle(up,TREES.r[i]); const sc=scaleFor(i); s.set(sc[0],sc[1],sc[2]); p.set(TREES.x[i],TREES.y[i]-0.2,TREES.z[i]); mtx.compose(p,q,s); mesh.setMatrixAt(j,mtx); mesh.setColorAt(j,TREES.c[i]); });
+    list.forEach((i,j)=>{ q.setFromAxisAngle(up,NAT.ok?0:TREES.r[i]); const sc=scaleFor(i); s.set(sc[0],sc[1],sc[2]); p.set(TREES.x[i],TREES.y[i]-0.2,TREES.z[i]); mtx.compose(p,q,s); mesh.setMatrixAt(j,mtx); mesh.setColorAt(j,TREES.c[i]); });
     mesh.computeBoundingSphere(); mesh.castShadow=false; mesh.receiveShadow=false; mesh.matrixAutoUpdate=false; mesh.userData.full=list.length; scene.add(mesh); VEG.far.push(mesh); }
   // near meshes
   const cap=quality>=2?4200:2600;
@@ -160,7 +162,7 @@ float terrainH(vec2 w){ vec2 f=(w-uOrigin)/uCell; ivec2 i=ivec2(floor(f)); vec2 
 vec2 base=uPlayer.xz; vec2 wp=base+mod(aOff.xy-base,uT)-uT*0.5;
 float dist=distance(wp,base); float fade=1.0-smoothstep(uR*0.55,uR,dist);
 vec2 suv=(wp-uOrigin)/uSize; vec3 mx=texture(uMix,suv).rgb; float dens=mx.r*(1.0-mx.g*1.6)*(1.0-mx.b*1.5); { vec2 cku=(wp-uCkB.xy)/uCkB.zw; if(uCkB.z>0.0&&cku.x>0.0&&cku.x<1.0&&cku.y>0.0&&cku.y<1.0&&texture(uCk,cku).g>0.3) dens=-1.0; }
-float hs=(0.16+0.3*fract(aOff.z*13.7))*(0.5+0.6*mx.r)*fade;
+float hs=(0.17+0.36*fract(aOff.z*13.7)*fract(aOff.z*5.3+0.4))*(0.5+0.6*mx.r)*fade;
 float a=aOff.z*6.2831*9.0; float ca=cos(a), sa=sin(a);
 vec3 transformed=vec3(position.x*ca-position.z*sa, position.y*hs, position.x*sa+position.z*ca);
 float wv=sin(uTime*1.9+wp.x*0.37+wp.y*0.23)+0.5*sin(uTime*3.1+wp.x*1.1);
@@ -169,7 +171,7 @@ if(aOff.z>dens || fade<=0.001) transformed=vec3(0.0,-1000.0,0.0);
 transformed.xz+=wp; transformed.y+=terrainH(wp)-0.02;
 vBH=bh; vTint=texture(uAlb,suv).rgb; float cv=fract(aOff.z*7.31); vTint*= cv<0.18? vec3(1.18,1.08,0.72) : (cv<0.4? vec3(0.82,0.9,0.8) : vec3(0.95,0.97,0.92));`)
       .replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0.0,1.0,0.0);');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vBH; varying vec3 vTint;').replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal);').replace('#include <map_fragment>','diffuseColor.rgb*=vTint*mix(0.5,1.35,vBH)*vec3(1.0,1.05,0.88);');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vBH; varying vec3 vTint;').replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal);').replace('#include <map_fragment>','diffuseColor.rgb*=vTint*mix(0.8,1.5,vBH)*vec3(1.04,1.03,0.86);');
   };
   const m=new THREE.Mesh(g,mat); m.frustumCulled=false; m.castShadow=false; m.receiveShadow=true; scene.add(m); VEG.grass=m; return m;
 }

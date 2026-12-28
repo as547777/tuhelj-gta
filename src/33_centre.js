@@ -24,7 +24,7 @@ const PAVE={};
 function paveMat(kind){ if(!PAVE[kind]) PAVE[kind]=new THREE.MeshStandardMaterial({map:paverTex(kind),roughness:kind==='asphalt'?0.88:0.93,metalness:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}); return PAVE[kind]; }
 function onRoadOrWalk(x,z){ const n=nearestRoad(x,z,14); if(!n) return false; const big=n.s.t==='secondary'||n.s.t==='primary'||n.s.t==='tertiary'; return n.d<(big?1.9:0.25); }
 // ground-hugging surface over a polygon (world coords); the grid is aligned to `ang` so straight edges stay straight
-function paveArea(scene,P,kind,o={}){ const st=o.step||0.9, tile=o.tile||3, lift=o.lift||0.045;
+const PAVED=[]; function paveArea(scene,P,kind,o={}){ PAVED.push(P); const st=o.step||0.9, tile=o.tile||3, lift=o.lift||0.045;
   // exact edges: triangulate the outline, subdivide each triangle, drop the bits that fall on roads / skip()
   const V2=P.map(p=>new THREE.Vector2(p[0],p[1])); const tris=THREE.ShapeUtils.triangulateShape(V2,[]); const pos=[], uv=[], idx=[]; const vid=new Map();
   const vert=(x,z)=>{ const k=Math.round(x*200)+'|'+Math.round(z*200); let id=vid.get(k); if(id!==undefined) return id; pos.push(x,getHeight(x,z)+lift,z); uv.push(x/tile,-z/tile); id=pos.length/3-1; vid.set(k,id); return id; };

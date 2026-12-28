@@ -1,0 +1,1 @@
+Leaf sprites and ground textures in models/nature.js are made from Poly Haven scans (polyhaven.com), CC0 1.0 public domain.

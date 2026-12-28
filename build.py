@@ -377,10 +377,10 @@ body:not(.touch) #hint{left:auto;right:22px;transform:none}
 '''
 MAN=sys.argv[2] if len(sys.argv)>2 else ''
 import hashlib, base64
-PACKS={'people':'assets/people','people_m':'assets/people_m','anims':'assets/anims','vehicles':'assets/vehicles','weapons':'assets/weapons'}
+PACKS={'people':'assets/people','people_m':'assets/people_m','anims':'assets/anims','vehicles':'assets/vehicles','weapons':'assets/weapons','nature':'assets/nature'}
 _h=hashlib.md5()
 for _d in PACKS.values():
-    for _f in sorted(glob.glob(os.path.join(ROOT,_d,'*.glb'))): _h.update(open(_f,'rb').read())
+    for _f in sorted(glob.glob(os.path.join(ROOT,_d,'*.glb'))+glob.glob(os.path.join(ROOT,_d,'*.webp'))): _h.update(open(_f,'rb').read())
 PACK_V=_h.hexdigest()[:10]
 GLTFX='window.TUHELJ_PACK_V="'+PACK_V+'";\n'+open(os.path.join(ROOT,'gltf_classic.js'),encoding='utf-8').read()+'\n'+open(os.path.join(ROOT,'meshopt_classic.js'),encoding='utf-8').read()+'\n'+'\nconst SOLDIER_B64="'+open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'soldier.b64'),encoding='utf-8').read().strip()+'";\n'
 # your own photos of Tuhelj: drop .jpg/.png/.webp files into photos/ — they play on the start screen and hang on the wall at home
@@ -420,6 +420,7 @@ if VOICE_SRC:
 MD=os.path.join(os.path.dirname(out),'models'); os.makedirs(MD,exist_ok=True); tot=0
 for name,d in PACKS.items():
     files={os.path.basename(f)[:-4]:base64.b64encode(open(f,'rb').read()).decode() for f in sorted(glob.glob(os.path.join(ROOT,d,'*.glb')))}
+    files.update({os.path.basename(f)[:-5]:base64.b64encode(open(f,'rb').read()).decode() for f in sorted(glob.glob(os.path.join(ROOT,d,'*.webp')))})
     if not files: continue
     js='TUHELJ_PACK('+json.dumps(name)+',{"files":'+json.dumps(files,separators=(',',':'))+'});\n'
     open(os.path.join(MD,name+'.js'),'w',encoding='utf-8').write(js); tot+=len(js)

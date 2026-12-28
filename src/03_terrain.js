@@ -175,24 +175,26 @@ function finishGround(){
 }
 function mixAt(x,z){ const ix=clamp(Math.floor((x-X0)/GW*GROUND.MW),0,GROUND.MW-1), iz=clamp(Math.floor((z-Z0)/GH*GROUND.MH),0,GROUND.MH-1); const k=(iz*GROUND.MW+ix)*4, d=GROUND.mixData; return [d[k]/255,d[k+1]/255,d[k+2]/255]; }
 function makeTerrainMaterial(opt={}){
-  const mat=new THREE.MeshStandardMaterial({color:0xffffff, roughness:0.96, metalness:0}); const cut=!!(opt.cut&&typeof CREEK!=='undefined'&&CREEK.tex); mat.customProgramCacheKey=()=>'terrain'+(cut?'Cut':'');
-  mat.onBeforeCompile=(sh)=>{ if(cut) Object.assign(sh.uniforms,{uCk:{value:CREEK.tex},uCkB:{value:CREEK.texB}});
+  const mat=new THREE.MeshStandardMaterial({color:0xffffff, roughness:0.96, metalness:0}); const cut=!!(opt.cut&&typeof CREEK!=='undefined'&&CREEK.tex); const rel=NAT.ok; mat.customProgramCacheKey=()=>'terrain'+(cut?'Cut':'')+(rel?'N':'');
+  mat.onBeforeCompile=(sh)=>{ if(rel) Object.assign(sh.uniforms,{uGrassN:{value:TEX.grassN},uDirtN:{value:TEX.dirtN}}); if(cut) Object.assign(sh.uniforms,{uCk:{value:CREEK.tex},uCkB:{value:CREEK.texB}});
     Object.assign(sh.uniforms,{uAlb:{value:GROUND.alb},uMix:{value:GROUND.mix},uGrass:{value:TEX.grass},uDirt:{value:TEX.dirt},uLitter:{value:TEX.litter},uOrigin:{value:new THREE.Vector2(X0,Z0)},uSize:{value:new THREE.Vector2(GW,GH)}});
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <fog_vertex>','#include <fog_vertex>\nvWP=(modelMatrix*vec4(transformed,1.0)).xyz;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-uniform sampler2D uAlb,uMix,uGrass,uDirt,uLitter; uniform vec2 uOrigin,uSize; varying vec3 vWP;`+(cut?'\nuniform sampler2D uCk; uniform vec4 uCkB;':'')).replace('#include <map_fragment>',(cut?`vec2 cku=(vWP.xz-uCkB.xy)/uCkB.zw; if(cku.x>0.0&&cku.x<1.0&&cku.y>0.0&&cku.y<1.0&&texture2D(uCk,cku).g>0.5) discard;
+uniform sampler2D uAlb,uMix,uGrass,uDirt,uLitter; uniform vec2 uOrigin,uSize; varying vec3 vWP;`+(rel?'\nuniform sampler2D uGrassN,uDirtN;':'')+(cut?'\nuniform sampler2D uCk; uniform vec4 uCkB;':'')).replace('#include <map_fragment>',(cut?`vec2 cku=(vWP.xz-uCkB.xy)/uCkB.zw; if(cku.x>0.0&&cku.x<1.0&&cku.y>0.0&&cku.y<1.0&&texture2D(uCk,cku).g>0.5) discard;
 `:'')+`
 vec2 suv=(vWP.xz-uOrigin)/uSize;
 vec3 alb=texture2D(uAlb,suv).rgb;
 vec3 w=texture2D(uMix,suv).rgb; float ws=w.r+w.g+w.b; float wg=w.r+max(0.0,1.0-ws); w/=max(ws,1.0);
 float dcam=length(vWP-cameraPosition);
-vec2 d1=vWP.xz*0.21, d2=vWP.xz*0.057;
+vec2 d1=vWP.xz*${rel?'0.37':'0.21'}, d2=vWP.xz*0.057;
 vec3 gd=texture2D(uGrass,d1).rgb*0.62+texture2D(uGrass,d2).rgb*0.38;
 vec3 dd=texture2D(uDirt,d1*1.4).rgb*0.62+texture2D(uDirt,d2).rgb*0.38;
 vec3 ld=texture2D(uLitter,d1*1.2).rgb*0.62+texture2D(uLitter,d2).rgb*0.38;
 vec3 det=(gd*wg+dd*w.g+ld*w.b)/max(wg+w.g+w.b,0.001);
-det=mix(vec3(0.5),det,1.7); det=mix(det,vec3(0.5),smoothstep(60.0,380.0,dcam));
+det=mix(vec3(0.5),det,${rel?'1.3':'1.7'}); det=mix(det,vec3(0.5),smoothstep(60.0,380.0,dcam));
 diffuseColor.rgb*=alb*det*2.0;`);
+    if(rel) sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+{ vec2 nn=((texture2D(uGrassN,d1).xy*2.0-1.0)*wg*0.8+(texture2D(uDirtN,d1*1.4).xy*2.0-1.0)*(w.g+w.b)*0.9)*(1.0-smoothstep(25.0,120.0,dcam)); normal=normalize(normal+(viewMatrix*vec4(nn.x,0.0,-nn.y,0.0)).xyz); }`);
   };
   return mat;
 }

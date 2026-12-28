@@ -47,7 +47,7 @@ function setupPost(renderer){
         vec3 t=aces(c);
         float l=dot(t,vec3(0.2126,0.7152,0.0722));
         // GTA V-like grade: calmer, olive greens; warm highlights; cool, slightly lifted shadows; a touch more contrast
-        float gdom=clamp((t.g-max(t.r,t.b))*4.0,0.0,1.0); t=mix(t,mix(vec3(l),t,0.78)*vec3(1.03,1.0,0.94),gdom*0.55);
+        float gdom=clamp((t.g-max(t.r,t.b))*4.0,0.0,1.0); t=mix(t,mix(vec3(l),t,0.62)*vec3(1.07,1.0,0.9),gdom*0.85);
         t=mix(vec3(l),t,1.06); t=mix(t,t*vec3(1.04,1.0,0.93),smoothstep(0.4,1.0,l)); t=mix(t,t*vec3(0.95,1.0,1.06)+vec3(0.004,0.006,0.012),1.0-smoothstep(0.0,0.3,l));
         t=clamp((t-0.5)*1.06+0.5,0.0,1.0);
         float gl2=dot(t,vec3(0.2126,0.7152,0.0722)); t=mix(t,vec3(gl2)*vec3(1.04,0.97,0.92)*0.85,gray);

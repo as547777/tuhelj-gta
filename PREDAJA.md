@@ -276,3 +276,7 @@ Web igra u three.js r159 (bez bundlera). Svi moduli iz `src/` spajaju se u JEDAN
 - 61_talk.js: tko govori maše rukama i kima (TGZ, preko animacije); kad hodate zajedno kamera vas prati sa strane; uz cestu projuri auto i zatrubi, a sugovornik to komentira (umetne se kao sljedeća rečenica razgovora).
 - 62_voice.js: bez snimke rečenicu izgovara hrvatski glas uređaja (najbolji dostupan: Edge Natural, iPhone Lana, Google, Windows Matej), visina/brzina po liku; razgovor čeka kraj rečenice; POSTAVKE → GLASOVI za isključivanje. Snimke u voices/ uvijek imaju prednost.
 
+## Runda: prava priroda (prosinac 2026)
+- 07a_nature.js + assets/nature (paket models/nature.js, radi ga `tools/make_nature.py`): krošnje od grana s fotografiranim lišćem (Poly Haven CC0), jele, vrbe, astre, bršljan; daleka stabla su jedna karta sa slikom pravog stabla (bakeImpostors) umjesto 3 kugle
+- teren i ceste imaju normal mape; trava (GPU vlati) se nije vidjela od listopada jer ju je 47_perf.js skrivao — popravljeno; maskPaved() miče travu s popločenog
+- `?stari` u adresi = stari izgled; `tools/usporedi.py` slika prije/poslije i mjeri brzinu, `tools/mobitel.py` provjera mobitela
