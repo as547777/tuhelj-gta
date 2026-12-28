@@ -95,16 +95,16 @@ function buildTextures(){
 /* ---------------- window / door atlas ---------------- */
 const WIN={}; // name -> {u0,v0,u1,v1,w,h}
 function buildWindowAtlas(){
-  const W=2048,H=2048; const c=cvs(W,H), g=c.getContext('2d');
+  const W=2048,H=2048; const c=cvs(W,H), g=c.getContext('2d'); const mc=cvs(1024,1024), mg=mc.getContext('2d'); mg.fillStyle='#000'; mg.fillRect(0,0,1024,1024); const pane=(g,x,y,w,h,on)=>{ if(!NAT.ok) return; mg.setTransform(new DOMMatrix([0.5,0,0,0.5,0,0]).multiply(g.getTransform())); mg.fillStyle=on?'#fff':'#000'; mg.fillRect(x,y,w,h); };
   g.fillStyle='#777'; g.fillRect(0,0,W,H);
   let cx=0, cy=0, rowH=0; const PPM=110; // pixels per metre
   const slot=(name,wm,hm,draw)=>{ const w=Math.round(wm*PPM), h=Math.round(hm*PPM); if(cx+w>W){ cx=0; cy+=rowH+4; rowH=0; } g.save(); g.translate(cx,cy); g.beginPath(); g.rect(0,0,w,h); g.clip(); draw(g,w,h); g.restore(); WIN[name]={u0:cx/W, v0:1-(cy+h)/H, u1:(cx+w)/W, v1:1-cy/H, w:wm, h:hm}; cx+=w+4; rowH=Math.max(rowH,h); };
-  const glass=(g,x,y,w,h,curtain=true)=>{ const gr=g.createLinearGradient(x,y,x+w*0.4,y+h); gr.addColorStop(0,'#8ea5b8'); gr.addColorStop(0.45,'#3d4c5a'); gr.addColorStop(1,'#1d252e'); g.fillStyle=gr; g.fillRect(x,y,w,h);
-    g.fillStyle='rgba(255,255,255,0.10)'; g.beginPath(); g.moveTo(x+w*0.15,y); g.lineTo(x+w*0.45,y); g.lineTo(x+w*0.05,y+h); g.lineTo(x-w*0.25,y+h); g.fill();
+  const glass=(g,x,y,w,h,curtain=true)=>{ pane(g,x,y,w,h,1); const gr=g.createLinearGradient(x,y,x+w*0.4,y+h); gr.addColorStop(0,NAT.ok?'#3b4650':'#8ea5b8'); gr.addColorStop(0.45,NAT.ok?'#232b33':'#3d4c5a'); gr.addColorStop(1,NAT.ok?'#12171c':'#1d252e'); g.fillStyle=gr; g.fillRect(x,y,w,h);
+    g.fillStyle=NAT.ok?'rgba(255,255,255,0.0)':'rgba(255,255,255,0.10)'; g.beginPath(); g.moveTo(x+w*0.15,y); g.lineTo(x+w*0.45,y); g.lineTo(x+w*0.05,y+h); g.lineTo(x-w*0.25,y+h); g.fill();
     if(curtain){ const ch=h*rnd(0.35,0.7); g.fillStyle='rgba(235,232,222,0.78)'; g.fillRect(x,y,w,ch); g.fillStyle='rgba(210,205,195,0.6)'; for(let i=0;i<w;i+=5){ g.fillRect(x+i,y,2,ch); } g.fillStyle='rgba(235,232,222,0.5)'; for(let i=0;i<w;i+=10){ g.beginPath(); g.arc(x+i+5,y+ch,5,0,Math.PI); g.fill(); } } };
   const reveal=(g,w,h,f)=>{ g.fillStyle='rgba(0,0,0,0.35)'; g.fillRect(0,0,w,f); g.fillRect(0,0,f*0.7,h); g.fillStyle='rgba(0,0,0,0.12)'; g.fillRect(w-f*0.5,0,f*0.5,h); };
   const frameWin=(g,x,y,w,h,fc,panes=2,curtain=true,fw=7)=>{ g.fillStyle=fc; g.fillRect(x,y,w,h); const pw=(w-fw*(panes+1))/panes; for(let i=0;i<panes;i++){ glass(g,x+fw+i*(pw+fw),y+fw,pw,h-2*fw,curtain); } };
-  const roller=(g,w,h,boxH,down,col)=>{ g.fillStyle=col; g.fillRect(0,0,w,boxH); g.fillStyle='rgba(0,0,0,0.25)'; g.fillRect(0,boxH-3,w,3); if(down>0){ const dh=(h-boxH)*down; for(let y=boxH;y<boxH+dh;y+=6){ g.fillStyle=col; g.fillRect(4,y,w-8,5); g.fillStyle='rgba(0,0,0,0.25)'; g.fillRect(4,y+5,w-8,1);} } };
+  const roller=(g,w,h,boxH,down,col)=>{ pane(g,0,0,w,boxH+(h-boxH)*Math.max(0,down),0); g.fillStyle=col; g.fillRect(0,0,w,boxH); g.fillStyle='rgba(0,0,0,0.25)'; g.fillRect(0,boxH-3,w,3); if(down>0){ const dh=(h-boxH)*down; for(let y=boxH;y<boxH+dh;y+=6){ g.fillStyle=col; g.fillRect(4,y,w-8,5); g.fillStyle='rgba(0,0,0,0.25)'; g.fillRect(4,y+5,w-8,1);} } };
   const variants=[
     ['roller_brown','#5b3a24',0.35],['roller_red','#b0452a',0.55],['roller_white','#e8e6e0',0.25],['roller_dark','#3b3b3d',0.2]
   ];
@@ -154,7 +154,7 @@ function buildWindowAtlas(){
   slot('cafe_dn',1.7,1.45,(g,w,h)=>{ g.fillStyle='#f5f5f1'; g.fillRect(0,0,w,h); const bh=h*0.14; frameWin(g,10,bh,w-20,h-bh-10,'#f1f0ea',2,false,8); roller(g,w-12,h-10,bh,0.35,'#7a3b27'); });
   TEX.winH=cy+rowH; if(cy+rowH>H) console.warn('window atlas overflow',cy+rowH);
   TEX.stain=stainTex();
-  TEX.win=mkTex(c,{repeat:false});
+  TEX.win=mkTex(c,{repeat:false}); if(NAT.ok){ TEX.winM=mkTex(mc,{repeat:false,srgb:false}); TEX.winM.minFilter=THREE.LinearMipmapLinearFilter; }
   TEX.win.minFilter=THREE.LinearMipmapLinearFilter;
 }
 // small text sign textures

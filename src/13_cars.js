@@ -26,11 +26,11 @@ function gbAppend(G,geo,m4,C){ const g=geo.index?geo.toNonIndexed():geo; const p
 const PAINTS=[['#e9e9e6',24],['#9ea3a8',18],['#1d1f22',16],['#28406e',8],['#8c1f1f',7],['#5a5f63',10],['#3b5b3a',3],['#b8a58a',4],['#6b2233',3]];
 const CARMAT={};
 function carMats(){ if(CARMAT.paint) return CARMAT;
-  CARMAT.paint=new THREE.MeshStandardMaterial({vertexColors:true,metalness:0.55,roughness:0.28,envMapIntensity:1.2});
-  CARMAT.glass=new THREE.MeshStandardMaterial({color:0x26323c,metalness:0.2,roughness:0.05,envMapIntensity:1.5,transparent:true,opacity:0.74,depthWrite:false,side:THREE.DoubleSide}); // tinted, see-through: people inside are visible
+  CARMAT.paint=carPaintMat({vertexColors:true,metalness:0.55,roughness:0.28,envMapIntensity:1.2});
+  CARMAT.glass=new THREE.MeshStandardMaterial({color:NAT.ok?0x1a2127:0x26323c,metalness:NAT.ok?0.55:0.2,roughness:0.05,envMapIntensity:NAT.ok?2.2:1.5,transparent:true,opacity:0.78,depthWrite:false,side:THREE.DoubleSide}); // tinted, see-through: people inside are visible
   CARMAT.dark=new THREE.MeshStandardMaterial({color:0x161718,roughness:0.85});
   CARMAT.chrome=new THREE.MeshStandardMaterial({color:0xcfd4d8,metalness:1,roughness:0.25});
-  CARMAT.head=new THREE.MeshStandardMaterial({color:0xf4f2ea,emissive:0x333333,roughness:0.2});
+  CARMAT.head=new THREE.MeshStandardMaterial({color:0xf4f2ea,emissive:0x333333,roughness:NAT.ok?0.06:0.2,metalness:NAT.ok?0.3:0,envMapIntensity:NAT.ok?1.6:1});
   CARMAT.tail=new THREE.MeshStandardMaterial({color:0xb3141a,emissive:0x220000,roughness:0.3});
   return CARMAT; }
 /* ---- drivable vehicles ---- */
@@ -175,7 +175,7 @@ function buildCars(scene){
   for(const b of BLD){ if(b.k!=='house' || !b.dw || RNG()>0.34) continue; const fm=b.front.mid; const dx=b.dw[0]-fm[0], dz=b.dw[1]-fm[1]; const L=Math.hypot(dx,dz); if(L<5.5||L>30) continue; const t=clamp(2.8/L,0,0.6); const x=fm[0]+dx*t, z=fm[1]+dz*t; if(!roadClear(x,z,1.3)) continue; add(x,z,Math.atan2(dz,dx),''); }
   // extra drivable car on the road near the start and in Pristava
   for(const [x,z] of [[START.x+10,START.z+3],[-561,112]]){ const n=nearestRoad(x,z,40,s=>s.t==='secondary'||s.t==='tertiary'||s.t==='unclassified'||s.t==='residential'); if(!n) continue; const s=n.s; const off=s.w/2+1.35; const px=s.x-s.tz*off, pz=s.z+s.tx*off; spots.push([px,pz,Math.atan2(s.tz,s.tx),'drive']); } /* parked on the verge, not in the lane */
-  const G={paint:new GB(),glass:new GB(),dark:new GB(),chrome:new GB(),head:new GB(),tail:new GB(),qmisc:new GB()}; const m4=new THREE.Matrix4(), q=new THREE.Quaternion(), up=new THREE.Vector3(0,1,0);
+  const G={paint:new GB(),glass:new GB(),dark:new GB(),chrome:new GB(),head:new GB(),tail:new GB(),qmisc:new GB(),...(NAT.ok?{plate:new GB()}:{})}; const m4=new THREE.Matrix4(), q=new THREE.Quaternion(), up=new THREE.Vector3(0,1,0);
   let nd=0;
   for(const [x,z,a,tag] of spots){ const type=wpick([['hatch',38],['sedan',25],['suv',21],['van',10],['sport2',6]]); const col=wpick(PAINTS);
     if(tag==='drive' && nd<8){ const v=makeCarGroup(type,col); placeVehicle(scene,v,x,z,Math.atan2(-Math.cos(a),-Math.sin(a))); nd++; continue; }
@@ -187,7 +187,7 @@ function buildCars(scene){
     const S=Gd.S; for(const [wx,sz] of [[S.xf,-1],[S.xf,1],[S.xr,-1],[S.xr,1]]){ const wm=new THREE.Matrix4().makeTranslation(wx,S.r,sz*(S.W/2-0.12)); const mm=m4.clone().multiply(wm); gbAppend(G.dark,Gd.tire,mm,WHITE); gbAppend(G.chrome,Gd.rim,mm,WHITE); }
     done(); rec.col=addCollider(x,z,a,S.L,S.W,y-1,y+2); }
   const mk=(gb,mat)=>{ if(!gb.count) return; const m=new THREE.Mesh(gb.geometry(),mat); m.castShadow=true; m.receiveShadow=true; m.matrixAutoUpdate=false; scene.add(m); for(const k in G) if(G[k]===gb) PARKED.mesh[k]=m; };
-  mk(G.paint,M.paint); mk(G.glass,M.glass); mk(G.dark,new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.85,color:0x161718})); mk(G.chrome,M.chrome); mk(G.head,M.head); mk(G.tail,M.tail); if(G.qmisc) mk(G.qmisc,new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.6,metalness:0.25}));
+  if(G.plate) mk(G.plate,plateMat()); mk(G.paint,M.paint); mk(G.glass,M.glass); mk(G.dark,new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.85,color:0x161718})); mk(G.chrome,M.chrome); mk(G.head,M.head); mk(G.tail,M.tail); if(G.qmisc) mk(G.qmisc,new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.6,metalness:0.25}));
   // fire truck in the fire station yard (settled out of the hedge/props)
   { const n=nearestRoad(START.x+26,START.z+6,60,s=>s.t==='secondary'||s.t==='tertiary'||s.t==='unclassified'||s.t==='residential'); if(n){ const s2=n.s; const off=s2.w/2+1.4; const px=s2.x-s2.tz*off, pz=s2.z+s2.tx*off; const v=makeFormula(); placeVehicle(scene,v,px,pz,Math.atan2(s2.tz,s2.tx)-Math.PI/2); } }
   spawnBikes(scene);

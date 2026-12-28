@@ -93,8 +93,8 @@ function ttAllLoaded(pct){ if(!TT.wt0) TT.wt0=performance.now(); try{ rbInit(); 
   return true; }
 function ttWarm(){ const sc=GAME.scene, cam=GAME.camera, tmp=[]; const put=o=>{ const d=new THREE.Vector3(); cam.getWorldDirection(d); o.position.copy(cam.position).addScaledVector(d,6); sc.add(o); tmp.push(o); };
   try{ if(typeof modelsTick==='function') modelsTick(); }catch(e){}
-  const keys=Object.keys(REAL.rb||{}).slice(0,2); for(const k of keys){ const m=THREE.SkeletonUtils.clone(REAL.rb[k].scene); put(m); }
-  try{ GAME.renderer.compile(sc,cam); GAME.renderer.render(sc,cam); }catch(e){}
+  const keys=Object.keys(REAL.rb||{}).slice(0,GAME.touch?2:99); for(const k of keys){ const m=THREE.SkeletonUtils.clone(REAL.rb[k].scene); put(m); }
+  /* prepared for the target the game really draws to; drawn to the screen instead, all of it was compiled again in the first frame of play */ const R=GAME.renderer; try{ R.setRenderTarget(POST.enabled?POST.rt:null); R.compile(sc,cam); R.shadowMap.needsUpdate=true; renderFrame(R,sc,cam); }catch(e){ console.warn('priprema ljudi',e); } R.setRenderTarget(null);
   for(const o of tmp) sc.remove(o); }
 (function(){ const st=document.createElement('style'); st.textContent=`
 #tt .menu button:first-of-type{background:#ffd24a;color:#111;text-shadow:none;animation:ttgo 1.6s ease-in-out infinite}

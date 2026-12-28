@@ -101,7 +101,7 @@ function heroMaterials(){ // extra materials for hero buildings
   TEX.glassW=glassTex(); TEX.leaded=leadedTex(); TEX.slats=slatsTex(); TEX.awning=awningTex(); TEX.biber=biberTex();
   const n=(t,s,inv)=>normalMapFrom(t,s,inv);
   const M={
-    glassW:new THREE.MeshStandardMaterial({map:TEX.glassW,roughness:0.06,metalness:0.25,envMapIntensity:1.25}),
+    glassW:new THREE.MeshStandardMaterial({map:TEX.glassW,roughness:0.06,metalness:NAT.ok?0.5:0.25,envMapIntensity:NAT.ok?1.6:1.25}),
     leaded:new THREE.MeshStandardMaterial({map:TEX.leaded,roughness:0.2,metalness:0.2,envMapIntensity:1.1}),
     slats:new THREE.MeshStandardMaterial({map:TEX.slats,vertexColors:true,roughness:0.6,metalness:0.1}),
     awning:new THREE.MeshStandardMaterial({map:TEX.awning,vertexColors:true,roughness:0.9,side:THREE.DoubleSide}),

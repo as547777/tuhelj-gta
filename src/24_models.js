@@ -32,7 +32,7 @@ function prepVehicles(){ if(QCAR.ready) return true; const V=MODELS.gltf.vehicle
   const M=new THREE.Matrix4().set(0,s,0,0, 0,0,s,0, s,0,0,0, 0,0,0,1);
   for(const name of ['NormalCar1','NormalCar2','SUV','SportsCar','SportsCar2','Taxi','Cop']){ const G=V[name]; if(!G) continue; G.scene.updateMatrixWorld(true); const parts=[], wg={};
     G.scene.traverse(o=>{ if(!o.isMesh) return; const nm=(o.name||'')+' '+((o.parent&&o.parent.name)||''); const wm=nm.match(/(Front(?:Left|Right)Wheel|BackWheels)/); const mn=o.material&&o.material.name;
-      const p={geo:bakeGeo(o,M),cls:qcls(mn),color:o.material&&o.material.color?o.material.color.clone():new THREE.Color(0x222222),mn,tris:(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3};
+      const p={geo:(!wm&&NAT.ok)?smoothBody(bakeGeo(o,M),48):bakeGeo(o,M),cls:qcls(mn),color:o.material&&o.material.color?o.material.color.clone():new THREE.Color(0x222222),mn,tris:(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3};
       if(wm){ (wg[wm[1]]=wg[wm[1]]||[]).push(p); } else parts.push(p); });
     const bb=new THREE.Box3(), tb=new THREE.Box3(); for(const p of parts){ p.geo.computeBoundingBox(); bb.union(p.geo.boundingBox); }
     const wl=Object.entries(wg); for(const [,ps] of wl) for(const p of ps){ p.geo.computeBoundingBox(); tb.union(p.geo.boundingBox); bb.union(p.geo.boundingBox); }
@@ -52,13 +52,14 @@ function qmat(cls,color){ const key=cls+':'+color.getHexString(); if(QCAR.mc[key
   else m=new THREE.MeshStandardMaterial({color,roughness:0.62,metalness:0.25});
   return QCAR.mc[key]=m; }
 function makeQCar(type,color){ if(!QCAR.ready&&!prepVehicles()) return null; const Q=QCAR.m[QTYPE[type]]; if(!Q) return null; const g=new THREE.Group();
-  const paint=new THREE.MeshStandardMaterial({color:new THREE.Color(color),metalness:0.55,roughness:0.3,envMapIntensity:1.2}); let paint2=null;
+  const paint=carPaintMat({color:new THREE.Color(color),metalness:0.55,roughness:0.3,envMapIntensity:1.2}); let paint2=null;
   const mk=(geo,mat,par)=>{ const m=new THREE.Mesh(geo,mat); m.castShadow=true; m.receiveShadow=true; (par||g).add(m); return m; };
   for(const p of Q.parts){ let mat; if(p.cls==='paint'){ if(p.k<1){ if(!paint2){ paint2=paint.clone(); paint2.color.multiplyScalar(0.72); } mat=paint2; } else mat=paint; } else mat=qmat(p.cls,p.color); mk(p.geo,mat); }
+  if(NAT.ok&&QTYPE[type]!=='SportsCar'){ const pm=mk(plateGeo(Q.len,Math.floor(Math.random()*8)),plateMat()); pm.castShadow=false; pm.userData.pfMax=60; }
   const wheels=[]; for(const W of Q.wheels){ const w=new THREE.Group(); w.position.copy(W.c); const spin=new THREE.Group(); w.add(spin); for(const p of W.parts) mk(p.geo,qmat(p.cls==='paint'?'misc':p.cls,p.color),spin); g.add(w); wheels.push({w,spin,front:W.front}); }
   return {group:g,wheels,wb:Q.wb,track:Q.track,len:Q.len,wid:Q.wid,r:Q.r,paint,col:color,halfL:Q.len/2,roofY:Q.h,seatY:Math.min(-0.33,Q.h-1.92),glb:QTYPE[type]}; }
 /* parked cars: merged into the big static meshes of buildCars (one draw call per material for the whole village) */
-function appendQCarStatic(G,type,m4,C){ if(!QCAR.ready&&!prepVehicles()) return null; const Q=QCAR.m[QTYPE[type]]; if(!Q) return null; if(!G.qmisc) G.qmisc=new GB();
+function appendQCarStatic(G,type,m4,C){ if(!QCAR.ready&&!prepVehicles()) return null; const Q=QCAR.m[QTYPE[type]]; if(!Q) return null; if(!G.qmisc) G.qmisc=new GB(); if(G.plate) gbAppend(G.plate,plateGeo(Q.len,Math.floor(winRand(m4.elements[12],m4.elements[14]).r*8)),m4,WHITE);
   const put=(p,M4,forceMisc)=>{ const cls=forceMisc&&p.cls==='paint'?'misc':p.cls;
     if(cls==='paint') gbAppend(G.paint,p.geo,M4,p.k<1?C.clone().multiplyScalar(0.72):C); else if(cls==='glass') gbAppend(G.glass,p.geo,M4,WHITE); else if(cls==='head') gbAppend(G.head,p.geo,M4,WHITE); else if(cls==='tail') gbAppend(G.tail,p.geo,M4,WHITE); else gbAppend(G.qmisc,p.geo,M4,p.color); };
   for(const p of Q.parts) put(p,m4,false);

@@ -283,3 +283,10 @@ Web igra u three.js r159 (bez bundlera). Svi moduli iz `src/` spajaju se u JEDAN
 - kuće: žbuka, crijep i cokl su fotografske teksture s reljefom (natureHouses), šljunak i beton toplije boje, sunce toplije, cvijeće na trgu
 - STARA GREŠKA popravljena: setTimeOfDay je klonirao nebo zajedno s pomakom na igrača, pa je nakon prvih 8 s igre svjetlo s neba (scene.environment) bilo crno
 - 47_perf.js skriva i srednje dijelove kad su daleko (pola manje crtanja); `tools/drzi.py` drži otvoren testni preglednik za brza mjerenja
+
+### Runda 3: prozori i auti (28. 12. 2026.)
+- `src/07b_glass.js`: 3D okviri prozora (`winFrame`, samo racunalo), staklo s dubinom i odsjajem, nasumicno upaljeni prozori nocu, brda i livada u odsjaju (`envLandscape`), lak (`carPaintMat`, samo racunalo), HR tablice, `smoothBody` = glatka karoserija.
+- `57_property.js` prepoznaje lak po metalness .55 / roughness .3 / env 1.2: te brojke ne mijenjati.
+- Zastoj na pocetku igre: SVA svjetla moraju postojati prije pripreme materijala (`lightsInit`, `fxInit`), a priprema (`12_main.js`, `ttWarm`) mora ici za `POST.rt`, inace se sve slaze ponovno u prvom kadru.
+- Mjerenje: uvijek samo JEDAN testni preglednik (`tools/drzi.py stop`, pa provjeri da je port 9333 slobodan). Nakupljeni preglednici su jednom pokvarili sva mjerenja.
+

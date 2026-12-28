@@ -23,7 +23,7 @@ async function main(){
   renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=0.92;
   renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.25)); renderer.setSize(VW(),VH()); $('view').appendChild(renderer.domElement); renderer.domElement.addEventListener('webglcontextlost',e=>e.preventDefault(),false); /* let the browser give the context back (iOS drops it when the tab is in the background) */
-  ANISO=Math.min(8,renderer.capabilities.getMaxAnisotropy()); GAME.renderer=renderer;
+  renderer.debug.checkShaderErrors=/[?&]dev/.test(location.search); /* the check waits for every shader one by one */ ANISO=Math.min(8,renderer.capabilities.getMaxAnisotropy()); GAME.renderer=renderer;
   const scene=new THREE.Scene(); GAME.scene=scene; const camera=new THREE.PerspectiveCamera(72,VW()/VH(),0.15,7000); GAME.camera=camera;
   await step(0.03,'Učitavam teren…'); decodeHeights();
   { const cb=D.bld.find(b=>b.k==='cafe'); if(cb&&cb.r.length===1){ const r=cb.r[0]; const c=Math.cos(r[2]), sn=Math.sin(r[2]); const lx=7.0, lz=-5.1; cb.r.push([r[0]+c*lx-sn*lz, r[1]+sn*lx+c*lz, r[2], 7.4, 2.6, r[5]]); } }
@@ -38,6 +38,7 @@ async function main(){
   let i=0; for(const b of BLD){ if(special.has(b.k)||b.st) continue; if(b.k==='garage'||b.k==='shed'||b.k==='barn') emitOutbuilding(cs,b); else emitHouse(cs,b); if(++i%120===0){ UI.progress(0.38+0.14*i/BLD.length); await yieldFrame(); } }
   const pm=propMats(); const bm=Object.assign({},pm,HM,{brick:new THREE.MeshStandardMaterial({map:TEX.brick,vertexColors:true,roughness:0.95}),plinth:new THREE.MeshStandardMaterial({map:TEX.stone,vertexColors:true,roughness:0.95}),gold:new THREE.MeshStandardMaterial({vertexColors:true,metalness:0.9,roughness:0.3}),metal:new THREE.MeshStandardMaterial({vertexColors:true,metalness:0.55,roughness:0.4})}); addNormalMaps(bm);
   GAME.bm=bm; if(bm.hedge){ bm.hedge.color.setRGB(1.35,1.45,1.3); try{ foliageFill(bm.hedge); }catch(e){} } /* hedges were near-black in shade */ for(const m of cs.meshes(bm,{cast:k=>k!=='win'&&k!=='glassW'&&k!=='leaded'&&k!=='stain'&&k!=='glow'&&k!=='mural'&&k!=='floorT'})) scene.add(m);
+  try{ glassFlush(scene); }catch(e){ console.warn('prozori',e); }
   await step(0.54,'Uređujem dvorišta…'); paintYards(BLD); paintAprons(BLD); 
   await step(0.58,'Postavljam stupove i ograde…'); buildProps(scene,q); try{ await waitPack('vehicles',7000); prepVehicles(); }catch(e){ console.warn('vozila',e); } buildCars(scene); buildCourts(scene);
   finishGround();
@@ -58,8 +59,10 @@ async function main(){
   addEventListener('resize',onResize); addEventListener('orientationchange',()=>setTimeout(onResize,300)); document.addEventListener('fullscreenchange',()=>{ setTimeout(onResize,150); updateFsLabel(); }); document.addEventListener('webkitfullscreenchange',()=>{ setTimeout(onResize,150); updateFsLabel(); });
   setQuality(q);
   teleport(START.x,START.z,START.look[0],START.look[1]);
-  // warm up shaders
-  renderer.compile(scene,camera);
+  // warm up shaders in the background, for the target we really draw to (compiling for the screen while the game draws into
+  // POST.rt was wasted work: everything was compiled again in the first frame and the game stood still for ~13 s)
+  await step(0.97,'Palim svjetla u selu…'); try{ fxInit(); buildWeaponModels(); }catch(e){ console.warn('oružje',e); } /* the muzzle-flash light must exist before the materials are prepared */ { renderer.setRenderTarget(POST.enabled?POST.rt:null); let done=null; try{ updateSun(new THREE.Vector3(START.x,getHeight(START.x,START.z),START.z)); done=renderer.compileAsync(scene,camera); }catch(e){ console.warn('priprema',e); } renderer.setRenderTarget(null); if(done) await Promise.race([done.catch(()=>{}),new Promise(r=>setTimeout(r,GAME.touch?12000:20000))]); }
+  await step(0.99,'Još malo…'); try{ rebuildNearTrees(START.x,START.z); renderer.shadowMap.needsUpdate=true; renderFrame(renderer,scene,camera); }catch(e){ console.warn('prvi kadar',e); }
   UI.progress(1,'Spremno'); $('go').disabled=false; $('go').textContent=goLabel(); $('start').classList.add('ready'); try{ lookInit(); }catch(e){ console.warn(e); }
   let last=performance.now(), fr=0;
   GAME.frame=(t)=>{ const dt=Math.max(0,Math.min(0.05,(t-last)/1000)); last=Math.max(last,t); GAME.time+=dt; fr++;

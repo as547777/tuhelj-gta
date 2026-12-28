@@ -56,6 +56,7 @@ function setTimeOfDay(renderer,scene,hour){
   // environment from sky
   if(!SKY.pmrem) SKY.pmrem=new THREE.PMREMGenerator(renderer);
   const es=new THREE.Scene(); const sm=SKY.mesh.clone(); es.add(sm); sm.material=SKY.mesh.material; sm.scale.setScalar(0.01); sm.position.set(0,0,0); sm.matrixAutoUpdate=true; /* the sky follows the player: the copy did too, so after the first clock tick the light probe sat outside it and all sky light went black */
+  envLandscape(es,1-night,warm);
   if(SKY.envRT) SKY.envRT.dispose(); SKY.envRT=SKY.pmrem.fromScene(es,0,0.1,200); scene.environment=SKY.envRT.texture;
 }
 const _sv=new THREE.Vector3(), _sr=new THREE.Vector3(), _su=new THREE.Vector3();

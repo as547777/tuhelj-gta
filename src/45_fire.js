@@ -14,10 +14,10 @@ function smoke2Tex(){ if(FIRE2.smoke) return FIRE2.smoke; const c=cvs(128,128), 
     for(let i=0;i<(GAME.touch?14:26);i++){ const s=new THREE.Sprite(sm.clone()); s.userData={t:Math.random()}; F.g.add(s); F.smokes.push(s); }
     const em=new THREE.SpriteMaterial({color:0xffa040,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false});
     for(let i=0;i<(GAME.touch?10:24);i++){ const s=new THREE.Sprite(em); s.scale.set(0.08,0.08,1); s.userData={t:Math.random(),vx:0,vz:0}; F.g.add(s); F.embers.push(s); }
-    if(!GAME.touch){ F.light=new THREE.PointLight(0xff7a20,0,45,1.6); F.light.position.set(0,1.5,0); F.g.add(F.light); }
+    if(NL.fire) F.light=NL.fire; /* shared light, see lightsInit */
     // scorched roof plane
     const sc=new THREE.Mesh(new THREE.PlaneGeometry(L*0.9,W*0.9),new THREE.MeshBasicMaterial({color:0x111010,transparent:true,opacity:0.0,depthWrite:false})); sc.rotation.x=-Math.PI/2; sc.rotation.z=-ang; sc.position.y=0.3; F.g.add(sc); F.scorch=sc; }; }
-function fire2Tick(dt){ const F=LIFE.fire; if(!F||!F.flames) return; const k=Math.max(0.05,F.hp/100); const ca=Math.cos(F.ang), sa=Math.sin(F.ang); const wind=[0.8,0.3];
+function fire2Tick(dt){ const F=LIFE.fire; if(!F||!F.flames){ if(NL.fire) NL.fire.intensity=0; return; } if(F.light&&F.g) F.light.position.set(F.g.position.x,F.g.position.y+1.5,F.g.position.z); const k=Math.max(0.05,F.hp/100); const ca=Math.cos(F.ang), sa=Math.sin(F.ang); const wind=[0.8,0.3];
   const spot=()=>{ const u=(Math.random()-0.5)*F.L*0.85, v=(Math.random()-0.5)*F.W*0.85; return [ca*u-sa*v, sa*u+ca*v]; };
   for(const s of F.flames){ const d=s.userData; d.t+=dt/d.life; if(d.t>=1){ d.t=0; d.life=0.6+Math.random()*0.9; const p=spot(); d.ox=p[0]; d.oz=p[1]; d.oy=-1.6+Math.random()*2.2; d.big=0.8+Math.random()*1.4; }
     const t=d.t; const h=(1.2+2.8*t)*d.big*(0.35+0.65*k); s.scale.set(h*0.55*(1-t*0.4),h,1); s.position.set(d.ox+wind[0]*t*1.2,d.oy+t*3.2*k+h*0.4,d.oz+wind[1]*t*1.2);

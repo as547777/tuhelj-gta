@@ -41,7 +41,7 @@ function worldN(ang,n){ const c=Math.cos(ang), s=Math.sin(ang); return [c*n[0]-s
 function decal(G,f,ang,si,t,yb,name,off=0.045,scale=1){ const w=WIN[name]; if(!w) return; const W=w.w*scale, H=w.h*scale;
   const cx=si.n[0]*(si.d+off)+si.r[0]*t, cz=si.n[1]*(si.d+off)+si.r[1]*t;
   const a=f(cx-si.r[0]*W/2,yb,cz-si.r[1]*W/2), b=f(cx+si.r[0]*W/2,yb,cz+si.r[1]*W/2), c=f(cx+si.r[0]*W/2,yb+H,cz+si.r[1]*W/2), d=f(cx-si.r[0]*W/2,yb+H,cz-si.r[1]*W/2);
-  G.quad(a,b,c,d,[w.u0,w.v0],[w.u1,w.v0],[w.u1,w.v1],[w.u0,w.v1],WHITE,worldN(ang,si.n)); return {W,H}; }
+  const rc=NAT.ok?winRand(a[0],a[2]+yb):WHITE; if(NAT.ok&&G.matKey==='win') winFrame(si,f,cx,cz,yb,W,H,name,rc); G.quad(a,b,c,d,[w.u0,w.v0],[w.u1,w.v0],[w.u1,w.v1],[w.u0,w.v1],rc,worldN(ang,si.n)); return {W,H}; }
 const WHITE=new THREE.Color(1,1,1);
 function lin(hex){ return new THREE.Color(hex); }
 /* ---- roof ---- */
