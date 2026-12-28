@@ -284,6 +284,15 @@ Web igra u three.js r159 (bez bundlera). Svi moduli iz `src/` spajaju se u JEDAN
 - STARA GREŠKA popravljena: setTimeOfDay je klonirao nebo zajedno s pomakom na igrača, pa je nakon prvih 8 s igre svjetlo s neba (scene.environment) bilo crno
 - 47_perf.js skriva i srednje dijelove kad su daleko (pola manje crtanja); `tools/drzi.py` drži otvoren testni preglednik za brza mjerenja
 
+### Runda 4: brtija, škola i crkva po slikama (28. 12. 2026.)
+- `06f_detail.js`: zajednički dijelovi (boxWalls, stoneTiles, geraniums, awningPlain, bracketSign, wheelieBin, hoodWindow, seamRoof).
+- Brtija (`06c_fire_cafe.js`): balkon je na zabatu iznad terase (nije na cesti), 3 osi prozora, crvenkaste rolete, tende, pelargonije, kamene pločice, rombovi u zabatima, rogovi, tanjuri; tamnija terasa; crveni bicikl, bala slame. Tlocrt i vrata nisu mijenjani.
+- Škola (`38_school.js` + `38a_schoolwalls.js`): stara zgrada, novo krilo i dvorana s pravim prozorima, spojni dio s krovom, tanja mreža, plavi stupovi koša, reflektori.
+- Crkva (`06b_church.js`): smeđi krov, siva kupola, veći prozori zvonika, nizak svijetli sokl, mirniji ugaoni kamen.
+- Svugdje: žbuka bez jakih mrlja, topliji asfalt, svjetlije drvo, metal bez plavog odsjaja (`07a_nature.js`, `04_roads.js`, `33_centre.js`).
+- `06d_pub.js`: bicikl, greda i zvučnik više ne vire kroz krov terase.
+- Provjera: prohodnost (ulica-terasa-šank, dvorište, crkva, škola) kao prije; brzina jednaka objavljenoj verziji unutar rasipanja.
+
 ### Runda 3: prozori i auti (28. 12. 2026.)
 - `src/07b_glass.js`: 3D okviri prozora (`winFrame`, samo racunalo), staklo s dubinom i odsjajem, nasumicno upaljeni prozori nocu, brda i livada u odsjaju (`envLandscape`), lak (`carPaintMat`, samo racunalo), HR tablice, `smoothBody` = glatka karoserija.
 - `57_property.js` prepoznaje lak po metalness .55 / roughness .3 / env 1.2: te brojke ne mijenjati.

@@ -156,12 +156,12 @@ function photoYard(cs,scene,F,ang,y0){ const g=(k)=>cs.get(k,F(0,0,0)[0],F(0,0,0
   // lamp post with basketball hoop and vines
   { const p=at(4,(lane?lane.s.w/2:1.6)+0.9); const y=getHeight(p[0],p[1]); const pf=frame(p[0],p[1],Math.atan2(-nz*side,-nx*side),y);
     Wd.cyl(pf,0.14,0.12,0,8.6,10,lin('#7b6a55'),1,false); Mt.box(pf,-0.03,0.03,7.7,7.76,0,1.3,lin('#8a8d90')); Mt.box(pf,-0.12,0.12,7.6,7.72,1.2,1.55,lin('#9aa0a4')); Gl.box(pf,-0.1,0.1,7.58,7.6,1.22,1.52,lin('#fff1c8'));
-    Wd.box(pf,-0.55,0.55,2.75,3.5,0.15,0.2,lin('#3a2f26')); { const rim=pf(0,2.85,0.45); Mt.cyl(frame(rim[0],rim[2],0,rim[1]),0.23,0.23,0,0.02,14,lin('#e0572a'),1,false); }
+    Wd.box(pf,-0.55,0.55,2.75,3.5,0.15,0.2,lin('#8a6a4a')); Cl.box(pf,-0.22,0.22,2.95,2.98,0.2,0.21,lin('#c9b79a')); Cl.box(pf,-0.22,0.22,3.25,3.28,0.2,0.21,lin('#c9b79a')); for(const k of [-0.22,0.2]) Cl.box(pf,k,k+0.03,2.95,3.28,0.2,0.21,lin('#c9b79a')); { const rim=pf(0,2.85,0.45); Mt.cyl(frame(rim[0],rim[2],0,rim[1]),0.23,0.23,0,0.02,14,lin('#e0572a'),1,false); }
     { const prof=[[0.16,0.1]]; for(let k=1;k<=14;k++){ prof.push([0.26+0.09*Math.sin(k*1.7)+0.05*Math.cos(k*3.1),0.1+k*0.46]); } prof.push([0.16,6.9],[0.0,7.05]); if(NAT.ok) plantIvy(p[0],y+0.05,p[1],6.7,0.26,41); else lathe(Hd,pf,prof,10,lin('#46702d')); } /* ivy hugging the post (photo 1), one continuous column */
     addCollider(p[0],p[1],0,0.4,0.4,y-1,y+9); PHOTO.lamp=p; }
   // green + yellow wheelie bins
   for(const [k,col] of [[0,'#2f6b3a'],[1,'#f2cf1d']]){ const p=at(4.9+k*0.75,(lane?lane.s.w/2:1.6)+0.55); const y=getHeight(p[0],p[1]); const bf=frame(p[0],p[1],Math.atan2(tz,tx),y);
-    Cl.box(bf,-0.3,0.3,0.05,0.98,-0.36,0.36,lin(col)); Cl.box(bf,-0.33,0.33,0.98,1.05,-0.4,0.4,lin(col)); Mt.cyl(frame(...(()=>{ const w=bf(0,0.1,-0.38); return [w[0],w[2]]; })(),Math.atan2(tz,tx)+Math.PI/2,y+0.1),0.1,0.1,-0.32,0.32,10,lin('#1a1a1a'),1,true); addCollider(p[0],p[1],Math.atan2(tz,tx),0.7,0.8,y-1,y+1.1); }
+    wheelieBin(cs,p[0],p[1],Math.atan2(tz,tx),y,col); }
   // purple asters along the lane
   for(let i=0;i<40;i++){ const p=at(-2+i*0.12,(lane?lane.s.w/2:1.6)+0.5+((i*13)%7)*0.06); const y=getHeight(p[0],p[1]); const q=[p[0],y+0.25+((i*5)%4)*0.05,p[1]]; if(NAT.ok){ plantAster(p[0],y,p[1],0.55+((i*7)%5)*0.05,300+i); continue; } const gg=new THREE.IcosahedronGeometry(0.13,0); const pos=gg.attributes.position; for(let j=0;j<pos.count;j+=3){ const Q=[0,1,2].map(kk=>[q[0]+pos.getX(j+kk),q[1]+pos.getY(j+kk)*0.7,q[2]+pos.getZ(j+kk)]); Hd.tri(Q[0],Q[1],Q[2],[0,0],[1,0],[0,1],lin(i%3?'#a77ac8':'#8d5fb5'),[0,1,0]); } }
   // brown lattice fence by the driveway

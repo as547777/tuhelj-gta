@@ -21,7 +21,7 @@ function paverTex(kind){ const S=512, c=cvs(S,S), g=c.getContext('2d'); const R=
     for(let i=0;i<2000;i++){ g.fillStyle='rgba(60,56,48,0.35)'; g.fillRect(R()*S,R()*S,1.5,1.5); } }
   const t=mkTex(c); t.anisotropy=ANISO; return t; }
 const PAVE={};
-function paveMat(kind){ if(!PAVE[kind]) PAVE[kind]=new THREE.MeshStandardMaterial({map:paverTex(kind),...(NAT.ok?{color:{concrete:0xcfc6b6,gravel:0xd6cab4,setts:0xe6dfd2}[kind]||0xffffff}:{}),roughness:kind==='asphalt'?0.88:0.93,metalness:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}); return PAVE[kind]; }
+function paveMat(kind){ if(!PAVE[kind]) PAVE[kind]=new THREE.MeshStandardMaterial({map:paverTex(kind),...(NAT.ok?{color:{concrete:0xcfc6b6,gravel:0xd6cab4,setts:0xe6dfd2,asphalt:0xf4e6d2}[kind]||0xffffff}:{}),roughness:kind==='asphalt'?0.94:0.93,metalness:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}); return PAVE[kind]; }
 function onRoadOrWalk(x,z){ const n=nearestRoad(x,z,14); if(!n) return false; const big=n.s.t==='secondary'||n.s.t==='primary'||n.s.t==='tertiary'; return n.d<(big?1.9:0.25); }
 // ground-hugging surface over a polygon (world coords); the grid is aligned to `ang` so straight edges stay straight
 const PAVED=[]; function paveArea(scene,P,kind,o={}){ PAVED.push(P); const st=o.step||0.9, tile=o.tile||3, lift=o.lift||0.045;
@@ -105,8 +105,8 @@ function photoPubYard(cs,scene){ const cafeB=BLD.find(b=>b.k==='cafe'); if(!cafe
   { const an=Math.atan2(R1[1]-R0[1],R1[0]-R0[0]); const P=(t)=>[R0[0]+(R1[0]-R0[0])*t/LR,R0[1]+(R1[1]-R0[1])*t/LR];
     for(const t of gt){ const [x,z]=P(t); const y=getHeight(x,z); const pf=frame(x,z,an,y); G.box(pf,-0.2,0.2,-0.5,1.95,-0.2,0.2,WALL); Tl.box(pf,-0.24,0.24,1.95,2.05,-0.24,0.24,CAP); addCollider(x,z,an,0.4,0.4,y-1,y+2); }
     { const [x,z]=P(gt[1]+0.3); const y=getHeight(x,z); const lf=frame(x,z,an,y); Mt.box(lf,0,3.4,0.05,1.55,0.26,0.3,lin('#f4f4f2')); Mt.box(lf,0,3.4,1.5,1.56,0.25,0.31,lin('#8a4a2c')); }
-    for(const t of [7.5,9.0]){ const [x,z]=P(t); const y=getHeight(x,z); const tf=frame(x,z,an,y); Wd.box(tf,-0.45,0.45,0,0.38,-0.75,-0.4,lin('#c46a45')); for(let k=0;k<4;k++) lathe(cs.get('hedge',x,z),frame(...(()=>{ const q=tf(-0.3+k*0.2,0,-0.58); return [q[0],q[2]]; })(),k,y+0.36),[[0.12,0],[0.09,0.22],[0,0.3]],6,lin(k%2?'#7a9a5a':'#9a7ac0')); }
-    { const [x,z]=P(8.25); const y=getHeight(x,z); const bf=frame(x,z,an,y); Mt.box(bf,-0.3,0.3,0,1.0,-0.95,-0.35,lin('#1f6fd0')); Mt.box(bf,-0.33,0.33,1.0,1.06,-0.98,-0.32,lin('#1a5fb5')); } }
+    for(const t of [7.5,9.0]){ const [x,z]=P(t); const y=getHeight(x,z); const tf=frame(x,z,an,y); Wd.box(tf,-0.45,0.45,0,0.38,-0.75,-0.4,lin('#c46a45')); if(NAT.ok) for(let k=0;k<7;k++){ const q=tf(-0.38+k*0.127,0,-0.58); plantAster(q[0],y+0.32,q[2],0.46,k*17+Math.round(t*3),new THREE.Color(0.8,0.78,1.25)); } else for(let k=0;k<4;k++) lathe(cs.get('hedge',x,z),frame(...(()=>{ const q=tf(-0.3+k*0.2,0,-0.58); return [q[0],q[2]]; })(),k,y+0.36),[[0.12,0],[0.09,0.22],[0,0.3]],6,lin(k%2?'#7a9a5a':'#9a7ac0')); }
+    { const [x,z]=P(8.25); const y=getHeight(x,z); const bq=frame(x,z,an,y)(0,0,-0.65); wheelieBin(cs,bq[0],bq[2],an+Math.PI,y,'#2470cf'); } }
   // firewood in front of the little house at the back of the drive
   { const p=L2(-13,-21.5); const y=getHeight(p[0],p[1]); const lm=new THREE.MeshStandardMaterial({map:logTex(),roughness:0.95}); lm.map.repeat.set(4,1); const box=new THREE.Mesh(new THREE.BoxGeometry(5.2,1.25,0.9),lm); box.position.set(p[0],y+0.6,p[1]); box.rotation.y=-ang; box.castShadow=true; box.receiveShadow=true; scene.add(box); addCollider(p[0],p[1],ang,5.3,0.95,y-1,y+1.3); }
   // Desinić / Zagreb signpost on the house corner
@@ -133,8 +133,8 @@ function pubBackAnnex(cs,scene,b,f){ const [cx,cz,ang]=b.rect; const y0=b.y0||ge
   Gs.box(f,x0+0.03,x0+0.07,y0+h+0.16,y0+h+1.15,z0,z1,WHITE); Mt.box(f,x0,x0+0.1,y0+h+1.12,y0+h+1.18,z0,z1,STEEL);
   localCollider(f,ang,x0,x1,z0,z1,y0-2,y0+h); addFloor(f,ang,x0,x1,z0,z1,y0+h+0.16);
   // canopy: steel posts and a sloping glass roof from the gable wall out over the terrace
-  for(const [px,pz,yb] of [[x0+0.1,z0+0.1,y0+h+0.16],[-4.0,z0+0.1,y0-0.1]]) Mt.box(f,px-0.05,px+0.05,yb,y0+5.15,pz-0.05,pz+0.05,STEEL);
-  const yA=y0+5.7, yB=y0+5.1, zA=z1, zB=z0-0.35, cx1=-3.8; Gs.quad(f(x0-0.2,yA,zA),f(cx1,yA,zA),f(cx1,yB,zB),f(x0-0.2,yB,zB),[0,0],[1,0],[1,1],[0,1],WHITE,[0,1,0]);
+  for(const [px,pz,yb] of [[x0+0.1,z0+0.1,y0+h+0.16],[-4.0,z0+0.1,y0-0.1],[3.2,z0+0.1,y0+3.3]]) Mt.box(f,px-0.05,px+0.05,yb,y0+5.15,pz-0.05,pz+0.05,STEEL);
+  const yA=y0+5.7, yB=y0+5.1, zA=z1, zB=z0-0.35, cx1=3.4; Gs.quad(f(x0-0.2,yA,zA),f(cx1,yA,zA),f(cx1,yB,zB),f(x0-0.2,yB,zB),[0,0],[1,0],[1,1],[0,1],WHITE,[0,1,0]);
   for(let x=x0-0.2;x<=cx1+0.01;x+=1.15) beam(Mt,f(x,yA,zA),f(x,yB,zB),0.035,STEEL); beam(Mt,f(x0-0.2,yB,zB),f(cx1,yB,zB),0.05,STEEL); }
 
 // the arcade in front of the pub reaches out to the pavement of the main road and follows its bend (Street View at the bus stop):

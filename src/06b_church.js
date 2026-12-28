@@ -32,7 +32,7 @@ function church(cs,scene,b){
   let [cx,cz,ang,L,W]=b.rect; if(Math.cos(ang)>0) ang+=Math.PI; // local +x = west (tower end), +z = north
   const zc=-1.4; const P0=frame(cx,cz,ang); const pc=P0(0,0,zc); const f=frame(pc[0],pc[2],ang); // body frame centred on nave axis
   const y0=b.hmax+0.3, yb=b.hmin-0.9; b.y0=y0;
-  const WALL=lin('#f4f1e8'), TRIM=lin('#e2dac8'), STONE=lin('#b9b2a4'), ROOF=lin('#f3e3da'), SOF=lin('#e9e3d5'), METAL=lin('#3c4146'), CAP=lin('#4a4e51'), INNER=lin('#d3c8b2'), RIB=lin('#e8e3d8');
+  const WALL=lin('#f8f6f0'), TRIM=lin('#e2dac8'), STONE=lin('#d2ccbf'), ROOF=lin('#b8b3a4'), SOF=lin('#e9e3d5'), METAL=lin('#4d4942'), CAP=lin('#6a665f'), INNER=lin('#d3c8b2'), RIB=lin('#e8e3d8');
   const hl=L/2, r=5.5, T=0.9, ri=r-T, s8=Math.tan(Math.PI/8);
   const xT0=hl-7.2, xT1=hl, TW=3.6, TT=1.0; const xW=xT0+0.3; // body west wall
   const xc=-11.0; const e=y0+10.5, pitch=50, tanP=Math.tan(pitch*Math.PI/180), rt=e+r*tanP;
@@ -54,7 +54,7 @@ function church(cs,scene,b){
       if(big.includes(j)){ const sc=(h[0][0]+h[1][0])/2, ysp=yt-wv*0.866; bar(H.stone,m,sc,h[0][1],sc,ysp+0.25,0.12,0.44,0.1,STONEF); bar(H.stone,m,h[0][0],h[0][1]+hv*0.58,h[1][0],h[0][1]+hv*0.58,0.08,0.46,0.08,STONEF); } });
   }
   // plinth
-  for(let i=0;i<outline.length;i++){ const a=outline[i], c=outline[(i+1)%outline.length]; const dx=c[0]-a[0], dz=c[1]-a[1], l=Math.hypot(dx,dz); const nx=-dz/l, nz=dx/l; segWall(Pl,f,ang,a[0]+nx*0.05,a[1]+nz*0.05,c[0]+nx*0.05,c[1]+nz*0.05,yb,y0+0.95,STONE,1.5); }
+  for(let i=0;i<outline.length;i++){ const a=outline[i], c=outline[(i+1)%outline.length]; const dx=c[0]-a[0], dz=c[1]-a[1], l=Math.hypot(dx,dz); const nx=-dz/l, nz=dx/l; segWall(Pl,f,ang,a[0]+nx*0.05,a[1]+nz*0.05,c[0]+nx*0.05,c[1]+nz*0.05,yb,y0+0.55,STONE,1.5); }
   // eaves cornice
   for(let i=0;i<5;i++){ const a=outline[i], c=outline[i+1]; const dx=c[0]-a[0], dz=c[1]-a[1], l=Math.hypot(dx,dz); const nx=-dz/l, nz=dx/l; const m=[(a[0]+c[0])/2+nx*0.1,(a[1]+c[1])/2+nz*0.1]; const fr=frameFacing(f,ang,m[0],m[1],nx,nz); Tr.box(fr.T,-l/2-0.1,l/2+0.1,e-0.4,e,-0.12,0.12,TRIM,1,0x3f^8); }
   // ---- roof (gable at west, polygonal hip over the apse) ----
@@ -73,17 +73,17 @@ function church(cs,scene,b){
     Mt.box(f,xc,xw,rt-0.05,rt+0.12,-0.12,0.12,lin('#7a3a24'));
   }
   // ---- ridge turret (dark slate, louvered) above the presbytery ----
-  { const tx=xc+1.9; const tt=frame(...(()=>{ const p=f(tx,0,0); return [p[0],p[2]]; })(),ang); const hw=0.68; const SL=lin('#3f4448');
-    Mt.box(tt,-hw,hw,rt-1.1,rt+1.55,-hw,hw,SL,1,0x3f^8); for(let k=0;k<4;k++){ const si=sideInfo(k,hw,hw); decal(Wn,tt,ang,si,0,rt+0.15,'louver',0.02,0.5); }
-    Mt.box(tt,-hw-0.1,hw+0.1,rt+1.55,rt+1.68,-hw-0.1,hw+0.1,SL);
-    lathe(Mt,tt,[[(hw+0.1)*Math.SQRT2,rt+1.68],[0.55,rt+2.6],[0.18,rt+4.2],[0.03,rt+5.3],[0,rt+5.4]],4,SL,Math.PI/4);
-    Mt.box(tt,-0.035,0.035,rt+5.3,rt+6.2,-0.035,0.035,lin('#2e3236')); Mt.box(tt,-0.035,0.035,rt+5.85,rt+5.92,-0.28,0.28,lin('#2e3236')); Mt.box(tt,-0.3,0.3,rt+5.6,rt+5.66,-0.035,0.035,lin('#2e3236')); }
+  { const tx=xc+1.9; const tt=frame(...(()=>{ const p=f(tx,0,0); return [p[0],p[2]]; })(),ang); const hw=0.68; const SL=lin('#46494a');
+    Cl.box(tt,-hw,hw,rt-1.1,rt+1.55,-hw,hw,SL,1,0x3f^8); for(let k=0;k<4;k++){ const si=sideInfo(k,hw,hw); decal(Wn,tt,ang,si,0,rt+0.15,'louver',0.02,0.5); }
+    Cl.box(tt,-hw-0.1,hw+0.1,rt+1.55,rt+1.68,-hw-0.1,hw+0.1,SL);
+    lathe(Cl,tt,[[(hw+0.1)*Math.SQRT2,rt+1.68],[0.55,rt+2.6],[0.18,rt+4.2],[0.03,rt+5.3],[0,rt+5.4]],4,SL,Math.PI/4);
+    Cl.box(tt,-0.035,0.035,rt+5.3,rt+6.2,-0.035,0.035,lin('#2e3236')); Cl.box(tt,-0.035,0.035,rt+5.85,rt+5.92,-0.28,0.28,lin('#2e3236')); Cl.box(tt,-0.3,0.3,rt+5.6,rt+5.66,-0.035,0.035,lin('#2e3236')); }
   // ---- buttresses ----
   const buttress=(x,z,nx,nz,skip)=>{ if(skip) return; const fr=frameFacing(f,ang,x,z,nx,nz); const Tb=fr.T;
-    St.box(Tb,-0.5,0.5,yb,y0+1.5,0,1.3,STONE,0.5,0x3f^8); G.box(Tb,-0.5,0.5,y0+1.5,y0+3.4,0,1.3,WALL,0.4,0x3f^8^4); slopeCap(Mt,Tb,-0.52,0.52,1.32,1.0,y0+3.4,y0+3.95,CAP);
-    G.box(Tb,-0.45,0.45,y0+3.4,y0+6.6,0,1.0,WALL,0.4,0x3f^8^4); slopeCap(Mt,Tb,-0.47,0.47,1.02,0.65,y0+6.6,y0+7.15,CAP);
-    G.box(Tb,-0.4,0.4,y0+6.6,y0+9.0,0,0.65,WALL,0.4,0x3f^8^4); slopeCap(Mt,Tb,-0.42,0.42,0.67,0.02,y0+9.0,y0+9.9,CAP);
-    for(let yy=y0+1.5;yy<y0+8.8;yy+=0.62){ const dd=yy<y0+3.4?1.3:yy<y0+6.6?1.0:0.65; const hw=yy<y0+3.4?0.5:yy<y0+6.6?0.45:0.4; const alt=Math.round((yy-y0)/0.62)%2; for(const sx of [-1,1]) St.box(Tb,sx>0?hw-(alt?0.38:0.22):-hw,sx>0?hw+0.015:-hw+(alt?0.38:0.22),yy,yy+0.28,dd-0.02,dd+0.015,lin('#cfc9bb'),0.5,0x3f^8); } };
+    St.box(Tb,-0.5,0.5,yb,y0+1.5,0,1.3,STONE,0.5,0x3f^8); G.box(Tb,-0.5,0.5,y0+1.5,y0+3.4,0,1.3,WALL,0.4,0x3f^8^4); slopeCap(Cl,Tb,-0.52,0.52,1.32,1.0,y0+3.4,y0+3.95,CAP);
+    G.box(Tb,-0.45,0.45,y0+3.4,y0+6.6,0,1.0,WALL,0.4,0x3f^8^4); slopeCap(Cl,Tb,-0.47,0.47,1.02,0.65,y0+6.6,y0+7.15,CAP);
+    G.box(Tb,-0.4,0.4,y0+6.6,y0+9.0,0,0.65,WALL,0.4,0x3f^8^4); slopeCap(Cl,Tb,-0.42,0.42,0.67,0.02,y0+9.0,y0+9.9,CAP);
+    for(let yy=y0+1.5;yy<y0+8.8;yy+=0.62){ const dd=yy<y0+3.4?1.3:yy<y0+6.6?1.0:0.65; const hw=yy<y0+3.4?0.5:yy<y0+6.6?0.45:0.4; const alt=Math.round((yy-y0)/0.62)%2; for(const sx of [-1,1]) Tr.box(Tb,sx>0?hw-(alt?0.38:0.22):-hw,sx>0?hw+0.015:-hw+(alt?0.38:0.22),yy,yy+0.28,dd-0.02,dd+0.015,lin('#ece8dd'),0.5,0x3f^8); } };
   buttress(xc+1.4,-r,0,-1); buttress(xc+6.2,-r,0,-1); buttress(xc+6.2,r,0,1);
   const bcol=(x,z,nx,nz)=>{ const fr=frameFacing(f,ang,x,z,nx,nz); const p=fr.T(0,0,0.65); addCollider(p[0],p[2],fr.a,1.0,1.3,y0-4,y0+10); };
   bcol(xc+1.4,-r,0,-1); bcol(xc+6.2,-r,0,-1); bcol(xc+6.2,r,0,1);
@@ -105,12 +105,12 @@ function church(cs,scene,b){
     const Wo=G; const pw=0.85, ph=y0+3.7;
     const tw=[segMap(tf,ang,[3.6,3.6],[3.6,-3.6]),segMap(tf,ang,[3.6,-3.6],[-3.6,-3.6]),segMap(tf,ang,[-3.6,3.6],[3.6,3.6]),segMap(tf,ang,[-3.6,-3.6],[-3.6,3.6])]; // west, south, north, east
     const portal=holePointed(2.75,4.45,y0,y0+3.7,7); const sq=(y)=>holeRect(3.32,3.88,y,y+0.56);
-    tw.forEach((m,k)=>{ const holes=[holeArch(2.93,3.43,y0+19.6,y0+21.6,8),holeArch(3.77,4.27,y0+19.6,y0+21.6,8)]; if(k===0) holes.push(portal,sq(y0+9.8),sq(y0+15.2)); else if(k<3) holes.push(sq(y0+15.2));
+    tw.forEach((m,k)=>{ const holes=[holeArch(2.6,3.36,y0+19.5,y0+22.0,8),holeArch(3.84,4.6,y0+19.5,y0+22.0,8)]; if(k===0) holes.push(portal,sq(y0+9.8),sq(y0+15.2)); else if(k<3) holes.push(sq(y0+15.2));
       facadeSeg(Wo,m,[[0,yb],[7.2,yb],[7.2,tH],[0,tH]],holes,WALL);
-      for(let j=0;j<2;j++){ const h=holes[j]; reveal(Wo,m,h,0,0.5,WALL); pane(Tr,m,h,0.5,lin('#1b1917')); for(let y=h[0][1]+0.22;y<h[0][1]+1.6;y+=0.26) Tr.box(m.T,h[0][0]+0.03,h[1][0]-0.03,y,y+0.07,-0.42,-0.3,lin('#5b4a3c')); }
-      Tr.box(m.T,2.76,4.44,y0+19.44,y0+19.6,-0.02,0.07,TRIM); Tr.box(m.T,2.76,4.44,y0+21.6,y0+21.78,-0.02,0.07,TRIM); Tr.box(m.T,2.76,2.93,y0+19.6,y0+21.6,-0.02,0.07,TRIM); Tr.box(m.T,4.27,4.44,y0+19.6,y0+21.6,-0.02,0.07,TRIM);
+      for(let j=0;j<2;j++){ const h=holes[j]; reveal(Wo,m,h,0,0.5,WALL); pane(Tr,m,h,0.5,lin('#1b1917')); for(let y=h[0][1]+0.22;y<h[0][1]+2.0;y+=0.24) Tr.box(m.T,h[0][0]+0.03,h[1][0]-0.03,y,y+0.07,-0.42,-0.3,lin('#5b4a3c')); }
+      for(let j=0;j<2;j++){ surround(Tr,m,holes[j],0.13,0.05,TRIM); } Tr.box(m.T,2.4,4.8,y0+19.3,y0+19.44,-0.02,0.12,TRIM);
       for(let j=2;j<holes.length;j++){ const h=holes[j]; if(h===portal) continue; rectWindow(H,m,h,{wc:WALL,rc:WALL,fc:lin('#ecebe5'),cols:1,dep:0.45,gv:'plain',surround:{w:0.1,p:0.03,c:TRIM}}); }
-      plinthSeg(Pl,m,yb,y0+1.2,k===0?[[2.62,4.58]]:[],STONE,0.06); });
+      plinthSeg(Pl,m,yb,y0+0.55,k===0?[[2.62,4.58]]:[],STONE,0.06); });
     { const mW=tw[0]; reveal(H.stone,mW,portal,0,TT,lin('#d8d1c1')); surround(H.stone,mW,portal,0.17,0.1,lin('#e8e2d4')); surround(H.stone,mW,outsetPoly(portal,0.17),0.15,0.05,lin('#d2cbbb')); }
     // string courses
     for(const yy of [y0+7.5,y0+13.0,y0+18.5]) Tr.box(tf,-3.75,3.75,yy-0.3,yy,-3.75,3.75,TRIM,1,0x3f);
@@ -138,11 +138,11 @@ function church(cs,scene,b){
       fl.position.set(mid[0],yp-0.66,mid[2]); fl.rotation.y=Math.atan2(-Dw[2],Dw[0]); fl.castShadow=true; scene.add(fl); }
     // helmet
     const yh=yc+0.55; const cr=3.6*Math.SQRT2+0.35;
-    lathe(Mt,tf,[[cr,yh],[cr*0.8,yh+0.4],[cr*0.64,yh+1.0],[cr*0.58,yh+1.4]],4,METAL,Math.PI/4);
-    lathe(Mt,tf,[[3.05,yh+1.35],[3.35,yh+2.1],[3.3,yh+2.9],[2.8,yh+3.7],[1.6,yh+4.4],[0.95,yh+4.8],[0.85,yh+5.0]],8,METAL,Math.PI/8);
-    for(let k=0;k<8;k++){ const a=Math.PI/8+k/8*TAU; const p=tf(Math.cos(a)*0.85,0,Math.sin(a)*0.85); Mt.box(frame(p[0],p[2],ang-a,0),-0.08,0.08,yh+5.0,yh+6.8,-0.1,0.1,METAL); }
-    lathe(Tr,tf,[[0.62,yh+5.0],[0.62,yh+6.8]],8,lin('#1f2326')); lathe(Mt,tf,[[1.08,yh+6.8],[1.15,yh+6.95],[0.3,yh+7.0]],8,METAL);
-    lathe(Mt,tf,[[1.05,yh+7.0],[1.3,yh+7.6],[1.05,yh+8.3],[0.4,yh+8.9],[0.16,yh+9.6],[0.06,yh+10.9],[0,yh+11.1]],8,METAL,Math.PI/8);
+    lathe(Cl,tf,[[cr,yh],[cr*0.8,yh+0.4],[cr*0.64,yh+1.0],[cr*0.58,yh+1.4]],4,METAL,Math.PI/4);
+    lathe(Cl,tf,[[3.05,yh+1.35],[3.35,yh+2.1],[3.3,yh+2.9],[2.8,yh+3.7],[1.6,yh+4.4],[0.95,yh+4.8],[0.85,yh+5.0]],8,METAL,Math.PI/8);
+    for(let k=0;k<8;k++){ const a=Math.PI/8+k/8*TAU; const p=tf(Math.cos(a)*0.85,0,Math.sin(a)*0.85); Cl.box(frame(p[0],p[2],ang-a,0),-0.08,0.08,yh+5.0,yh+6.8,-0.1,0.1,METAL); }
+    lathe(Tr,tf,[[0.62,yh+5.0],[0.62,yh+6.8]],8,lin('#1f2326')); lathe(Cl,tf,[[1.08,yh+6.8],[1.15,yh+6.95],[0.3,yh+7.0]],8,METAL);
+    lathe(Cl,tf,[[1.05,yh+7.0],[1.3,yh+7.6],[1.05,yh+8.3],[0.4,yh+8.9],[0.16,yh+9.6],[0.06,yh+10.9],[0,yh+11.1]],8,METAL,Math.PI/8);
     const gC=lin('#c9a55a'); lathe(Gd,tf,[[0,yh+10.5],[0.22,yh+10.65],[0.22,yh+10.85],[0,yh+11.0]],10,gC); Gd.box(tf,-0.055,0.055,yh+10.9,yh+12.7,-0.055,0.055,gC); Gd.box(tf,-0.055,0.055,yh+11.9,yh+12.06,-0.5,0.5,gC);
     // tower hall interior
     const hy=y0+5.0; const IN=lin('#d9c7a2');

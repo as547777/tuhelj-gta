@@ -20,9 +20,9 @@ function natureTextures(){ if(!NAT.ok) return; const S=GAME.touch?512:1024;
 /* photo relief on the house materials; walls also get broad weather stains so big facades are not one flat colour */
 function natureHouses(m){ if(!NAT.ok) return; const set=(mt,map,n,sc,ro)=>{ if(!mt||!map||!n) return; mt.map=map; mt.normalMap=n; mt.normalScale=new THREE.Vector2(sc,sc); if(ro) mt.roughness=ro; mt.needsUpdate=true; };
   set(m.wall,TEX.plaster,TEX.plasterN,0.9,0.95); set(m.roof,TEX.tiles,TEX.tilesN,1.3,0.88); set(m.plinth,TEX.plinth,TEX.plinthN,1.0,0.95);
-  glassWindows(m.win);
+  glassWindows(m.win); if(m.wood) m.wood.color.setRGB(2.3,2.3,2.3); if(m.soffit) m.soffit.color.setRGB(1.8,1.8,1.8); if(m.metal){ m.metal.metalness=0.25; m.metal.roughness=0.55; m.metal.envMapIntensity=0.8; } // wood was near black, painted metal mirrored the blue sky
   if(m.roof) m.roof.color.setRGB(0.74,0.8,0.86); // fired clay, not orange plastic
-  if(m.wall){ m.wall.onBeforeCompile=sh=>{ sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{ float st=texture2D(map,vMapUv*0.13+0.37).g*0.5+texture2D(map,vMapUv*vec2(0.9,0.06)).g*0.5; diffuseColor.rgb*=clamp(1.0+(st/0.74-1.0)*0.38,0.84,1.06); }'); }; m.wall.customProgramCacheKey=()=>'wallstain'; } }
+  if(m.wall){ m.wall.onBeforeCompile=sh=>{ sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','{ vec4 wT=texture2D(map,vMapUv); vec3 wA=textureLod(map,vMapUv,12.0).rgb; diffuseColor.rgb*=mix(wA,wT.rgb,0.42); }\n{ float st=texture2D(map,vMapUv*0.13+0.37).g*0.5+texture2D(map,vMapUv*vec2(0.9,0.06)).g*0.5; diffuseColor.rgb*=clamp(1.0+(st/0.74-1.0)*0.2,0.9,1.04); }'); }; m.wall.customProgramCacheKey=()=>'wallstain'; } }
 /* ---- cards: textured quads with a chosen normal direction ---- */
 const CELL_UV=[[0,0.5],[0.5,0.5],[0,0],[0.5,0]]; // atlas cells: 0 broadleaf, 1 fir bough, 2 willow strands, 3 asters
 function cardGeo(cards){ const n=cards.length; const P=new Float32Array(n*12), N=new Float32Array(n*12), U=new Float32Array(n*8), C=new Float32Array(n*12), I=new Uint32Array(n*6); const v=new THREE.Vector3();

@@ -18,8 +18,7 @@ function schoolFacade(cs,b,r,o){ const [cx,cz,ang,L,W]=r; const f=frame(cx,cz,an
   localCollider(f,ang,-hl,hl,-hw,hw,yb-1,e+4); return {f,hl,hw,e}; }
 school=function(cs,scene,b){ const y0=SCH_LV.top+0.15; b.y0=y0; const T=cs.get('trim',-210,-250), Mt=cs.get('metal',-210,-250), G=cs.get('wall',-210,-250);
   // old school on the road: cream, pink plinth, hip roof, cornices
-  { const r=SCH.old; const o=schoolFacade(cs,b,[r[0],r[1],r[2]+Math.PI/2,r[4],r[3]],{y0,h:8.6,roof:'hip',pitch:33,wall:lin('#ece4cf'),plinth:lin('#c9a39a'),plH:1.25,roofC:lin('#8f5a42'),win:'old4',rows:[1.45,5.0],step:3.4,ws:1.05});
-    const {f,hl,hw}=o; T.box(f,-hl-0.08,hl+0.08,y0+4.2,y0+4.45,-hw-0.08,hw+0.08,lin('#f4efe2')); T.box(f,-hl-0.12,hl+0.12,y0+8.35,y0+8.6,-hw-0.12,hw+0.12,lin('#f4efe2'));
+  { const r=SCH.old; const {f,hl,hw}=oldSchool(cs,r,y0);
     const side=sideInfo(2,hl,hw); const dp=wallPoint(f,side,0,0.06); decal(cs.get('win',r[0],r[1]),f,r[2]+Math.PI/2,side,0,y0-0.02,'door_glass',0.08,1.1);
     // flags on the corner and two wall lanterns
     { const fp=wallPoint(f,side,side.e-0.6,0.5); const pf=frame(fp[0],fp[2],0,y0+5.6); const fl=[flagTex(),countyFlagTex()]; for(let i=0;i<2;i++){ const a=-0.6-i*0.35; beam(Mt,pf(0,0,0),pf(Math.cos(a)*2.2,1.2,Math.sin(a)*0.3),0.025,lin('#d8d8d4')); const m=new THREE.Mesh(new THREE.PlaneGeometry(1.2,0.8),new THREE.MeshStandardMaterial({map:fl[i],side:THREE.DoubleSide,roughness:0.8})); const q=pf(Math.cos(a)*2.0,0.95-i*0.1,Math.sin(a)*0.3); m.position.set(q[0],q[1]-0.4,q[2]); m.rotation.y=Math.PI/2+0.3; scene.add(m); } }
@@ -27,13 +26,7 @@ school=function(cs,scene,b){ const y0=SCH_LV.top+0.15; b.y0=y0; const T=cs.get('
     const sp=wallPoint(f,side,0,0.12); signMesh(scene,signTex(['Osnovna škola Lijepa naša'],{w:1024,h:128,bg:'#f6f1ea',fg:'#2a4a7a',border:null,size:56}),5.6,0.7,sp[0],y0+3.55,sp[2],sideAngle(r[2]+Math.PI/2,side));
     LANDMARKS.school={x:dp[0]-14,z:dp[2],look:[r[0],r[1]]}; }
   // white modern wings with low red roofs and long window bands
-  for(const key of ['wing','wing2']){ const r=SCH[key]; const two=key==='wing'; schoolFacade(cs,b,r,{y0,h:two?7.4:3.8,roof:'gable',pitch:14,wall:lin('#f1f0eb'),plinth:lin('#d6d3cc'),roofC:lin('#b2463b'),sof:lin('#f1f0eb'),win:'school',rows:two?[0.9,4.4]:[0.9],step:2.6,ov:0.9}); }
-  // salmon-orange stair block at the east end of the main wing, ribbon of orange window frames (photo C)
-  { const r=SCH.wing; const f=frame(r[0],r[1],r[2]); const hl=r[3]/2; for(const yy of [1.0,4.5]) T.box(f,-hl+1,hl-1,y0+yy-0.12,y0+yy-0.02,r[4]/2+0.01,r[4]/2+0.06,lin('#e08a5a')); } /* orange window-band trim on the wing (no extra block at the hall) */
-  // sports hall: salmon walls, grey band with clerestory windows, white panels on the west gable
-  { const r=SCH.hall; const o=schoolFacade(cs,b,r,{y0,h:9.2,roof:'gable',pitch:9,wall:lin('#ebc6ab'),plinth:lin('#d6d3cc'),roofC:lin('#8f4337'),win:'school',rows:[6.6],step:3.0,ov:0.7}); const {f,hl,hw,e}=o;
-    for(const sz of [-1,1]) T.box(f,-hl-0.05,hl+0.05,e-1.9,e,sz*hw-0.06,sz*hw+0.06,lin('#9ea4a7'));
-    for(let k=0;k<5;k++) T.box(f,hl+0.02,hl+0.07,y0+0.6+k*1.55,y0+2.0+k*1.55,-hw*0.6,hw*0.6,lin('#f5f5f2')); for(let k=0;k<4;k++) T.box(f,hl+0.02,hl+0.08,y0+0.6+k*1.55+1.4,y0+0.6+k*1.55+1.55,-hw*0.6,hw*0.6,lin('#d8d9d6')); }
+  wingWalls(cs,SCH.wing,y0,true); wingWalls(cs,SCH.wing2,y0,false); hallWalls(cs,SCH.hall,y0);
   // the court: grey asphalt, white lines, handball goals, basketball hoops, red-orange posts with nets, concrete tribune
   { const [cx,cz,L,W]=SCH.court; const P=[[cx-L/2,cz-W/2],[cx+L/2,cz-W/2],[cx+L/2,cz+W/2],[cx-L/2,cz+W/2]]; paveArea(scene,P,'concrete',{tile:9,roads:true});
     const LM=new THREE.MeshStandardMaterial({color:0xeeeeea,roughness:0.7,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8}); const hx=L/2-1, hz=W/2-1;
@@ -42,14 +35,14 @@ school=function(cs,scene,b){ const y0=SCH_LV.top+0.15; b.y0=y0; const T=cs.get('
     { let prev=null; for(let k=0;k<=24;k++){ const a=k/24*TAU; const p=[cx+Math.cos(a)*2.2,cz+Math.sin(a)*2.2]; if(prev) groundLine(scene,LM,prev[0],prev[1],p[0],p[1],0.08); prev=p; } }
     const y=getHeight(cx,cz); const BL=lin('#2c55a8'), WH=lin('#f2f2ee'), OR=lin('#d4623c');
     for(const sd of [-1,1]){ const gx=cx+sd*hx; const gf=frame(gx,cz,0,y); for(const zz of [-1.5,1.5]) Mt.box(gf,-0.04,0.04,0,2.0,zz-0.04,zz+0.04,zz>0?BL:WH); Mt.box(gf,-0.04,0.04,1.96,2.04,-1.5,1.5,BL); for(const zz of [-1.5,1.5]) beam(Mt,gf(0,2.0,zz),gf(sd*0.9,0,zz),0.02,WH); addCollider(gx,cz,0,0.4,3.2,y-1,y+2.1);
-      const bf=frame(cx,cz+sd*(hz+0.6),0,y); Mt.box(bf,-0.06,0.06,0,3.3,-0.06,0.06,WH); Mt.box(bf,-0.9,0.9,2.9,3.95,sd*-0.32-0.02,sd*-0.32+0.02,WH); Mt.cyl(frame(cx,cz+sd*(hz+0.2),0,y),0.23,0.23,3.05,3.07,12,OR,1,false); }
-    const netM=new THREE.MeshStandardMaterial({map:netTex(),transparent:true,alphaTest:0.3,side:THREE.DoubleSide,roughness:0.9}); netM.map.wrapS=netM.map.wrapT=THREE.RepeatWrapping;
-    const ex=L/2+0.4, ez=W/2+0.4, H=5.2; const sides=[[[cx-ex,cz-ez],[cx+ex,cz-ez]],[[cx+ex,cz-ez],[cx+ex,cz+ez]],[[cx+ex,cz+ez],[cx-ex,cz+ez]],[[cx-ex,cz+ez],[cx-ex,cz-ez]]];
+      const bf=frame(cx,cz+sd*(hz+0.6),0,y); beam(Mt,bf(0,0,0),bf(0,3.1,0),0.07,BL); beam(Mt,bf(0,3.1,0),bf(0,3.4,sd*-0.3),0.06,BL); Mt.box(bf,-0.9,0.9,2.9,3.95,sd*-0.32-0.02,sd*-0.32+0.02,WH); Mt.cyl(frame(cx,cz+sd*(hz+0.2),0,y),0.23,0.23,3.05,3.07,12,OR,1,false); }
+    const netM=new THREE.MeshStandardMaterial({map:ballNetTex(),transparent:true,alphaTest:0.04,depthWrite:false,side:THREE.DoubleSide,roughness:0.9}); netM.map.wrapS=netM.map.wrapT=THREE.RepeatWrapping;
+    const ex=L/2+0.4, ez=W/2+0.4, H=6.4; const sides=[[[cx-ex,cz-ez],[cx+ex,cz-ez]],[[cx+ex,cz-ez],[cx+ex,cz+ez]],[[cx+ex,cz+ez],[cx-ex,cz+ez]],[[cx-ex,cz+ez],[cx-ex,cz-ez]]];
     for(const [a,b2] of sides){ const dl=Math.hypot(b2[0]-a[0],b2[1]-a[1]); const an=Math.atan2(b2[1]-a[1],b2[0]-a[0]); const n=Math.ceil(dl/4);
       for(let k=0;k<=n;k++){ const x=a[0]+(b2[0]-a[0])*k/n, z=a[1]+(b2[1]-a[1])*k/n; Mt.cyl(frame(x,z,0,getHeight(x,z)),0.05,0.05,0,H,8,OR,1,false); }
       const m=new THREE.Mesh(new THREE.PlaneGeometry(dl,H-0.2),netM.clone()); m.material.map=netM.map.clone(); m.material.map.repeat.set(dl/1.2,(H-0.2)/1.2); m.material.map.needsUpdate=true; m.position.set((a[0]+b2[0])/2,getHeight((a[0]+b2[0])/2,(a[1]+b2[1])/2)+H/2,(a[1]+b2[1])/2); m.rotation.y=-an; scene.add(m);
       const mid=[(a[0]+b2[0])/2,(a[1]+b2[1])/2]; addCollider(mid[0],mid[1],an,dl,0.15,y-1,y+H); }
-    // tribune: concrete steps along the north side, toward the school
+    for(const [mx,mz] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ const x=cx+mx*(L/2+0.9), z=cz+mz*(W/2-3), ff=frame(x,z,0,getHeight(x,z)); Mt.cyl(ff,0.1,0.06,0,10,8,lin('#a9aeb1'),1,false); Mt.box(ff,-0.35,0.35,9.8,10.15,-0.12,0.12,lin('#d5d8da')); addCollider(x,z,0,0.25,0.25,y-1,y+10); }
     // tribune: concrete steps on the west side of the court, toward the old school (photo)
     { const St=cs.get('curb',cx,cz); for(let k=0;k<4;k++){ const x1=cx-ex-1.0-k*0.8; St.box(frame(0,cz,0,0),x1-0.8,x1,y-0.3,y+0.42*(k+1),-W*0.4,W*0.4,lin('#c9c6be'),0.8); localCollider(frame(0,cz,0,0),0,x1-0.8,x1,-W*0.4,W*0.4,y-1,y+0.42*(k+1)-0.45); addFloor(frame(0,cz,0,0),0,x1-0.8,x1,-W*0.4,W*0.4,y+0.42*(k+1)); } } }
   // the access road down to the car park: car park on the lower level with grass islands, trees and P signs
@@ -72,8 +65,8 @@ school=function(cs,scene,b){ const y0=SCH_LV.top+0.15; b.y0=y0; const T=cs.get('
 function schoolExtras(cs,scene,y0){ const G=cs.get('wall',-210,-240), T=cs.get('trim',-210,-240), Mt=cs.get('metal',-210,-240), Wd=cs.get('wood',-210,-240), Cl=cs.get('cloth',-210,-240), Hd=cs.get('hedge',-210,-240), K=cs.get('curb',-210,-240);
   const ORG=lin('#e0603a'), WHT=lin('#f2f1ec');
   // link block old school ↔ wing (white, three storeys, chimney)
-  { const f=frame(-226.5,-250,0,0); G.box(f,-2.5,2.5,SCH_LV.low-2,y0+9.4,-6,6,WHT,1.2); emitRoof(cs,frame(-226.5,-250,0),0,2.6,6.1,y0+9.4,'gable',30,0.3,0.3,lin('#8f5a42'),lin('#e9e4da')); G.box(f,-0.5,0.5,y0+9,y0+12.2,2.5,3.5,lin('#d9d6cf')); localCollider(f,0,-2.5,2.5,-6,6,y0-2,y0+10);
-    const Wn=cs.get('win',-226.5,-250); for(const yy of [1.2,4.6,7.6]) for(const zz of [-3,0,3]) decal(Wn,f,0,{n:[1,0],r:[0,-1],d:2.5,e:6,len:12},zz,y0+yy,'school',0.05,0.8); }
+  schoolFacade(cs,null,[-226.5,-250,Math.PI/2,12,5],{y0,h:8.9,roof:'gable',pitch:32,wall:WHT,plinth:lin('#d0ccc2'),roofC:lin('#9a6650'),win:'old4',rows:[1.4,4.9],step:3.2,ov:0.35});
+  G.box(frame(-226.5,-246.8,0),-0.55,0.55,y0+9,y0+13.2,-0.55,0.55,WHT,0.5); T.box(frame(-226.5,-246.8,0),-0.65,0.65,y0+13.2,y0+13.35,-0.65,0.65,lin('#8a857c'));
   // asphalt all round the school where the children walk: one apron around the old school, the link, the wings and the hall
   paveArea(scene,[[-244,-217],[-150,-217],[-150,-266.5],[-244,-266.5]],'asphalt',{tile:4,roads:true,skip:(x,z)=>(x>-219.2&&x<-179.8&&z>-240.6&&z<-219.4)||(x>-180.2&&x<-174.4&&z>-257&&z<-205)});
   // orange railing between the school drive and the playground (Street View "55 Tuhelj")

@@ -86,19 +86,19 @@ function pubInterior(cs,scene,o){
   // wooden ceiling (tongue & groove) following the real hipped roof, with exposed trusses
   { const CE=hipCeiling(Pn,f,ang,o.roofP,ea,30,0.34,lin('#ffffff'),th); const BEAM2=lin('#9a5a2c'); const W3=(x,y,z)=>f(x,y,z);
     const yt=ea-0.1, xr=7.0, zr0=-2.6, zr1=0.6, yr=ea+3.4*Math.tan(30*Math.PI/180)-0.42;
-    for(const z of [2.6,-0.2,-3.0,-5.2]) beam(Pn,W3(3.85,yt,z),W3(10.15,yt,z),0.12,BEAM2);
+    for(const z of [2.6,-0.2,-3.0,-5.2]) beam(Pn,W3(3.85,yt,z),W3(z>2?9.4:10.15,yt,z),0.12,BEAM2);
     beam(Pn,W3(xr,yr,zr0),W3(xr,yr,zr1),0.1,BEAM2); for(const z of [-0.2,-3.0]) beam(Pn,W3(xr,yt,z),W3(xr,yr,Math.min(zr1,Math.max(zr0,z))),0.09,BEAM2);
     for(const [a,b] of [[[3.85,-5.75],[xr,zr0]],[[10.15,-5.75],[xr,zr0]],[[3.85,3.75],[xr,zr1]],[[8.3,3.75],[xr,zr1]],[[10.15,1.9],[xr,zr1]]]) beam(Pn,W3(a[0],ea-0.16,a[1]),W3(b[0],yr,b[1]),0.09,BEAM2);
-    for(const sx of [-1,1]){ const x=xr+sx*1.65; const y=ea-0.16+(3.4-1.65)*Math.tan(30*Math.PI/180); beam(Pn,W3(x,y-0.05,-4.7),W3(x,y-0.05,2.4),0.08,BEAM2); for(const z of [-0.2,-3.0]) beam(Pn,W3(xr,yt+0.25,z),W3(x,y-0.1,z),0.06,BEAM2); }
+    for(const sx of [-1,1]){ const x=xr+sx*1.65; const y=ea-0.16+(3.4-1.65)*Math.tan(30*Math.PI/180); beam(Pn,W3(x,y-0.05,-4.7),W3(x,y-0.05,sx>0?1.6:2.4),0.08,BEAM2); for(const z of [-0.2,-3.0]) beam(Pn,W3(xr,yt+0.25,z),W3(x,y-0.1,z),0.06,BEAM2); }
     // fluorescent tubes, mirror ball, penny-farthing
     for(const z of [1.4,-1.6]){ const p=f(xr,0,z); const tf=frame(p[0],p[2],ang+Math.PI/2,0); T.box(tf,-0.7,0.7,yt-0.2,yt-0.12,-0.06,0.06,lin('#e9ecef')); Gl.box(tf,-0.66,0.66,yt-0.22,yt-0.2,-0.04,0.04,lin('#f2f7ff')); }
     { const p=f(xr+0.2,0,-0.2); const mf=frame(p[0],p[2],ang,0); beam(Mt,mf(0,yt-0.12,0),mf(0,yt-0.55,0),0.004,lin('#222')); const gg=new THREE.IcosahedronGeometry(0.15,2); const pos=gg.attributes.position; for(let i=0;i<pos.count;i+=3){ const Q=[0,1,2].map(k=>mf(pos.getX(i+k),pos.getY(i+k)+yt-0.7,pos.getZ(i+k))); Ch.tri(Q[0],Q[1],Q[2],[0,0],[1,0],[0,1],WHITE,[Q[0][0]-p[0],Q[0][1]-(yt-0.7),Q[0][2]-p[2]]); } }
-    { const bx=xr-0.9, by=yr-0.95, bz=2.25; const R1=0.72, R2=0.3; const rust=lin('#4e3e31');
+    { const bx=xr-0.9, by=yr-1.05, bz=0.35; const R1=0.72, R2=0.3; const rust=lin('#4e3e31');
       const ring=(ccx,ccy,r,ccz)=>{ const n=28; for(let k=0;k<n;k++){ const a0=k/n*TAU, a1=(k+1)/n*TAU; beam(Mt,W3(ccx+Math.cos(a0)*r,ccy+Math.sin(a0)*r,ccz),W3(ccx+Math.cos(a1)*r,ccy+Math.sin(a1)*r,ccz),0.022,rust); } for(let k=0;k<14;k++){ const a=k/14*TAU; beam(Mt,W3(ccx,ccy,ccz),W3(ccx+Math.cos(a)*r,ccy+Math.sin(a)*r,ccz),0.005,rust); } };
       ring(bx,by,R1,bz); ring(bx+1.08,by-R1+R2,R2,bz); beam(Mt,W3(bx,by+R1+0.02,bz),W3(bx+0.5,by+R1-0.12,bz),0.028,rust); beam(Mt,W3(bx+0.5,by+R1-0.12,bz),W3(bx+1.08,by-R1+R2,bz),0.028,rust); beam(Mt,W3(bx-0.05,by+R1+0.12,bz-0.3),W3(bx-0.05,by+R1+0.12,bz+0.3),0.018,rust);
       for(const dx of [0,1.0]) beam(Mt,W3(bx+dx,by+(dx?0.2:R1),bz),W3(bx+dx,yr-0.05,bz),0.006,lin('#222')); }
     // speakers, gas heater, projection screen with quiz + desk with laptop
-    for(const c of [[4.0,-5.55],[10.0,-5.55],[10.0,3.2]]){ const p=f(c[0],0,c[1]); T.box(frame(p[0],p[2],ang,0),-0.15,0.15,ea-0.8,ea-0.35,-0.15,0.15,lin('#141516')); }
+    for(const c of [[4.0,-5.55],[10.0,-5.55],[8.9,2.8]]){ const p=f(c[0],0,c[1]); T.box(frame(p[0],p[2],ang,0),-0.15,0.15,ea-0.8,ea-0.35,-0.15,0.15,lin('#141516')); }
     { const p=f(9.75,0,-4.9); const hf=frame(p[0],p[2],ang,y0); Ch.cyl(hf,0.24,0.24,0,0.06,12,WHITE,1,true); Ch.cyl(hf,0.045,0.045,0.06,2.15,8,WHITE,1,false); lathe(Ch,hf,[[0.08,2.15],[0.44,2.28],[0.46,2.32],[0,2.3]],14,WHITE); addCollider(p[0],p[2],ang,0.5,0.5,y0-1,y0+2.4); }
     /* no projection screen or laptop desk in the pub (player) */
   }

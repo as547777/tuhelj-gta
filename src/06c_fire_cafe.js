@@ -92,7 +92,7 @@ function chalkTex(){ const c=cvs(256,320), g=c.getContext('2d'); g.fillStyle='#5
 let CAFE_CTX={};
 function cafe(cs,scene,b){ CAFE_CTX={};
   const [cx,cz,ang,L,W]=b.rect; const f=frame(cx,cz,ang); const y0=b.hmax+0.15, yb=b.hmin-0.6; b.y0=y0;
-  const WALLC=lin('#d5dbe0'), REV=lin('#e6eaec'), TRIMC=lin('#f6f6f2'), ROOFC=lin('#3a3735'), SOF=lin('#f1f1ec'), STONEC=lin('#e3e0d8'), SHUT=lin('#7a3b27');
+  const WALLC=lin('#e9ebec'), REV=lin('#e6eaec'), TRIMC=lin('#f6f6f2'), ROOFC=lin('#3a3735'), SOF=lin('#6b4a34'), STONEC=lin('#cfc8b8'), SHUT=lin('#b04a30');
   const H=heroGroups(cs,cx,cz); const G=H.wall, T=H.trim, Mt=H.metal, Gs=cs.get('glass',cx,cz), Aw=H.awning;
   const mx0=-10.5, mx1=3.6, mz0=-5.25, mz1=4.25; const mhl=(mx1-mx0)/2, mhw=(mz1-mz0)/2; const mb=frame(...(()=>{ const p=f((mx0+mx1)/2,0,(mz0+mz1)/2); return [p[0],p[2]]; })(),ang);
   const e=y0+6.35, pitch=35, rt=e+mhw*Math.tan(pitch*Math.PI/180);
@@ -102,40 +102,36 @@ function cafe(cs,scene,b){ CAFE_CTX={};
   const openDoor=(m,hole,hinge,dir,w,col,glass)=>{ reveal(G,m,hole,0,0.25,REV); frameRing(T,m,hole,0.06,0.02,0.23,col); const phi=Math.atan2(dir[1],dir[0]); const hp=f(hinge[0],0,hinge[1]); const lf=frame(hp[0],hp[2],ang+phi,0);
     T.box(lf,0,w,y0,y0+2.22,-0.03,0.03,col); if(glass) Gs.box(lf,0.08,w-0.08,y0+0.12,y0+2.1,-0.035,0.035,WHITE); };
   const up=(s)=>holeRect(s-0.58,s+0.58,y0+3.6,y0+4.95), dn=(s)=>holeRect(s-0.75,s+0.75,y0+0.95,y0+2.3);
-  { const hs=[dn(1.5),dn(4.15),dn(6.8),holeRect(10.8,12.3,y0+0.95,y0+2.3),up(1.5),up(4.15),up(6.8),holeRect(11.93,12.87,y0+3.32,y0+5.45),holeRect(13.3,13.8,y0+4.05,y0+4.95)];
+  const wide=(s,y)=>holeRect(s-1.35,s+1.35,y,y+1.4); const Cl=cs.get('cloth',cx,cz);
+  { // street front as on the photos: two narrow windows and a wide one, half-closed terracotta shutters above, small canvas awnings and geraniums below
+    const S3=[2.3,6.3,10.9]; const hs=[dn(S3[0]),dn(S3[1]),wide(S3[2],y0+0.95),up(S3[0]),up(S3[1]),holeRect(S3[2]-1.25,S3[2]+1.25,y0+3.7,y0+5.1)];
     facadeSeg(G,mF,[[0,yb],[mF.L,yb],[mF.L,e],[0,e]],hs,WALLC); CAFE_CTX.frontHoles=hs;
-    for(let i=0;i<3;i++) win(mF,hs[i],{shutter:{k:0.32,col:SHUT}});
-    win(mF,hs[3],{shutter:{k:0.45,col:SHUT}});
-    for(let i=4;i<7;i++) win(mF,hs[i],{shutter:{k:0.72,col:SHUT},surround:{w:0.12,p:0.035,c:TRIMC}});
-    win(mF,hs[7],{cols:1,shutter:{k:0.18,col:SHUT},sill:false}); win(mF,hs[8],{cols:1,shutter:{k:0.4,col:SHUT}});
-    plinthSeg(H.plinth,mF,yb,y0+0.75,[],STONEC);
-    for(const s of [1.5,4.15,6.8]){ const hw2=1.0, top=y0+2.8, out=0.85, drop=0.5; const Tt=mF.T;
-      Aw.quad(Tt(s-hw2,top,0.02),Tt(s+hw2,top,0.02),Tt(s+hw2,top-drop,out),Tt(s-hw2,top-drop,out),[0,0],[2,0],[2,1],[0,1],WHITE,mF.W(0,1,1));
-      Aw.quad(Tt(s-hw2,top-drop,out),Tt(s+hw2,top-drop,out),Tt(s+hw2,top-drop-0.24,out+0.02),Tt(s-hw2,top-drop-0.24,out+0.02),[0,0],[2,0],[2,0.25],[0,0.25],WHITE,mF.W(0,0,1));
-      for(const sd of [-1,1]) Aw.tri(Tt(s+sd*hw2,top,0.02),Tt(s+sd*hw2,top-drop,out),Tt(s+sd*hw2,top-drop-0.24,out+0.02),[0,0],[1,0],[1,0.3],WHITE,mF.W(sd,0,0));
-      Mt.box(Tt,s-hw2,s+hw2,top-drop-0.03,top-drop+0.01,out-0.02,out+0.03,lin('#8a8d90'),1); for(const sd of [-1,1]) bar(Mt,mF,s+sd*(hw2-0.03),top-0.02,s+sd*(hw2-0.03),top-drop,0.03,-out,0.03,lin('#8a8d90')); }
-    segSign(scene,mF,chalkTex(),0.8,1.0,9.3,y0+1.55,0.06); segSign(scene,mF,beerSignTex(),0.62,0.62,10.55,y0+4.0,0.12);
-    segSign(scene,mF,signTex(['KLADIONICA'],{w:512,h:256,bg:'#1f4f9c',fg:'#ffffff',border:'#ffffff',bw:8,size:64}),0.62,0.34,10.55,y0+3.2,0.07);
-    const s0=10.7, s1=14.05, bd=1.55, by=y0+3.3; const Tt=mF.T;
-    T.box(Tt,s0,s1,by-0.18,by,0,bd,lin('#e3e3de')); Gs.box(Tt,s0+0.04,s1-0.04,by+0.05,by+1.0,bd-0.06,bd-0.02,WHITE); for(const s of [s0,s1]) Gs.box(Tt,s-0.02,s+0.02,by+0.05,by+1.0,0.05,bd-0.04,WHITE);
-    Mt.box(Tt,s0,s1,by+1.0,by+1.05,bd-0.08,bd,lin('#c9ccd0')); for(const s of [s0,s1]) Mt.box(Tt,s-0.03,s+0.03,by,by+1.05,bd-0.08,bd-0.02,lin('#c9ccd0'));
-    const cy0=e-0.35, cy1=cy0-0.55; Gs.quad(Tt(s0-0.1,cy0,0.05),Tt(s1+0.1,cy0,0.05),Tt(s1+0.1,cy1,bd+0.25),Tt(s0-0.1,cy1,bd+0.25),[0,0],[1,0],[1,1],[0,1],WHITE,mF.W(0,1,0.4));
-    for(const s of [s0,(s0+s1)/2,s1]) Mt.box(Tt,s-0.03,s+0.03,cy1-0.03,cy1+0.03,0.05,bd+0.25,lin('#8e9397')); for(const s of [s0-0.05,s1+0.05]) Mt.box(Tt,s-0.03,s+0.03,by,cy1,bd+0.2,bd+0.26,lin('#8e9397'));
-    const dp=Tt(s1-0.45,0,bd-0.35); const tf2=(x,y,z)=>{ const c=Math.cos(-1.0), s=Math.sin(-1.0); return frame(dp[0],dp[2],ang,by+1.35)(x,y*c-z*s,y*s+z*c); }; lathe(Mt,tf2,[[0,-0.04],[0.2,-0.02],[0.36,0.06]],12,lin('#e6e6e2')); Mt.box(frame(dp[0],dp[2],ang,0),-0.02,0.02,by,by+1.35,-0.02,0.02,lin('#888888'));
+    hs.forEach((h,i)=>win(mF,h,{cols:i%3===2?3:2,gv:i<3?'sheer':'drape',shutter:{k:i<3?0.3:[0.62,0.8,0.45][i-3],col:i<3?lin('#b9b6ae'):SHUT},surround:{w:0.12,p:0.03,c:TRIMC}}));
+    plinthSeg(H.plinth,mF,yb,y0+0.02,[],STONEC); stoneTiles(T,mF,y0,4,[],'#e4dcc9');
+    S3.forEach((s,i)=>{ const w=i===2?1.6:1.0; awningPlain(Cl,Mt,mF,s-w,s+w,y0+2.72,0.55,0.32,'#dba491'); geraniums(cs,mF,s-w+0.25,s+w-0.25,y0+1.02,0.24); });
+    for(const s of [4.3,8.55]) T.box(mF.T,s-0.13,s+0.13,y0+0.85,e-0.05,0,0.035,TRIMC);
+    segSign(scene,mF,chalkTex(),0.62,0.82,13.2,y0+1.7,0.06); bracketSign(scene,Mt,mF,beerSignTex(),0.72,0.72,13.85,y0+3.75,0.75); bracketSign(scene,Mt,mF,signTex(['KLADIONICA'],{w:512,h:160,bg:'#1f3f8c',fg:'#ffffff',border:'#ffffff',bw:6,size:66}),1.05,0.33,13.85,y0+2.95,0.7);
   }
   { const g5=(m)=>[[0,yb],[m.L,yb],[m.L,e],[m.L/2,rt],[0,e]];
-    const hBar=holeRect(0.75,2.15,y0,y0+2.3); const hE=[up(2.75),up(6.75),holeRect(4.45,5.05,e+0.8,e+1.55)]; facadeSeg(G,mE,g5(mE),hE.concat([hBar]),WALLC); hE.forEach((h,i)=>win(mE,h,{cols:i===2?1:2,shutter:i===2?null:{k:0.7,col:SHUT},surround:i===2?null:{w:0.12,p:0.035,c:TRIMC}})); plinthSeg(H.plinth,mE,yb,y0+0.75,[[0.24,mE.L]],STONEC);
+    const hBar=holeRect(0.75,2.15,y0,y0+2.3); const by=y0+3.95, hB2=holeRect(3.2,7.3,by+0.02,y0+6.05); const diam=(yc)=>[[4.75,yc-0.48],[5.23,yc],[4.75,yc+0.48],[4.27,yc]]; const hD=diam(e+1.35);
+    const diamond=(m)=>{ reveal(G,m,hD,0,0.2,WALLC); frameRing(T,m,hD,0.07,0.16,0.05,lin('#6b4428')); pane(Gs,m,hD,0.2,WHITE,GLASSV.plain); surround(T,m,hD,0.2,0.04,TRIMC); };
+    facadeSeg(G,mE,g5(mE),[hBar,hB2,hD],WALLC); diamond(mE); stoneTiles(T,mE,y0,4,[[0.24,mE.L]],'#e4dcc9'); plinthSeg(H.plinth,mE,yb,y0+0.02,[[0.24,mE.L]],STONEC);
+    { const Te=mE.T; win(mE,hB2,{cols:4,gv:'drape',dep:0.55,sill:false,shutter:{k:0.42,col:SHUT},surround:{w:0.14,p:0.035,c:TRIMC}});
+      const s0=2.3, s1=8.6, bd=1.15, FG=lin('#cfd8dc'); T.box(Te,s0,s1,by-0.16,by,0,bd,lin('#dededa')); Cl.box(Te,s0+0.05,s1-0.05,by+0.08,by+0.95,bd-0.05,bd-0.03,FG); for(const s of [s0+0.02,s1-0.04]) Cl.box(Te,s,s+0.02,by+0.08,by+0.95,0.05,bd-0.05,FG);
+      const RL=lin('#c3c7ca'); Mt.box(Te,s0,s1,by+0.98,by+1.03,bd-0.07,bd-0.01,RL); for(const s of [s0,s1-0.05]) Mt.box(Te,s,s+0.05,by+0.98,by+1.03,0,bd,RL); for(let k=0;k<=5;k++){ const s=s0+0.02+(s1-s0-0.08)*k/5; Mt.box(Te,s,s+0.045,by,by+1.0,bd-0.08,bd-0.03,RL); }
+      for(const [s,yy,o] of [[1.75,by+0.75,0.55],[8.9,by+1.0,0.5]]){ const p=Te(s,0,o), N=mE.W(0.15,0,1), a=Math.atan2(N[2],N[0]); lathe(Cl,(X,Y,Z)=>{ const h=0.35; const u=Y*Math.cos(h)-Z*Math.sin(h), v=Y*Math.sin(h)+Z*Math.cos(h); return [p[0]+Math.cos(a)*u-Math.sin(a)*X,yy+v,p[2]+Math.sin(a)*u+Math.cos(a)*X]; },[[0,-0.1],[0.2,-0.07],[0.36,0.0],[0.42,0.05]],18,lin('#e8e8e4')); beam(Mt,Te(s,yy-0.1,0),Te(s,yy,o),0.022,lin('#8c9094')); }
+      const an=(k,pts)=>{ for(let i=0;i<pts.length-1;i++) beam(Cl,Te(4.75+k*pts[i][0],e+0.42+pts[i][1],0.08+pts[i][2]),Te(4.75+k*pts[i+1][0],e+0.42+pts[i+1][1],0.08+pts[i+1][2]),0.018,lin('#8a7355')); }; for(const k of [-1,1]){ an(k,[[0.03,0,0],[0.16,0.14,0.08],[0.24,0.32,0.1],[0.2,0.46,0.1]]); an(k,[[0.16,0.14,0.08],[0.27,0.16,0.16]]); an(k,[[0.24,0.32,0.1],[0.34,0.36,0.14]]); } Cl.box(Te,4.67,4.83,e+0.2,e+0.46,0,0.07,lin('#5a3a22')); }
     { reveal(G,mE,hBar,0,0.25,lin('#6b4428')); frameRing(T,mE,hBar,0.08,0.0,0.25,lin('#4a2d19')); const WD=lin('#6b4428'); for(const [hz,dz] of [[3.5,-1],[2.1,1]]){ const dir=[-0.985,0.174*dz]; const phi=Math.atan2(dir[1],dir[0]); const hp=f(3.35,0,hz); const lf=frame(hp[0],hp[2],ang+phi,0); T.box(lf,0,0.68,y0,y0+2.22,-0.035,0.035,WD); for(const yy of [0.25,1.25]) Gs.box(lf,0.1,0.58,y0+yy,y0+yy+0.85,-0.04,0.04,WHITE); } }
-    const hW=[dn(2.55),dn(6.95),up(2.55),up(6.95),holeRect(4.45,5.05,e+0.8,e+1.55)]; facadeSeg(G,mWs,g5(mWs),hW,WALLC); hW.forEach((h,i)=>win(mWs,h,{cols:i===4?1:2,shutter:i===4?null:{k:i<2?0.35:0.7,col:SHUT},surround:(i===2||i===3)?{w:0.12,p:0.035,c:TRIMC}:null})); plinthSeg(H.plinth,mWs,yb,y0+0.75,[],STONEC);
+    { const hW=[dn(2.4)]; facadeSeg(G,mWs,g5(mWs),hW.concat([hD]),WALLC); diamond(mWs); win(mWs,hW[0],{shutter:{k:0.35,col:SHUT}}); plinthSeg(H.plinth,mWs,yb,y0+0.02,[],STONEC); stoneTiles(T,mWs,y0,4,[],'#e4dcc9'); }
     const hB=[up(2.5),up(5.5),up(8.5),up(11.5),dn(2.5),dn(7.0),holeRect(10.35,11.45,y0,y0+2.2)]; facadeSeg(G,mBk,[[0,yb],[mBk.L,yb],[mBk.L,e],[0,e]],hB,WALLC); CAFE_CTX.backHoles=hB; hB.forEach((h,i)=>win(mBk,h,{cols:i===6?1:2,shutter:i===6?null:{k:0.55,col:SHUT},fc:i===6?lin('#6b4428'):TRIMC,gv:i===6?'drape':undefined,sill:i!==6})); plinthSeg(H.plinth,mBk,yb,y0+0.75,[[10.33,11.47]],STONEC);
   }
   for(const m of [mF,mE,mBk,mWs]){ T.box(m.T,0,m.L,y0+3.0,y0+3.28,-0.02,0.05,TRIMC,1,0x3f); T.box(m.T,0,0.34,y0+0.75,e-0.05,-0.02,0.06,TRIMC,1,0x3f^8^4); T.box(m.T,m.L-0.34,m.L,y0+0.75,e-0.05,-0.02,0.06,TRIMC,1,0x3f^8^4); }
-  emitRoof(cs,mb,ang,mhl,mhw,e,'gable',pitch,0.8,0.65,ROOFC,SOF);
+  emitRoof(cs,mb,ang,mhl,mhw,e,'gable',pitch,0.8,0.65,ROOFC,SOF); { const Wr=cs.get('wood',cx,cz), tn=Math.tan(pitch*Math.PI/180); for(const sd of [-1,1]) for(let x=-mhl-0.5;x<=mhl+0.5;x+=0.75) beam(Wr,mb(x,e-0.2,sd*mhw),mb(x,e-0.2-0.76*tn,sd*(mhw+0.76)),0.055,lin('#7a5a40')); }
   { const Y0=y0-3, Y1=y0+11; localCollider(f,ang,mx0,mx1,mz1-0.25,mz1,Y0,Y1); localCollider(f,ang,mx0,mx1,mz0,mz0+0.25,Y0,Y1); localCollider(f,ang,mx0,mx0+0.25,mz0,mz1,Y0,Y1); localCollider(f,ang,mx1-0.25,mx1,mz0,2.1,Y0,Y1); localCollider(f,ang,mx1-0.25,mx1,3.5,mz1,Y0,Y1); }
   for(const [x,z] of [[-4.0,-1.6],[3.9,1.8]]){ const p=mb(x,0,z); const yr=roofYat(z,mhw,e,pitch); const cfr=frame(p[0],p[2],ang,0); G.box(cfr,-0.25,0.25,yr-0.5,rt+0.7,-0.25,0.25,lin('#6f6c69'),0.5); T.box(cfr,-0.32,0.32,rt+0.7,rt+0.78,-0.32,0.32,lin('#4c4a48')); }
   for(const x of [-5.5,-1.0]){ const p=mb(x,0,0); const af=frame(p[0],p[2],ang+0.4,0); Mt.cyl(af,0.03,0.025,rt-0.2,rt+2.6,5,lin('#9da2a6'),1,false); Mt.box(af,-0.9,0.9,rt+2.2,rt+2.24,-0.02,0.02,lin('#9da2a6')); for(let k=-4;k<=4;k++) Mt.box(af,k*0.2-0.012,k*0.2+0.012,rt+2.2,rt+2.24,-0.35+Math.abs(k)*0.03,0.35-Math.abs(k)*0.03,lin('#9da2a6')); Mt.box(af,-0.02,0.02,rt+1.4,rt+1.43,-0.45,0.45,lin('#9da2a6')); }
   // ---- covered terrace (the only entrance): long room along the main block, arched windows, chamfered corner ----
-  { const ea=y0+3.3; const AWALL=lin('#8f959b'), AREV=lin('#cfd2d5'), FRM=lin('#b9bdc1');
+  { const ea=y0+3.3; const AWALL=lin('#7b8188'), AREV=lin('#9aa0a5'), FRM=lin('#8d9399');
     const pts=[[3.6,4.0],[8.4,4.0],[10.4,2.0],[10.4,-15.6],[3.6,-15.6],[3.6,-5.25]]; /* the annex runs on east along the main road (photos) */ const annexHoles=[];
     const arch=(s0,s1)=>holeArch(s0,s1,y0+0.45,y0+2.75,12);
     for(let i=0;i<pts.length-1;i++){ const m=segMap(f,ang,pts[i],pts[i+1]); const Ls=m.L; let holes=[], gaps=[];
@@ -149,7 +145,7 @@ function cafe(cs,scene,b){ CAFE_CTX={};
           const leaf=(s0,s1)=>{ T.box(Tt,s0,s0+0.08,y0,y0+2.37,-0.17,-0.09,W2); T.box(Tt,s1-0.08,s1,y0,y0+2.37,-0.17,-0.09,W2); T.box(Tt,s0,s1,y0,y0+0.34,-0.17,-0.09,W2); T.box(Tt,s0,s1,y0+1.17,y0+1.25,-0.17,-0.09,W2); T.box(Tt,s0,s1,y0+2.29,y0+2.37,-0.17,-0.09,W2); Gs.box(Tt,s0+0.08,s1-0.08,y0+0.34,y0+2.29,-0.14,-0.12,WHITE); };
           leaf(0.23,1.28); const hp=f(3.6+2.37,0,3.75); const dir=[-0.342,-0.94]; const lf=frame(hp[0],hp[2],ang+Math.atan2(dir[1],dir[0]),0);
           T.box(lf,0,0.08,y0,y0+2.37,-0.04,0.04,W2); T.box(lf,1.0,1.08,y0,y0+2.37,-0.04,0.04,W2); T.box(lf,0,1.08,y0,y0+0.34,-0.04,0.04,W2); T.box(lf,0,1.08,y0+1.17,y0+1.25,-0.04,0.04,W2); T.box(lf,0,1.08,y0+2.29,y0+2.37,-0.04,0.04,W2); Gs.box(lf,0.08,1.0,y0+0.34,y0+2.29,-0.012,0.012,WHITE); }
-        else { archWindow(H,m,h,{wc:AWALL,rc:AREV,fc:TRIMC,dep:0.25,fw:0.09}); surround(T,m,h,0.14,0.045,FRM); } });
+        else { archWindow(H,m,h,{wc:AWALL,rc:AREV,fc:TRIMC,dep:0.25,fw:0.09}); surround(T,m,h,0.14,0.045,i===1?TRIMC:FRM); if(i>=1) T.box(m.T,h[0][0]+0.1,h[1][0]-0.1,h[0][1]+0.09,h[0][1]+0.72,-0.2,-0.15,TRIMC); } });
       if(i===0){ segCollider(f,ang,pts[0][0],pts[0][1],pts[0][0]+0.15,pts[0][1],0.3,y0-3,y0+6); segCollider(f,ang,pts[0][0]+2.45,pts[0][1],pts[1][0],pts[1][1],0.3,y0-3,y0+6); } else segCollider(f,ang,pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1],0.3,y0-3,y0+6);
       plinthSeg(H.plinth,m,yb,y0+0.35,gaps,lin('#8a8f94')); T.box(m.T,-0.02,Ls+0.02,ea-0.2,ea,-0.02,0.06,lin('#a3a8ad'),1,0x3f^8);
       if(i===0) T.box(m.T,2.95,3.45,y0+0.35,ea-0.2,-0.02,0.08,FRM); if(i===2){ const n=Math.floor((Ls-1.2)/2.45); for(let k=0;k<=n;k++){ const c=0.6+(Ls-1.2)*k/n-(k===0?0.3:k===n?-0.3:0); T.box(m.T,c-0.2,c+0.2,y0+0.35,ea-0.2,-0.02,0.06,FRM); } } }
@@ -160,7 +156,7 @@ function cafe(cs,scene,b){ CAFE_CTX={};
       for(let t=0.3;t<L2-0.1;t+=0.62){ const px=a[0]+ux*t, pz=a[1]+uz*t; beam(Wd,f(px,ea-0.2,pz),f(px+ox*0.46,ea-0.2-0.46*tn,pz+oz*0.46),0.045,lin('#6a4630')); } } }
     { const dp=f(10.4+0.62,0,-15.6-0.62); Mt.box(frame(dp[0],dp[2],ang,0),-0.05,0.05,y0-0.3,ea-0.5,-0.05,0.05,lin('#5d6166')); }
     Object.assign(CAFE_CTX,{pts,annexHoles,ea,roofP});
-    { const p=f(11.2,0,-2.0); const y=getHeight(p[0],p[2]); const bf=frame(p[0],p[2],ang+Math.PI/2,y); const R=lin('#b32b26'); const Wd2=cs.get('wood',cx,cz); Wd2.box(bf,-0.9,0.9,0.42,0.47,-0.22,0.22,R); Wd2.box(bf,-0.9,0.9,0.55,0.85,0.2,0.24,R); for(const xx of [-0.75,0.75]) Mt.box(bf,xx-0.03,xx+0.03,0,0.45,-0.2,0.2,lin('#333333')); addCollider(p[0],p[2],ang+Math.PI/2,1.9,0.6,y-1,y+1); }
+    { const p=f(11.2,0,-2.0); const y=getHeight(p[0],p[2]); const bf=frame(p[0],p[2],ang+Math.PI/2,y); const R=lin('#d9a916'); const Wd2=cs.get('wood',cx,cz); Wd2.box(bf,-0.9,0.9,0.42,0.47,-0.22,0.22,R); Wd2.box(bf,-0.9,0.9,0.55,0.85,0.2,0.24,R); for(const xx of [-0.75,0.75]) Mt.box(bf,xx-0.03,xx+0.03,0,0.45,-0.2,0.2,lin('#333333')); addCollider(p[0],p[2],ang+Math.PI/2,1.9,0.6,y-1,y+1); }
   }
   cafeDecor(cs,scene,f,ang,y0,cx,cz); segSign(scene,mE,putnikuTex(),1.5,0.62,1.1,y0+4.05,0.06);
   pubInterior(cs,scene,{f,ang,y0,cx,cz,ea:CAFE_CTX.ea,pts:CAFE_CTX.pts,roofP:CAFE_CTX.roofP,annexHoles:CAFE_CTX.annexHoles,barDoor:[2.1,3.5],barDoorZ:[2.1,3.5],frontHoles:CAFE_CTX.frontHoles,backHoles:CAFE_CTX.backHoles});
@@ -189,7 +185,8 @@ function cafeDecor(cs,scene,f,ang,y0,cx,cz){ const Wd=cs.get('wood',cx,cz), Cl=c
   { const x=8.35, z=4.75; const q=f(x,0,z); const y=gy(x,z); const pf=frame(q[0],q[2],ang,y); lathe(Cl,pf,[[0.2,0],[0.27,0.95],[0.25,0.95],[0,0.93]],14,lin('#3c3f43'));
     for(let k=0;k<16;k++){ const a=k/16*TAU+rnd(-0.1,0.1), L=rnd(0.55,0.85), el=rnd(0.7,1.25); const b0=pf(0,0.93,0), tip=pf(Math.cos(a)*L*Math.cos(el),0.93+L*Math.sin(el),Math.sin(a)*L*Math.cos(el)); const s1=pf(Math.cos(a+1.4)*0.05,0.93,Math.sin(a+1.4)*0.05), s2=pf(Math.cos(a-1.4)*0.05,0.93,Math.sin(a-1.4)*0.05); Hd.tri(s1,s2,tip,[0,0],[1,0],[0.5,1],lin('#5f7d58'),[Math.cos(a),0.5,Math.sin(a)]); Hd.tri(s2,s1,tip,[0,0],[1,0],[0.5,1],lin('#5f7d58'),[-Math.cos(a),0.5,-Math.sin(a)]); }
     addCollider(q[0],q[2],ang,0.6,0.6,y-1,y+1.3); }
-  // white bicycle with a flower basket
-  { const x=11.1, z=2.6; const y=gy(x,z); const b=bikeAt(Mt,W3,x,z,y,Math.PI/2+0.25,lin('#f2f2ee'),true); const P=b.P; Cl.box(frame(...(()=>{ const q=P(0.62,0,1.0); return [q[0],q[2]]; })(),ang+Math.PI/2+0.25,y),-0.14,0.14,0.95,1.12,-0.18,0.18,lin('#b58a55'));
+  { const q=f(9.75,0,4.1); const y=gy(9.75,4.1); const bf=frame(q[0],q[2],ang+0.6,y); Cl.box(bf,-0.42,0.42,0,0.4,-0.24,0.24,lin('#c9a94f')); for(const xx of [-0.2,0.2]) Cl.box(bf,xx-0.01,xx+0.01,-0.0,0.41,-0.25,0.25,lin('#8a6a2a')); const r=mulberry32(9); for(let k=0;k<70;k++){ const a=[(r()-0.5)*0.86,r()*0.42,(r()-0.5)*0.5]; beam(Cl,bf(a[0],a[1],a[2]),bf(a[0]+(r()-0.5)*0.2,a[1]+r()*0.05,a[2]+(r()-0.5)*0.12),0.005,lin(k%2?'#dcc06a':'#b8953f')); } addCollider(q[0],q[2],ang+0.6,0.85,0.5,y-1,y+0.4); }
+  // red bicycle with a flower basket
+  { const x=11.1, z=2.6; const y=gy(x,z); const b=bikeAt(Mt,W3,x,z,y,Math.PI/2+0.25,lin('#b3262a'),true); const P=b.P; Cl.box(frame(...(()=>{ const q=P(0.62,0,1.0); return [q[0],q[2]]; })(),ang+Math.PI/2+0.25,y),-0.14,0.14,0.95,1.12,-0.18,0.18,lin('#b58a55'));
     for(let k=0;k<7;k++){ const q=P(0.62+rnd(-0.1,0.1),rnd(-0.14,0.14),1.16); const g2=new THREE.IcosahedronGeometry(0.06,0); const pos=g2.attributes.position; for(let i=0;i<pos.count;i+=3){ const Q=[0,1,2].map(kk=>[q[0]+pos.getX(i+kk),q[1]+pos.getY(i+kk),q[2]+pos.getZ(i+kk)]); Hd.tri(Q[0],Q[1],Q[2],[0,0],[1,0],[0,1],lin(k%3?'#d8344a':'#f07aa0'),[0,1,0]); } } const q=f(x,0,z); addCollider(q[0],q[2],ang+0.25,0.5,1.8,y-1,y+1.2); }
 }
