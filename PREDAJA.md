@@ -307,3 +307,9 @@ Web igra u three.js r159 (bez bundlera). Svi moduli iz `src/` spajaju se u JEDAN
 - `26_tps.js`: pištolj je bio okrenut naopako, ispravljeno.
 - Provjera pogodaka: mora biti čista linija do mete (inače metak staje na zidu ili brdu i test lažno kaže 0/8).
 - `tools/drzi.py` se sad sam ugasi kad se zatvori preglednik (prije su ostajali procesi).
+
+### Runda 6: čučanj i zaklon, bez glasa (29. 12. 2026.)
+- `65_cover.js`: X (mobitel: gumb lijevo od čučnja) = zaklon uz zid, auto, ogradu ili stablo. `coverFace` traži plohu, `coverEdge` rub, `coverMove` kretanje i skretanje oko ugla. Nisko (< 1,52 m) = čučanj i ustajanje pri ciljanju, visoko = naginjanje na rubu. Pucanje bez ciljanja = naslijepo (`coverGunOff`, raspršenje 0.055).
+- Neprijatelji (`27_law.js`): `coverSeen` = koliki dio tijela stvarno vide (glava, prsa, kukovi), množi šansu za pogodak; `coverHold` = kad te izgube, 4-9 s pucaju po zaklonu pa kreću obići.
+- Stabla zaustavljaju metke (`trunkRay`). Čučanj (C / gumb): dublji, leđa pognuta.
+- Glas (`62_voice.js`, govor uređaja) izbačen na želju korisnika: ostaju samo titlovi. Ne vraćati.

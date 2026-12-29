@@ -34,19 +34,19 @@ function copCarTick(C,dt){ const crew=lawCrew(C,'cop'); const me=PLAYER.pos; con
       else { const L=COP.last||[C.st.x,C.st.z]; if(!c.wp||c.t>c.wpT){ const a=Math.random()*TAU, r=4+Math.random()*14; c.wp=[L[0]+Math.cos(a)*r,L[1]+Math.sin(a)*r]; c.wpT=c.t+6+Math.random()*5; } walkTo(c,c.wp[0],c.wp[1],2.2,dt); c.aim=false; continue; } }
     if(wantBack){ const dp=doorWorld(C,c.seat); const r=walkTo(c,dp.x,dp.z,5.8,dt); c.aim=false; if(r<0.8){ sitIn(c); try{ blip('door'); }catch(e){} } continue; }
     const p=A.group.position; const dx=me.x-p.x, dz=me.z-p.z, dd=Math.hypot(dx,dz);
-    const eye=_lv.set(p.x,p.y+1.6,p.z), tgt=_lw.set(me.x,me.y+1.2,me.z); const los=sees(eye,tgt);
-    const shoot=want>=2&&los&&dd<45&&!COMBAT.dead;
+    const eye=_lv.set(p.x,p.y+1.6,p.z), tgt=_lw.set(me.x,me.y+1.2,me.z); const los=sees(eye,tgt)&&coverSeen(c,p)>0, hold=want>=2&&coverHold(c,dt,los,dd);
+    const shoot=want>=2&&(los||hold)&&dd<45&&!COMBAT.dead;
     const keep=(shoot&&(COMBAT.armed||want>=3))?(want>=3?9:12):1.3; /* an unarmed suspect gets walked up to and cuffed */
-    if(dd>keep||!los){ walkTo(c,me.x+(c.seat?1.5:-1.5)*(dd>4?1:0),me.z,dd>8?6.2:4.0,dt); c.aim=shoot&&dd<25; }
+    if((dd>keep||!los)&&!hold){ walkTo(c,me.x+(c.seat?1.5:-1.5)*(dd>4?1:0),me.z,dd>8?6.2:4.0,dt); c.aim=shoot&&dd<25; }
     else { c.face=angLerp(c.face,faceYaw(dx,dz),Math.min(1,dt*8)); A.group.rotation.set(0,c.face,0); c.aim=shoot; }
     // arrest when you're on foot and they catch you (1 star, or anyone close enough)
     if(!PLAYER.driving&&!COMBAT.dead&&dd<1.6&&want<=2){ c.arrestT+=dt; if(c.arrestT>1.0){ c.arrestT=0; busted(); } } else c.arrestT=Math.max(0,c.arrestT-dt);
     if(c.aim&&want>=2&&(COMBAT.armed||want>=3)){ c.cd-=dt; if(c.cd<=0){ c.cd=(want>=4?1.7:2.6)+Math.random()*1.6; copShoot(c,dd); } } } } /* 1 star: they only arrest; they shoot only at an armed suspect or 3+ stars */
 function copShoot(c,dd){ const A=c.A; const muzzle=c.muzzle?c.muzzle.clone():A.group.position.clone().add(new THREE.Vector3(0,1.4,0)); const me=PLAYER.pos;
   const moving=Math.hypot(PLAYER.vel.x,PLAYER.vel.z)>5||(PLAYER.driving&&Math.abs(PLAYER.driving.st.v)>5);
-  let pHit=0.15*(1-dd/50)*(moving?0.5:1)*(GTA.wanted>=3?1.15:0.85); if(COMBAT.ads) pHit*=0.85;
+  let pHit=0.15*(1-dd/50)*(moving?0.5:1)*(GTA.wanted>=3?1.15:0.85); if(COMBAT.ads) pHit*=0.85; const ex=coverSeen(c,A.group.position); pHit*=ex;
   const hit=Math.random()<pHit; const aimP=new THREE.Vector3(me.x+(hit?0:(Math.random()-0.5)*2.4),me.y+(PLAYER.driving?1.0:1.0+Math.random()*0.6),me.z+(hit?0:(Math.random()-0.5)*2.4));
-  if(!hit) aimP.add(aimP.clone().sub(muzzle).normalize().multiplyScalar(12));
+  if(!hit){ if(ex<=0) aimP.copy(coverHitEnd(muzzle)); else aimP.add(aimP.clone().sub(muzzle).normalize().multiplyScalar(12)); }
   addTracer(muzzle,aimP); fxFlash(muzzle,2,0.05,10); sfxAt('pistol',muzzle,200); c.recoil=0.12;
   if(hit){ if(PLAYER.driving){ const V={v:PLAYER.driving,st:PLAYER.driving.st,ref:PLAYER.driving,kind:'drive'}; damageVehicle(V,4); if(Math.random()<0.3) takeDamage(5,'policija'); } else takeDamage(GTA.wanted>=4?9:6,'policija'); } }
 function lawCarWrecked(V){ const C=V.ref; if(!C.crew) return; for(const c of C.crew){ if(!c.out){ c.out=true; const dp=doorWorld(C,c.seat); c.A.group.position.copy(dp); c.A.seatT=-1; } hurtPerson({A:c.A,n:c.A.name,crew:c},500,false); } }
@@ -57,16 +57,16 @@ function spawnThug(x,z,opt){ opt=opt||{}; const A=makePerson('Vuk','#141414'); A
   const p=offRoad(x,z,1.2); A.group.position.set(p[0],groundAt(p[0],p[1]),p[1]); const c={A,car:null,kind:'thug',seat:0,out:true,st:'guard',t:0,cd:1.5+Math.random(),gun:null,face:Math.random()*TAU,arrestT:0,wi:opt.wi===undefined?(Math.random()<0.35?1:4):opt.wi,home:[p[0],p[1]],alert:false,tag:opt.tag||'story'};
   A.group.rotation.y=c.face; LAW.crew.push(c); return c; }
 function thugTick(c,dt){ const A=c.A; if(A.dead){ c.st='dead'; return; } const me=PLAYER.pos, p=A.group.position; const dx=me.x-p.x, dz=me.z-p.z, dd=Math.hypot(dx,dz);
-  const eye=_lv.set(p.x,p.y+1.6,p.z), tgt=_lw.set(me.x,me.y+1.2,me.z); const los=dd<60&&sees(eye,tgt);
+  const eye=_lv.set(p.x,p.y+1.6,p.z), tgt=_lw.set(me.x,me.y+1.2,me.z); const los=dd<60&&sees(eye,tgt)&&coverSeen(c,p)>0, hold=c.alert&&coverHold(c,dt,los,dd);
   if(!c.alert&&(dd<(PLAYER.crouch?16:38)&&los||A.hp<70||dd<(PLAYER.crouch?5:12))){ c.alert=true; try{ bubble(A,['Eno ga!','Sredi ga!','Ti si mrtav!'][Math.floor(Math.random()*3)],2); }catch(e){} for(const o of LAW.crew) if(o.kind==='thug'&&o.tag===c.tag&&Math.hypot(o.A.group.position.x-p.x,o.A.group.position.z-p.z)<40) o.alert=true; }
   c.aim=false; if(!c.alert){ c.t+=dt; c.face=angLerp(c.face,c.face+Math.sin(c.t*0.3)*0.5,dt); A.group.rotation.set(0,c.face,0); return; }
   if(COMBAT.dead) return; const keep=c.wi===1?11:14;
-  if(dd>keep||!los){ walkTo(c,me.x+Math.sin(c.t+c.home[0])*3,me.z+Math.cos(c.t+c.home[1])*3,dd>14?5.8:3.2,dt); c.aim=los&&dd<30; }
+  if((dd>keep||!los)&&!hold){ walkTo(c,me.x+Math.sin(c.t+c.home[0])*3,me.z+Math.cos(c.t+c.home[1])*3,dd>14?5.8:3.2,dt); c.aim=los&&dd<30; }
   else { c.t+=dt; c.face=angLerp(c.face,faceYaw(dx,dz),Math.min(1,dt*8)); A.group.rotation.set(0,c.face,0); c.aim=true; const sx=Math.cos(c.t*0.7+c.home[0])*1.8*dt; const pv=new THREE.Vector3(p.x+(-dz/dd)*sx,0,p.z+(dx/dd)*sx); BHASH.collide(pv,0.3,p.y+0.5); p.x=pv.x; p.z=pv.z; p.y=groundAt(p.x,p.z); }
   if(c.aim){ c.cd-=dt; if(c.cd<=0){ c.cd=(c.wi===1?0.18:0.7)+Math.random()*0.5; if(c.wi===1){ c.burst=(c.burst||0)+1; if(c.burst>5){ c.burst=0; c.cd=1.4; } } thugShoot(c,dd); } } }
 function thugShoot(c,dd){ const muzzle=c.muzzle?c.muzzle.clone():c.A.group.position.clone().add(new THREE.Vector3(0,1.4,0)); const me=PLAYER.pos;
   const moving=Math.hypot(PLAYER.vel.x,PLAYER.vel.z)>5||(PLAYER.driving&&Math.abs(PLAYER.driving.st.v)>5);
-  const hit=Math.random()<0.42*(1-dd/55)*(moving?0.5:1)*(c.wi===1?0.6:1); const aimP=new THREE.Vector3(me.x+(hit?0:(Math.random()-0.5)*2.6),me.y+1.0+Math.random()*0.5,me.z+(hit?0:(Math.random()-0.5)*2.6)); if(!hit) aimP.add(aimP.clone().sub(muzzle).normalize().multiplyScalar(10));
+  const ex=coverSeen(c,c.A.group.position); const hit=Math.random()<0.42*(1-dd/55)*(moving?0.5:1)*(c.wi===1?0.6:1)*ex; const aimP=new THREE.Vector3(me.x+(hit?0:(Math.random()-0.5)*2.6),me.y+1.0+Math.random()*0.5,me.z+(hit?0:(Math.random()-0.5)*2.6)); if(!hit){ if(ex<=0) aimP.copy(coverHitEnd(muzzle)); else aimP.add(aimP.clone().sub(muzzle).normalize().multiplyScalar(10)); }
   addTracer(muzzle,aimP); fxFlash(muzzle,2,0.05,10); sfxAt(c.wi===1?'smg':'pistol',muzzle,200); c.recoil=0.12;
   if(hit){ if(PLAYER.driving){ damageVehicle({v:PLAYER.driving,st:PLAYER.driving.st,ref:PLAYER.driving,kind:'drive'},3); if(Math.random()<0.25) takeDamage(4,'Crni Vukovi'); } else takeDamage(c.wi===1?5:8,'Crni Vukovi'); } }
 function thugsLeft(tag){ return LAW.crew.filter(c=>c.kind==='thug'&&(!tag||c.tag===tag)&&!c.A.dead).length; }

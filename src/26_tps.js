@@ -27,6 +27,7 @@ applyCamera=function(cam){ if(!tpsActive()){ _fpApplyCamera(cam); return; }
   let dist=lerp(lerp(2.55,2.05,a),1.0,k), side=lerp(lerp(0.36,0.52,a),0.5,k), up=lerp(0.16,0.12,k);
   if(indoor){ dist=Math.min(dist,lerp(2.2,1.25,k)); side=Math.min(side,0.45); }
   if(dead){ dist=4.2; side=0; up=0.9; }
+  if(!dead&&!(typeof tpsScoped==='function'&&tpsScoped())){ const cc=coverCam(side,up,k); side=cc[0]; up=cc[1]; }
   const piv=_tv.set(P.pos.x,(TPS.ys!==undefined&&P.ground?TPS.ys:P.pos.y)+(dead?0.4:1.6-0.55*TPS.ck),P.pos.z);
   const fw=tpsForward(_tw).clone(), rt=new THREE.Vector3(Math.cos(P.yaw),0,-Math.sin(P.yaw));
   const sidePt=piv.clone().addScaledVector(rt,side).add(new THREE.Vector3(0,up,0)); const sideOk=tpsFree(piv,sidePt); sidePt.lerpVectors(piv,sidePt,sideOk);
@@ -50,7 +51,7 @@ function tpsTick(dt){ TPS.dt=dt; const C=COMBAT, act=tpsActive(); TPS.ck=(TPS.ck
   if(!act){ TPS.hasMuzzle=false; for(const k in TPS.guns) TPS.guns[k].visible=false; if(!PLAYER.driving&&!PLAYER.riding&&ME_AV&&!PLAYER.heli) ME_AV.group.visible=false; return; }
   const A=meAvatar(), P=PLAYER; A.group.visible=TPS.cur>0.7||C.dead; for(const bp of A.body) bp.visible=true; if(A.sprite) A.sprite.visible=false;
   const hs=Math.hypot(P.vel.x,P.vel.z); if(C.dead){ P.yaw+=dt*0.22; P.pitch+=(-0.5-P.pitch)*Math.min(1,dt*1.5); }
-  let want=TPS.face; if(armed||C.ads) want=P.yaw-(TPS.blade||0); else if(hs>0.6) want=faceYaw(P.vel.x,P.vel.z);
+  let want=TPS.face; if(COVER.on&&COVER.face!==null) want=COVER.face; else if(armed||C.ads) want=P.yaw-(TPS.blade||0); else if(hs>0.6) want=faceYaw(P.vel.x,P.vel.z);
   TPS.face=angLerp(TPS.face,want,Math.min(1,dt*(armed?16:10)));
   // steps and kerbs: ease the body up instead of popping (falling stays instant)
   if(TPS.ys===undefined||Math.abs(P.pos.y-TPS.ys)>1.2||!P.ground) TPS.ys=P.pos.y; else TPS.ys+=(P.pos.y-TPS.ys)*Math.min(1,dt*(P.pos.y>TPS.ys?11:20));
@@ -116,13 +117,13 @@ function holdGun(A,wi,dir,gun,recoil){ const H=GUN_HOLD[wi]; if(!H||!gun) return
 const _fl=new THREE.Vector3(), _fr=new THREE.Vector3();
 function footIK(A){ const R=A.real; if(!R||!R.m.visible) return; const m=R.m, g=k=>m.getObjectByName('Bip01_'+k); if(!R.legs) R.legs={lt:g('L_Thigh'),lc:g('L_Calf'),lf:g('L_Foot'),rt:g('R_Thigh'),rc:g('R_Calf'),rf:g('R_Foot')}; const L=R.legs; if(!L.lf||!L.rf) return;
   const base=A.group.position.y; m.updateMatrixWorld(true); L.lf.getWorldPosition(_fl); L.rf.getWorldPosition(_fr);
-  const dl=groundAt(_fl.x,_fl.z)-base, dr=groundAt(_fr.x,_fr.z)-base; const drop=clamp(Math.min(dl,dr,0)-0.44*(TPS.ck||0),-0.9,0); R.ikDrop=(R.ikDrop||0)+(drop-(R.ikDrop||0))*0.35;
+  const dl=groundAt(_fl.x,_fl.z)-base, dr=groundAt(_fr.x,_fr.z)-base; const drop=clamp(Math.min(dl,dr,0)-(0.5+0.12*(COVER.deep||0))*(TPS.ck||0),-0.9,0); R.ikDrop=(R.ikDrop||0)+(drop-(R.ikDrop||0))*0.35;
   m.position.y+=R.ikDrop; m.updateMatrixWorld(true);
   const fw=new THREE.Vector3(-Math.sin(TPS.face),0,-Math.cos(TPS.face));
   for(const [t,c,f,d] of [[L.lt,L.lc,L.lf,dl],[L.rt,L.rc,L.rf,dr]]){ const lift=clamp(d-R.ikDrop,0,0.95); if(lift<0.01) continue; const fp=f.getWorldPosition(new THREE.Vector3()); const tp=t.getWorldPosition(new THREE.Vector3()); armIK(t,c,f,fp.add(new THREE.Vector3(0,lift,0)),tp.addScaledVector(fw,1.2)); } }
 function tpsLate(){ const act=tpsActive(); const C=COMBAT; for(const k in TPS.guns) TPS.guns[k].visible=false; TPS.hasMuzzle=false; if(!act||!ME_AV||!ME_AV.group.visible) return;
   const A=ME_AV, R=A.real; if(PLAYER.ground&&!C.dead) footIK(A);
-  if(R&&R.m.visible&&!C.dead){ const rt=new THREE.Vector3(Math.cos(TPS.face),0,-Math.sin(TPS.face)); if((TPS.ck||0)>0.05&&!(C.armed&&TPS.armK>0.3)){ rbBones(R); spineAim(R,-0.6*TPS.ck,rt); }
+  if(R&&R.m.visible&&!C.dead){ const rt=new THREE.Vector3(Math.cos(TPS.face),0,-Math.sin(TPS.face)); { const ln=(TPS.ck||0)*(C.armed&&TPS.armK>0.3?0.8*(1-AIM.rdy):1); if(ln>0.05){ const B=rbBones(R); spineAim(R,-0.75*ln,rt); rotW(B.neck,rt,0.3*ln); } } /* crouched: back bent, head up */
     if(!PLAYER.ground&&!PLAYER.fly&&R.legs){ const D=Math.PI/180, L=R.legs; const k=clamp(PLAYER.vel.y>0?1:0.7,0,1); boneRot(R.m,L.lt,-38*D*k); boneRot(R.m,L.rt,-22*D*k); boneRot(R.m,L.lc,62*D*k); boneRot(R.m,L.rc,40*D*k); } }
   if(R&&R.cur){ const P=PLAYER; const fx=-Math.sin(TPS.face), fz=-Math.cos(TPS.face); const back=(P.vel.x*fx+P.vel.z*fz)<-0.4; R.cur.timeScale=back?-Math.abs(R.cur.timeScale):Math.abs(R.cur.timeScale); }
   if(!C.armed||C.dead||C.drink||TPS.armK<0.3) return;

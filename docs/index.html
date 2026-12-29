@@ -10102,6 +10102,7 @@ applyCamera=function(cam){ if(!tpsActive()){ _fpApplyCamera(cam); return; }
   let dist=lerp(lerp(2.55,2.05,a),1.0,k), side=lerp(lerp(0.36,0.52,a),0.5,k), up=lerp(0.16,0.12,k);
   if(indoor){ dist=Math.min(dist,lerp(2.2,1.25,k)); side=Math.min(side,0.45); }
   if(dead){ dist=4.2; side=0; up=0.9; }
+  if(!dead&&!(typeof tpsScoped==='function'&&tpsScoped())){ const cc=coverCam(side,up,k); side=cc[0]; up=cc[1]; }
   const piv=_tv.set(P.pos.x,(TPS.ys!==undefined&&P.ground?TPS.ys:P.pos.y)+(dead?0.4:1.6-0.55*TPS.ck),P.pos.z);
   const fw=tpsForward(_tw).clone(), rt=new THREE.Vector3(Math.cos(P.yaw),0,-Math.sin(P.yaw));
   const sidePt=piv.clone().addScaledVector(rt,side).add(new THREE.Vector3(0,up,0)); const sideOk=tpsFree(piv,sidePt); sidePt.lerpVectors(piv,sidePt,sideOk);
@@ -10125,7 +10126,7 @@ function tpsTick(dt){ TPS.dt=dt; const C=COMBAT, act=tpsActive(); TPS.ck=(TPS.ck
   if(!act){ TPS.hasMuzzle=false; for(const k in TPS.guns) TPS.guns[k].visible=false; if(!PLAYER.driving&&!PLAYER.riding&&ME_AV&&!PLAYER.heli) ME_AV.group.visible=false; return; }
   const A=meAvatar(), P=PLAYER; A.group.visible=TPS.cur>0.7||C.dead; for(const bp of A.body) bp.visible=true; if(A.sprite) A.sprite.visible=false;
   const hs=Math.hypot(P.vel.x,P.vel.z); if(C.dead){ P.yaw+=dt*0.22; P.pitch+=(-0.5-P.pitch)*Math.min(1,dt*1.5); }
-  let want=TPS.face; if(armed||C.ads) want=P.yaw-(TPS.blade||0); else if(hs>0.6) want=faceYaw(P.vel.x,P.vel.z);
+  let want=TPS.face; if(COVER.on&&COVER.face!==null) want=COVER.face; else if(armed||C.ads) want=P.yaw-(TPS.blade||0); else if(hs>0.6) want=faceYaw(P.vel.x,P.vel.z);
   TPS.face=angLerp(TPS.face,want,Math.min(1,dt*(armed?16:10)));
   // steps and kerbs: ease the body up instead of popping (falling stays instant)
   if(TPS.ys===undefined||Math.abs(P.pos.y-TPS.ys)>1.2||!P.ground) TPS.ys=P.pos.y; else TPS.ys+=(P.pos.y-TPS.ys)*Math.min(1,dt*(P.pos.y>TPS.ys?11:20));
@@ -10191,13 +10192,13 @@ function holdGun(A,wi,dir,gun,recoil){ const H=GUN_HOLD[wi]; if(!H||!gun) return
 const _fl=new THREE.Vector3(), _fr=new THREE.Vector3();
 function footIK(A){ const R=A.real; if(!R||!R.m.visible) return; const m=R.m, g=k=>m.getObjectByName('Bip01_'+k); if(!R.legs) R.legs={lt:g('L_Thigh'),lc:g('L_Calf'),lf:g('L_Foot'),rt:g('R_Thigh'),rc:g('R_Calf'),rf:g('R_Foot')}; const L=R.legs; if(!L.lf||!L.rf) return;
   const base=A.group.position.y; m.updateMatrixWorld(true); L.lf.getWorldPosition(_fl); L.rf.getWorldPosition(_fr);
-  const dl=groundAt(_fl.x,_fl.z)-base, dr=groundAt(_fr.x,_fr.z)-base; const drop=clamp(Math.min(dl,dr,0)-0.44*(TPS.ck||0),-0.9,0); R.ikDrop=(R.ikDrop||0)+(drop-(R.ikDrop||0))*0.35;
+  const dl=groundAt(_fl.x,_fl.z)-base, dr=groundAt(_fr.x,_fr.z)-base; const drop=clamp(Math.min(dl,dr,0)-(0.5+0.12*(COVER.deep||0))*(TPS.ck||0),-0.9,0); R.ikDrop=(R.ikDrop||0)+(drop-(R.ikDrop||0))*0.35;
   m.position.y+=R.ikDrop; m.updateMatrixWorld(true);
   const fw=new THREE.Vector3(-Math.sin(TPS.face),0,-Math.cos(TPS.face));
   for(const [t,c,f,d] of [[L.lt,L.lc,L.lf,dl],[L.rt,L.rc,L.rf,dr]]){ const lift=clamp(d-R.ikDrop,0,0.95); if(lift<0.01) continue; const fp=f.getWorldPosition(new THREE.Vector3()); const tp=t.getWorldPosition(new THREE.Vector3()); armIK(t,c,f,fp.add(new THREE.Vector3(0,lift,0)),tp.addScaledVector(fw,1.2)); } }
 function tpsLate(){ const act=tpsActive(); const C=COMBAT; for(const k in TPS.guns) TPS.guns[k].visible=false; TPS.hasMuzzle=false; if(!act||!ME_AV||!ME_AV.group.visible) return;
   const A=ME_AV, R=A.real; if(PLAYER.ground&&!C.dead) footIK(A);
-  if(R&&R.m.visible&&!C.dead){ const rt=new THREE.Vector3(Math.cos(TPS.face),0,-Math.sin(TPS.face)); if((TPS.ck||0)>0.05&&!(C.armed&&TPS.armK>0.3)){ rbBones(R); spineAim(R,-0.6*TPS.ck,rt); }
+  if(R&&R.m.visible&&!C.dead){ const rt=new THREE.Vector3(Math.cos(TPS.face),0,-Math.sin(TPS.face)); { const ln=(TPS.ck||0)*(C.armed&&TPS.armK>0.3?0.8*(1-AIM.rdy):1); if(ln>0.05){ const B=rbBones(R); spineAim(R,-0.75*ln,rt); rotW(B.neck,rt,0.3*ln); } } /* crouched: back bent, head up */
     if(!PLAYER.ground&&!PLAYER.fly&&R.legs){ const D=Math.PI/180, L=R.legs; const k=clamp(PLAYER.vel.y>0?1:0.7,0,1); boneRot(R.m,L.lt,-38*D*k); boneRot(R.m,L.rt,-22*D*k); boneRot(R.m,L.lc,62*D*k); boneRot(R.m,L.rc,40*D*k); } }
   if(R&&R.cur){ const P=PLAYER; const fx=-Math.sin(TPS.face), fz=-Math.cos(TPS.face); const back=(P.vel.x*fx+P.vel.z*fz)<-0.4; R.cur.timeScale=back?-Math.abs(R.cur.timeScale):Math.abs(R.cur.timeScale); }
   if(!C.armed||C.dead||C.drink||TPS.armK<0.3) return;
@@ -10244,19 +10245,19 @@ function copCarTick(C,dt){ const crew=lawCrew(C,'cop'); const me=PLAYER.pos; con
       else { const L=COP.last||[C.st.x,C.st.z]; if(!c.wp||c.t>c.wpT){ const a=Math.random()*TAU, r=4+Math.random()*14; c.wp=[L[0]+Math.cos(a)*r,L[1]+Math.sin(a)*r]; c.wpT=c.t+6+Math.random()*5; } walkTo(c,c.wp[0],c.wp[1],2.2,dt); c.aim=false; continue; } }
     if(wantBack){ const dp=doorWorld(C,c.seat); const r=walkTo(c,dp.x,dp.z,5.8,dt); c.aim=false; if(r<0.8){ sitIn(c); try{ blip('door'); }catch(e){} } continue; }
     const p=A.group.position; const dx=me.x-p.x, dz=me.z-p.z, dd=Math.hypot(dx,dz);
-    const eye=_lv.set(p.x,p.y+1.6,p.z), tgt=_lw.set(me.x,me.y+1.2,me.z); const los=sees(eye,tgt);
-    const shoot=want>=2&&los&&dd<45&&!COMBAT.dead;
+    const eye=_lv.set(p.x,p.y+1.6,p.z), tgt=_lw.set(me.x,me.y+1.2,me.z); const los=sees(eye,tgt)&&coverSeen(c,p)>0, hold=want>=2&&coverHold(c,dt,los,dd);
+    const shoot=want>=2&&(los||hold)&&dd<45&&!COMBAT.dead;
     const keep=(shoot&&(COMBAT.armed||want>=3))?(want>=3?9:12):1.3; /* an unarmed suspect gets walked up to and cuffed */
-    if(dd>keep||!los){ walkTo(c,me.x+(c.seat?1.5:-1.5)*(dd>4?1:0),me.z,dd>8?6.2:4.0,dt); c.aim=shoot&&dd<25; }
+    if((dd>keep||!los)&&!hold){ walkTo(c,me.x+(c.seat?1.5:-1.5)*(dd>4?1:0),me.z,dd>8?6.2:4.0,dt); c.aim=shoot&&dd<25; }
     else { c.face=angLerp(c.face,faceYaw(dx,dz),Math.min(1,dt*8)); A.group.rotation.set(0,c.face,0); c.aim=shoot; }
     // arrest when you're on foot and they catch you (1 star, or anyone close enough)
     if(!PLAYER.driving&&!COMBAT.dead&&dd<1.6&&want<=2){ c.arrestT+=dt; if(c.arrestT>1.0){ c.arrestT=0; busted(); } } else c.arrestT=Math.max(0,c.arrestT-dt);
     if(c.aim&&want>=2&&(COMBAT.armed||want>=3)){ c.cd-=dt; if(c.cd<=0){ c.cd=(want>=4?1.7:2.6)+Math.random()*1.6; copShoot(c,dd); } } } } /* 1 star: they only arrest; they shoot only at an armed suspect or 3+ stars */
 function copShoot(c,dd){ const A=c.A; const muzzle=c.muzzle?c.muzzle.clone():A.group.position.clone().add(new THREE.Vector3(0,1.4,0)); const me=PLAYER.pos;
   const moving=Math.hypot(PLAYER.vel.x,PLAYER.vel.z)>5||(PLAYER.driving&&Math.abs(PLAYER.driving.st.v)>5);
-  let pHit=0.15*(1-dd/50)*(moving?0.5:1)*(GTA.wanted>=3?1.15:0.85); if(COMBAT.ads) pHit*=0.85;
+  let pHit=0.15*(1-dd/50)*(moving?0.5:1)*(GTA.wanted>=3?1.15:0.85); if(COMBAT.ads) pHit*=0.85; const ex=coverSeen(c,A.group.position); pHit*=ex;
   const hit=Math.random()<pHit; const aimP=new THREE.Vector3(me.x+(hit?0:(Math.random()-0.5)*2.4),me.y+(PLAYER.driving?1.0:1.0+Math.random()*0.6),me.z+(hit?0:(Math.random()-0.5)*2.4));
-  if(!hit) aimP.add(aimP.clone().sub(muzzle).normalize().multiplyScalar(12));
+  if(!hit){ if(ex<=0) aimP.copy(coverHitEnd(muzzle)); else aimP.add(aimP.clone().sub(muzzle).normalize().multiplyScalar(12)); }
   addTracer(muzzle,aimP); fxFlash(muzzle,2,0.05,10); sfxAt('pistol',muzzle,200); c.recoil=0.12;
   if(hit){ if(PLAYER.driving){ const V={v:PLAYER.driving,st:PLAYER.driving.st,ref:PLAYER.driving,kind:'drive'}; damageVehicle(V,4); if(Math.random()<0.3) takeDamage(5,'policija'); } else takeDamage(GTA.wanted>=4?9:6,'policija'); } }
 function lawCarWrecked(V){ const C=V.ref; if(!C.crew) return; for(const c of C.crew){ if(!c.out){ c.out=true; const dp=doorWorld(C,c.seat); c.A.group.position.copy(dp); c.A.seatT=-1; } hurtPerson({A:c.A,n:c.A.name,crew:c},500,false); } }
@@ -10267,16 +10268,16 @@ function spawnThug(x,z,opt){ opt=opt||{}; const A=makePerson('Vuk','#141414'); A
   const p=offRoad(x,z,1.2); A.group.position.set(p[0],groundAt(p[0],p[1]),p[1]); const c={A,car:null,kind:'thug',seat:0,out:true,st:'guard',t:0,cd:1.5+Math.random(),gun:null,face:Math.random()*TAU,arrestT:0,wi:opt.wi===undefined?(Math.random()<0.35?1:4):opt.wi,home:[p[0],p[1]],alert:false,tag:opt.tag||'story'};
   A.group.rotation.y=c.face; LAW.crew.push(c); return c; }
 function thugTick(c,dt){ const A=c.A; if(A.dead){ c.st='dead'; return; } const me=PLAYER.pos, p=A.group.position; const dx=me.x-p.x, dz=me.z-p.z, dd=Math.hypot(dx,dz);
-  const eye=_lv.set(p.x,p.y+1.6,p.z), tgt=_lw.set(me.x,me.y+1.2,me.z); const los=dd<60&&sees(eye,tgt);
+  const eye=_lv.set(p.x,p.y+1.6,p.z), tgt=_lw.set(me.x,me.y+1.2,me.z); const los=dd<60&&sees(eye,tgt)&&coverSeen(c,p)>0, hold=c.alert&&coverHold(c,dt,los,dd);
   if(!c.alert&&(dd<(PLAYER.crouch?16:38)&&los||A.hp<70||dd<(PLAYER.crouch?5:12))){ c.alert=true; try{ bubble(A,['Eno ga!','Sredi ga!','Ti si mrtav!'][Math.floor(Math.random()*3)],2); }catch(e){} for(const o of LAW.crew) if(o.kind==='thug'&&o.tag===c.tag&&Math.hypot(o.A.group.position.x-p.x,o.A.group.position.z-p.z)<40) o.alert=true; }
   c.aim=false; if(!c.alert){ c.t+=dt; c.face=angLerp(c.face,c.face+Math.sin(c.t*0.3)*0.5,dt); A.group.rotation.set(0,c.face,0); return; }
   if(COMBAT.dead) return; const keep=c.wi===1?11:14;
-  if(dd>keep||!los){ walkTo(c,me.x+Math.sin(c.t+c.home[0])*3,me.z+Math.cos(c.t+c.home[1])*3,dd>14?5.8:3.2,dt); c.aim=los&&dd<30; }
+  if((dd>keep||!los)&&!hold){ walkTo(c,me.x+Math.sin(c.t+c.home[0])*3,me.z+Math.cos(c.t+c.home[1])*3,dd>14?5.8:3.2,dt); c.aim=los&&dd<30; }
   else { c.t+=dt; c.face=angLerp(c.face,faceYaw(dx,dz),Math.min(1,dt*8)); A.group.rotation.set(0,c.face,0); c.aim=true; const sx=Math.cos(c.t*0.7+c.home[0])*1.8*dt; const pv=new THREE.Vector3(p.x+(-dz/dd)*sx,0,p.z+(dx/dd)*sx); BHASH.collide(pv,0.3,p.y+0.5); p.x=pv.x; p.z=pv.z; p.y=groundAt(p.x,p.z); }
   if(c.aim){ c.cd-=dt; if(c.cd<=0){ c.cd=(c.wi===1?0.18:0.7)+Math.random()*0.5; if(c.wi===1){ c.burst=(c.burst||0)+1; if(c.burst>5){ c.burst=0; c.cd=1.4; } } thugShoot(c,dd); } } }
 function thugShoot(c,dd){ const muzzle=c.muzzle?c.muzzle.clone():c.A.group.position.clone().add(new THREE.Vector3(0,1.4,0)); const me=PLAYER.pos;
   const moving=Math.hypot(PLAYER.vel.x,PLAYER.vel.z)>5||(PLAYER.driving&&Math.abs(PLAYER.driving.st.v)>5);
-  const hit=Math.random()<0.42*(1-dd/55)*(moving?0.5:1)*(c.wi===1?0.6:1); const aimP=new THREE.Vector3(me.x+(hit?0:(Math.random()-0.5)*2.6),me.y+1.0+Math.random()*0.5,me.z+(hit?0:(Math.random()-0.5)*2.6)); if(!hit) aimP.add(aimP.clone().sub(muzzle).normalize().multiplyScalar(10));
+  const ex=coverSeen(c,c.A.group.position); const hit=Math.random()<0.42*(1-dd/55)*(moving?0.5:1)*(c.wi===1?0.6:1)*ex; const aimP=new THREE.Vector3(me.x+(hit?0:(Math.random()-0.5)*2.6),me.y+1.0+Math.random()*0.5,me.z+(hit?0:(Math.random()-0.5)*2.6)); if(!hit){ if(ex<=0) aimP.copy(coverHitEnd(muzzle)); else aimP.add(aimP.clone().sub(muzzle).normalize().multiplyScalar(10)); }
   addTracer(muzzle,aimP); fxFlash(muzzle,2,0.05,10); sfxAt(c.wi===1?'smg':'pistol',muzzle,200); c.recoil=0.12;
   if(hit){ if(PLAYER.driving){ damageVehicle({v:PLAYER.driving,st:PLAYER.driving.st,ref:PLAYER.driving,kind:'drive'},3); if(Math.random()<0.25) takeDamage(4,'Crni Vukovi'); } else takeDamage(c.wi===1?5:8,'Crni Vukovi'); } }
 function thugsLeft(tag){ return LAW.crew.filter(c=>c.kind==='thug'&&(!tag||c.tag===tag)&&!c.A.dead).length; }
@@ -12647,33 +12648,6 @@ function passTick(dt){ if(!GTA.dlg||!TALK.A){ PASS.done=false; } const C=PASS.C;
     if(C.t>14||Math.hypot(C.st.x-C.to[0],C.st.z-C.to[1])<10){ GAME.scene.remove(C.v.group); PASS.C=null; } } }
 { const _ct=combatTick; combatTick=function(dt){ _ct(dt); try{ passTick(dt); }catch(e){ if(!PASS.err){ PASS.err=1; console.warn('auto u prolazu',e); } } }; }
 
-/* ===================== voices =====================
-   Recorded lines in voices/ always win. Without a recording the line is spoken by the device's own Croatian voice
-   (Edge on Windows has natural Microsoft voices, iPhone has "Lana", Android has Google's Croatian voice): the best
-   one available is picked, and every character gets their own pitch and pace (women higher, old men lower and
-   slower). The dialogue waits for the sentence to be finished. Off in POSTAVKE → GLASOVI if you prefer silence. */
-const TTS={v:null,on:true,ready:false,cur:null};
-try{ if(localStorage.getItem('tuhelj_tts2')==='0') TTS.on=false; }catch(e){}
-function ttsPick(){ const S=window.speechSynthesis; if(!S) return null; const L=S.getVoices().filter(v=>/^hr/i.test(v.lang)||/croat|hrvat/i.test(v.name)); if(!L.length) return null;
-  const score=v=>(/natural|neural|online|premium|enhanced|poboljšan/i.test(v.name)?10:0)+(/microsoft/i.test(v.name)?2:0)+(v.localService?0:1); return L.sort((a,b)=>score(b)-score(a))[0]; }
-function ttsInit(){ const S=window.speechSynthesis; if(!S) return; const f=()=>{ TTS.v=ttsPick(); TTS.ready=true; }; f(); S.onvoiceschanged=f; }
-const OLD=new Set(['Poljanec Martin','Jovo','Joža st.','Baka Štefica','Vatrogasac Krtek']);
-function ttsVoiceFor(who){ const fem=(typeof rbFemale==='function')?rbFemale({},who):/a$/.test(String(who).split(' ')[0]); let h=0; for(const c of String(who)) h=(h*31+c.charCodeAt(0))>>>0; const j=((h%9)-4)*0.025;
-  if(fem) return {pitch:1.18+j,rate:1.02}; if(OLD.has(who)) return {pitch:0.72+j,rate:0.9}; if(who==='Ti'||who===NET.name) return {pitch:0.95,rate:1.04}; return {pitch:0.86+j,rate:1.0}; }
-function ttsSay(text,who,dist){ const S=window.speechSynthesis; if(!S||!TTS.on||OW.muted||!TTS.v) return false; try{ S.cancel(); const u=new SpeechSynthesisUtterance(String(text).replace(/\(.*?\)\s*/g,'')); u.voice=TTS.v; u.lang=TTS.v.lang; const P=ttsVoiceFor(who); u.pitch=P.pitch; u.rate=P.rate; u.volume=clamp(1-(dist||0)/20,0.2,1);
-    const D=GTA.dlg, i=D?D.i:-1; u.onend=()=>{ if(GTA.dlg&&GTA.dlg===D&&D.i===i){ D.dur=Math.min(D.dur||4,(D.t||0)+0.45); } }; if(D){ D.dur=Math.max(D.dur||4,1.2+String(text).length*0.085); } S.speak(u); TTS.cur=u; return true; }catch(e){ return false; } }
-{ const _sp=speak; speak=function(text,who,dist){ const sl=voiceSlug(text); const rec=VOICE_SET.size&&[sl+'.mp3',sl+'.ogg',sl+'.m4a'].some(x=>VOICE_SET.has(x)); if(rec) return _sp(text,who,dist); ttsSay(text,who,dist); }; }
-// the player's own lines ('Ti') and the narrator are spoken too
-{ const _sd=showDlg; showDlg=function(){ _sd(); const D=GTA.dlg; if(!D){ try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} return; } const [who,txt]=D.lines[D.i]; if(who==='Tuhelj') ttsSay(txt,'Pripovjedač',0); }; }
-// browsers (iPhone especially) only allow speech after the first tap: unlock it then
-addEventListener('pointerdown',()=>{ if(TTS.unlocked||!window.speechSynthesis) return; TTS.unlocked=true; ttsInit(); try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); }catch(e){} },{capture:true});
-addEventListener('keydown',()=>{ if(!TTS.ready) ttsInit(); },{once:true});
-ttsInit();
-// switch in the pause menu settings
-setInterval(()=>{ const pn=document.querySelector('#pause .pm .panel'); if(!pn||!/POSTAVKE/.test(pn.textContent)||pn.querySelector('.ttsrow')) return; const r=document.createElement('div'); r.className='row ttsrow'; const l=document.createElement('label'); l.textContent='GLASOVI'; const q=document.createElement('div'); q.className='q'; const s=document.createElement('span');
-  const lab=()=>{ s.textContent=TTS.on?(TTS.v?'UKLJUČENI · '+TTS.v.name.replace(/Microsoft |Google |Online|\(Natural\)| - .*$/g,'').trim():'UKLJUČENI · nema hrvatskog glasa na uređaju'):'ISKLJUČENI'; s.className=TTS.on?'on':''; }; lab();
-  s.addEventListener('click',()=>{ TTS.on=!TTS.on; try{ localStorage.setItem('tuhelj_tts2',TTS.on?'1':'0'); }catch(e){} if(!TTS.on) try{ speechSynthesis.cancel(); }catch(e){} lab(); }); q.appendChild(s); r.append(l,q); pn.appendChild(r); },400);
-
 /* ===================== solid world: you bump into cars, people and poles; the camera does not look through cars =====================
    Boxes of all vehicles (parked ones already have wall colliders) and circles of all people push the player out.
    Cars stop at people and lamp posts (13_cars.js) and moving cars knock you over. */
@@ -12723,21 +12697,22 @@ const GRIPC={0:[20,25,15],1:[18,30,15],2:[52,62,35],3:[55,64,35],4:[58,64,35]}, 
 const HOLD={0:{g:0.31,gy:-0.035,l:0.60,ly:-0.03},1:{g:0.30,gy:-0.035,l:0.58,ly:-0.03},2:{g:0.36,gy:-0.035,l:0.70,ly:-0.03},5:{g:0.32,gy:-0.04,l:0.66,ly:-0.045}};
 function gunTop(gun){ if(gun.userData.top===undefined){ const q=gun.quaternion.clone(), p=gun.position.clone(); gun.quaternion.identity(); gun.position.set(0,0,0); gun.updateMatrixWorld(true); const b=new THREE.Box3().setFromObject(gun); gun.userData.top=b.max.y; gun.userData.bot=b.min.y; gun.quaternion.copy(q); gun.position.copy(p); gun.updateMatrixWorld(true); } return gun.userData.top; }
 { const _hg=holdGun; holdGun=function(A,wi,dir,gun,recoil){ const H=GUN_HOLD[wi]; if(!H||!gun||H.shoulder||!A.real||!A.real.m.visible) return _hg(A,wi,dir,gun,recoil); const R=A.real, B=rbBones(R), HR=handRig(R); if(HR.none||!HR.head) return _hg(A,wi,dir,gun,recoil);
-    const me=A===ME_AV, r=me?AIM.rdy:1, V=(x,y,z)=>new THREE.Vector3(x,y,z), Y=V(0,1,0); let D=dir.clone(); const rt=V(-D.z,0,D.x).normalize(); const flat=V(D.x,0,D.z).normalize();
+    const me=A===ME_AV, r=me?AIM.rdy:1, V=(x,y,z)=>new THREE.Vector3(x,y,z), Y=V(0,1,0); let D=dir.clone(); const cov=me&&COVER.on&&COVER.face!==null; if(cov) D.set(-Math.sin(TPS.face),0,-Math.cos(TPS.face)); const rt=V(-D.z,0,D.x).normalize(); const flat=V(D.x,0,D.z).normalize();
     spineAim(R,Math.asin(clamp(D.y,-1,1))*(0.35+0.65*r)-(H.pistol?0:0.10*r),rt);
     // cheek to the stock: neck forward and to the right, head level with the sights
     if(!H.pistol){ rotW(B.neck,rt,-0.36*r); rotW(B.neck,D,0.16*r); } const up0=V().crossVectors(rt,D).normalize(), tilt=H.pistol?0.05:0.2; const hx=rt.clone().multiplyScalar(Math.cos(tilt*r)).addScaledVector(up0,-Math.sin(tilt*r)); const hu=up0.clone().multiplyScalar(Math.cos(tilt*r)).addScaledVector(rt,Math.sin(tilt*r)); boneBasis(HR.head.h,HR.head.m,hx,hu,me?0.35+0.6*r:0.9);
-    const E=HR.head.re.getWorldPosition(V(0,0,0)).addScaledVector(D,0.012); if(me&&AIM.pt&&r>0.3){ D.copy(AIM.pt).sub(E).normalize(); } const uA=V().crossVectors(V(-D.z,0,D.x).normalize(),D).normalize();
+    const E=HR.head.re.getWorldPosition(V(0,0,0)).addScaledVector(D,0.012); if(me&&!cov&&AIM.pt&&r>0.3){ D.copy(AIM.pt).sub(E).normalize(); } const uA=V().crossVectors(V(-D.z,0,D.x).normalize(),D).normalize();
     const sh=(B.ru||B.sp).getWorldPosition(V(0,0,0)), chest=(B.neck||B.sp).getWorldPosition(V(0,0,0)); const L=gun.userData.len, top=gunTop(gun); let pA,pB,dB;
     if(H.pistol){ pA=E.clone().addScaledVector(D,0.47).addScaledVector(uA,-(top-0.004)); dB=flat.clone().multiplyScalar(0.62).addScaledVector(Y,-0.75).addScaledVector(rt,-0.12).normalize(); pB=chest.clone().addScaledVector(flat,0.30).addScaledVector(Y,-0.36).addScaledVector(rt,0.02); }
     else { const sight=wi===2?top-0.028:top-0.004; const dep=V().subVectors(sh,E).dot(D)+0.105; pA=E.clone().addScaledVector(D,dep+L*0.5).addScaledVector(uA,-sight-0.022); dB=flat.clone().multiplyScalar(0.70).addScaledVector(rt,-0.62).addScaledVector(Y,-0.40).normalize(); pB=sh.clone().addScaledVector(rt,-0.03).addScaledVector(flat,0.09).addScaledVector(Y,-0.15).addScaledVector(dB,L*0.5); }
-    const e=r*r*(3-2*r); const G=dB.lerp(D,e).normalize(), pos=pB.lerp(pA,e).addScaledVector(G,-recoil*(H.pistol?0.35:0.45)); const gr=V(-G.z,0,G.x).normalize(), gu=V().crossVectors(gr,G).normalize(); const at=(f,s,u)=>pos.clone().addScaledVector(G,f).addScaledVector(gr,s).addScaledVector(gu,u), dv=(f,s,u)=>V(0,0,0).addScaledVector(G,f).addScaledVector(gr,s).addScaledVector(gu,u);
+    if(cov){ /* gun upright in front of the chest */ dB=flat.clone().multiplyScalar(0.30).addScaledVector(Y,0.92).addScaledVector(rt,-0.22).normalize(); pB=chest.clone().addScaledVector(flat,H.pistol?0.26:0.23).addScaledVector(rt,0.05).addScaledVector(Y,H.pistol?-0.12:-0.10); }
+    const e=r*r*(3-2*r); const G=dB.lerp(D,e).normalize(), pos=pB.lerp(pA,e).addScaledVector(G,-recoil*(H.pistol?0.35:0.45)); const gr=V(-G.z,0,G.x).normalize(), gu=V().crossVectors(gr,G).normalize(); if(me) coverGunOff(pos,G,sh,H.pistol?0:L,H.pistol?-H.f-0.02:HOLD[wi].g,H.pistol?0:HOLD[wi].gy,gu); const blind=me&&(COVER.bk||0)>0.3; const at=(f,s,u)=>pos.clone().addScaledVector(G,f).addScaledVector(gr,s).addScaledVector(gu,u), dv=(f,s,u)=>V(0,0,0).addScaledVector(G,f).addScaledVector(gr,s).addScaledVector(gu,u);
     gun.position.copy(pos); gun.up.copy(gu); gun.lookAt(_ikT.copy(pos).sub(G)); gun.up.set(0,1,0); gun.visible=true;
     const W=WEAPONS[wi], rl=me&&COMBAT.reload>0?Math.sin(clamp((W.reload-COMBAT.reload)/W.reload,0,1)*Math.PI):0;
     const elR=sh.clone().addScaledVector(rt,0.45).addScaledVector(Y,-0.55), lsh=(B.lu||B.sp).getWorldPosition(V(0,0,0)), elL=lsh.clone().addScaledVector(flat,0.25).addScaledVector(rt,-0.12).addScaledVector(Y,-0.8);
     if(H.pistol){ const w=at(-H.f-0.085,0.012,-0.022); armIK(B.ru,B.rf,B.rh,w,elR); setHand(HR.R,dv(0.95,-0.12,-0.12),gu); curl(HR.R,GRIPC); { const rw=B.rh.getWorldPosition(V(0,0,0)); gun.position.copy(rw).addScaledVector(G,H.f+0.085).addScaledVector(gr,-0.012).addScaledVector(gu,0.022); pos.copy(gun.position); } const lw=at(-H.f-0.075-0.02*rl,-0.055,-0.05-0.22*rl); armIK(B.lu,B.lf,B.lh,lw,lsh.clone().addScaledVector(rt,-0.4).addScaledVector(Y,-0.6)); setHand(HR.L,dv(0.86,0.42,-0.05),gu); curl(HR.L,GRIPC); }
     else { const h=HOLD[wi], b=-L*0.5; const w=at(b+h.g-0.075,0.026,h.gy+0.05); armIK(B.ru,B.rf,B.rh,w,elR); setHand(HR.R,dv(0.90,-0.22,-0.36),gu); curl(HR.R,GRIPC);
-      const lf=b+Math.min(h.l,L*0.68)-0.22*rl; const lw=at(lf-0.055,-0.035,h.ly+0.002-0.12*rl); armIK(B.lu,B.lf,B.lh,lw,elL); const f=dv(0.72,0.62,0.18); setHand(HR.L,f,gu.clone().cross(f)); curl(HR.L,FOREC); }
+      const lf=blind?b+h.g+0.17:b+Math.min(h.l,L*0.68)-0.22*rl; const lw=at(lf-0.055,-0.035,h.ly+0.002-0.12*rl); armIK(B.lu,B.lf,B.lh,lw,elL); const f=dv(0.72,0.62,0.18); setHand(HR.L,f,gu.clone().cross(f)); curl(HR.L,FOREC); }
     if(me) AIM.eye.copy(E); return pos.clone().addScaledVector(G,L*0.5+0.03); }; }
 /* every frame: is the gun up, what is under the sight, zoom */
 function aimZoomOn(){ return COMBAT.armed&&COMBAT.ads&&!COMBAT.dead; }
@@ -12758,6 +12733,73 @@ function aimUi(){ if(AIM.ui) return AIM.ui; const st=document.createElement('sty
     _tt(dt); }; }
 /* in the scope: a slight breath; Shift or crouching steadies it */
 { const _ac=applyCamera; applyCamera=function(cam){ _ac(cam); if(tpsScoped()&&!window.CAMO){ const st=(KEYS.ShiftLeft||KEYS.ShiftRight||PLAYER.crouch||GAME.touch)?0.18:1; AIM.st=(AIM.st===undefined?st:AIM.st+(st-AIM.st)*0.08); const t=GAME.time, a=0.0011*AIM.st; cam.rotation.y+=Math.sin(t*0.9)*a+Math.sin(t*2.3)*a*0.3; cam.rotation.x+=Math.sin(t*1.25+1)*a; } }; }
+
+/* ===================== cover: X (or the button on phones) puts your shoulder to a wall, car, fence or tree =====================
+   - you slide along it, round its corners; low things make you crouch
+   - aim: you lean out at the nearest edge or rise over a low cover, let go and you are back
+   - fire without aiming: the gun goes over / round the edge and shoots roughly, you stay hidden
+   - people who shoot at you need a real line to your head, chest or hips; when they lose you they keep you pinned, then come round */
+const COVER={on:false,hx:0,hz:0,nx:0,nz:1,s:1,top:2,low:false,edge:9,peek:0,over:false,face:null,push:0,away:0,cam:0,veh:null,hint:null,tried:0,deep:0,prev:false};
+function coverBoxes(x,z){ const L=[]; for(const o of BHASH.near(x,z)) L.push(o); for(const b of solidVehicles(x,z,4)){ if(b.v.bike||b.heli) continue; const s=b.s, y=s.y===undefined?getHeight(s.x,s.z):s.y; L.push({cx:s.x,cz:s.z,c:-Math.sin(s.yaw||0),s:-Math.cos(s.yaw||0),hl:b.hl,hw:b.hw,y0:y-0.5,y1:y+b.h*0.97,veh:b}); }
+  if(VEG.trunks&&!INSIDE) for(const [tx,tz,r] of VEG.trunks){ if(r<0.2||Math.abs(tx-x)>4||Math.abs(tz-z)>4) continue; const d=Math.hypot(x-tx,z-tz)||1, q=Math.max(0.24,r); L.push({cx:tx,cz:tz,c:(x-tx)/d,s:(z-tz)/d,hl:q,hw:q,y0:-1e4,y1:1e4,tree:true}); } return L; }
+/* the face of a solid thing next to (x,z): outward normal, distance, height; wn = the normal it must roughly have */
+function coverFace(x,z,y,maxD,wn,slack){ let best=null; for(const o of coverBoxes(x,z)){ const top=o.y1-y; if(top<0.72||o.y0>y+0.5) continue; const dx=x-o.cx, dz=z-o.cz, lx=dx*o.c+dz*o.s, lz=-dx*o.s+dz*o.c;
+    for(const [d,al,half,sg,ax] of [[Math.abs(lx)-o.hl,lz,o.hw,Math.sign(lx)||1,0],[Math.abs(lz)-o.hw,lx,o.hl,Math.sign(lz)||1,1]]){ if(d<-0.12||d>maxD||half<0.23) continue; const over=Math.abs(al)-half; if(over>slack) continue; const nx=ax?-o.s*sg:o.c*sg, nz=ax?o.c*sg:o.s*sg; if(wn&&nx*wn[0]+nz*wn[1]<0.8) continue; const sc=d+Math.max(0,over); if(!best||sc<best.sc) best={sc,d,nx,nz,top,over,o}; } } return best; }
+const CG=0.35; // body centre to the wall
+function coverEdge(x,z,y,s){ const C=COVER, tx=-C.nz*s, tz=C.nx*s; for(let d=0.1;d<=1.3;d+=0.1){ const f=coverFace(x+tx*d,z+tz*d,y,0.75,[C.nx,C.nz],0.02); if(!f||(!C.low&&f.top<1.52)) return d-0.05; } return 9; }
+function coverFind(){ const P=PLAYER; if(!P.enabled||P.fly||P.driving||P.riding||P.heli||COMBAT.dead||COMBAT.drink||!P.ground||!tpsActive()||(typeof PKC!=='undefined'&&PKC.sit)||(typeof HOME!=='undefined'&&HOME.showcase)) return null; const f=coverFace(P.pos.x,P.pos.z,P.pos.y,2.1,null,0.9); return f; }
+function coverEnter(){ const C=COVER, P=PLAYER, f=coverFind(); if(!f) return false; let x=P.pos.x-f.nx*(f.d-CG), z=P.pos.z-f.nz*(f.d-CG); if(f.over>-0.2){ const tx=-f.nz, tz=f.nx, sg=((x-f.o.cx)*tx+(z-f.o.cz)*tz)>0?-1:1, m=f.over+0.2; x+=tx*sg*m; z+=tz*sg*m; }
+  const q={x,z}; BHASH.collide(q,0.3,P.pos.y+0.5); if(Math.hypot(q.x-x,q.z-z)>0.25||Math.abs(groundAt(x,z)-P.pos.y)>0.8) return false;
+  Object.assign(C,{on:true,hx:x,hz:z,nx:f.nx,nz:f.nz,top:f.top,low:f.top<1.52,peek:0,over:false,push:0,away:0,veh:f.o.veh||null,prev:P.crouch,since:GAME.time}); const tx=-f.nz, tz=f.nx; C.s=(-Math.sin(P.yaw)*tx-Math.cos(P.yaw)*tz)>=0?1:-1; const er=coverEdge(x,z,P.pos.y,C.s), el=coverEdge(x,z,P.pos.y,-C.s); if(el<er) C.s=-C.s; C.edge=Math.min(er,el); document.body.classList.add('incover');
+  if(!C.told){ C.told=true; try{ UI.toast(GAME.touch?'Zaklon: drži nišan da proviriš · dodirni ponovno za izlaz':'Zaklon: desna tipka = proviri · X = izlaz'); }catch(e){} } return true; }
+function coverLeave(){ const C=COVER; if(!C.on) return; C.on=false; C.face=null; C.peek=0; C.over=false; PLAYER.crouch=C.low?C.prev:PLAYER.crouch; document.body.classList.remove('incover'); }
+function coverToggle(){ if(COVER.on) coverLeave(); else coverEnter(); }
+addEventListener('keydown',e=>{ if(e.repeat||(e.target&&e.target.tagName==='INPUT')||!GAME.started||GAME.paused||GTA.dlg) return; if(e.code==='KeyX') coverToggle(); });
+function coverMove(dt){ const C=COVER, P=PLAYER, K=COMBAT; const cy=Math.cos(P.yaw), sy=Math.sin(P.yaw); let fx=(KEYS.KeyD||KEYS.ArrowRight?1:0)-(KEYS.KeyA||KEYS.ArrowLeft?1:0)+TOUCH.mx, fz=(KEYS.KeyS||KEYS.ArrowDown?1:0)-(KEYS.KeyW||KEYS.ArrowUp?1:0)+TOUCH.mz; const l=Math.hypot(fx,fz); if(l>1){ fx/=l; fz/=l; } const wx=fx*cy+fz*sy, wz=-fx*sy+fz*cy;
+  if(KEYS.Space||TOUCH.jump||K.dead||K.drink||P.driving||P.riding||P.heli||P.fly||(C.veh&&Math.abs(C.veh.s.v||0)>1)){ TOUCH.jump=false; KEYS.Space=false; coverLeave(); return false; }
+  const f0=coverFace(C.hx,C.hz,P.pos.y,0.8,[C.nx,C.nz],0.1); if(!f0){ coverLeave(); return false; } C.top=f0.top; C.low=f0.top<1.52; C.deep=C.low?clamp((1.35-f0.top)/0.5,0,1):0;
+  const out=wx*C.nx+wz*C.nz; C.away=out>0.75?C.away+dt:0; if(C.away>0.28){ coverLeave(); return false; }
+  const look=-(-sy*C.nx-cy*C.nz); // 1 = looking at the wall
+  const aim=K.armed&&K.ads&&K.reload<=0&&look>-0.25;
+  let tx=-C.nz*C.s, tz=C.nx*C.s; if(!C.ec||(C.ec+=dt)>0.15||C.moved){ C.ec=0.001; C.moved=false; C.edge=coverEdge(C.hx,C.hz,P.pos.y,C.s); C.edgeB=coverEdge(C.hx,C.hz,P.pos.y,-C.s); }
+  C.over=aim&&C.low&&(C.top<1.25||C.edge>0.45); if(aim&&!C.over&&C.edge>0.95&&C.edgeB<=0.95){ C.s=-C.s; const e=C.edge; C.edge=C.edgeB; C.edgeB=e; tx=-tx; tz=-tz; }
+  const lean=aim&&!C.over&&C.edge<=0.95?C.edge+0.34:0;
+  if(!aim&&!lean&&l>0.15){ const al=wx*-C.nz+wz*C.nx; if(Math.abs(al)>0.3){ const s=al>0?1:-1; if(s!==C.s){ C.s=s; C.moved=true; tx=-C.nz*s; tz=C.nx*s; C.edge=coverEdge(C.hx,C.hz,P.pos.y,s); } const sp=(KEYS.ShiftLeft||KEYS.ShiftRight||TOUCH.run)?(C.low?2.3:2.8):(C.low?1.2:1.5); const step=sp*Math.abs(al)*dt; const nx=C.hx+tx*step, nz=C.hz+tz*step; const f=C.edge>0.24?coverFace(nx,nz,P.pos.y,0.8,[C.nx,C.nz],0.02):null; const q={x:nx,z:nz}; if(f) BHASH.collide(q,0.27,P.pos.y+0.5); const free=f&&Math.hypot(q.x-nx,q.z-nz)<0.06&&Math.abs(groundAt(nx,nz)-P.pos.y)<0.7;
+        if(free){ C.hx=nx-f.nx*(f.d-CG); C.hz=nz-f.nz*(f.d-CG); C.nx=f.nx; C.nz=f.nz; C.moved=true; C.push=0; }
+        else if((C.push+=dt)>0.45&&C.edge<0.6){ C.push=0; const e=C.edge+0.36, cx=C.hx+tx*e-C.nx*0.75, cz=C.hz+tz*e-C.nz*0.75; const g=coverFace(cx,cz,P.pos.y,0.7,[tx,tz],0.02); const h={x:cx,z:cz}; BHASH.collide(h,0.27,P.pos.y+0.5); if(g&&Math.hypot(h.x-cx,h.z-cz)<0.1){ C.hx=cx-g.nx*(g.d-CG); C.hz=cz-g.nz*(g.d-CG); C.nx=g.nx; C.nz=g.nz; C.moved=true; } } } } else C.push=0;
+  C.peek+=(lean-C.peek)*Math.min(1,dt*9); tx=-C.nz*C.s; tz=C.nx*C.s; const gx=C.hx+tx*C.peek, gz=C.hz+tz*C.peek; let dx=gx-P.pos.x, dz=gz-P.pos.z; const d=Math.hypot(dx,dz), mx=4.6*dt; if(d>mx){ dx*=mx/d; dz*=mx/d; } if(d>4){ coverLeave(); return false; }
+  P.pos.x+=dx; P.pos.z+=dz; P.vel.set(dx/Math.max(dt,1e-3),0,dz/Math.max(dt,1e-3)); P.pos.y=groundAt(P.pos.x,P.pos.z); P.ground=true;
+  if(C.low) P.crouch=!C.over; C.blind=K.armed&&!K.ads&&GAME.time-AIM.fireT<0.9&&look>0.1&&(C.low||C.edge<=0.95);
+  const can=C.over||lean>0||look<0.2; /* no edge near: stay against the wall */ const act=(aim&&can)||C.blind||(K.armed&&look<0.2&&(K.ads||GAME.time-AIM.fireT<0.9)); C.stuck=aim&&!can; C.face=act?null:faceYaw(tx*0.92+C.nx*0.38,tz*0.92+C.nz*0.38); return true; }
+{ const _up=updatePlayer; updatePlayer=function(dt){ const P=PLAYER; if(COVER.on){ if(!P.enabled){ P.vel.set(0,0,0); return; } let ok=false; try{ ok=coverMove(dt); }catch(e){ coverLeave(); if(!COVER.err){ COVER.err=1; console.warn('zaklon',e); } } if(ok) return; } _up(dt); }; }
+/* camera: over the shoulder on the open side, past the edge or above a low cover, so you see what you are hiding from */
+function coverCam(side,up,k){ const C=COVER; let ws=side, wu=up; if(C.on){ const rx=Math.cos(PLAYER.yaw), rz=-Math.sin(PLAYER.yaw), dt0=(-C.nz*C.s)*rx+(C.nx*C.s)*rz; const sg=dt0>=-0.15?1:-1; const e=C.edge<=0.95?C.edge+0.3:0.45; ws=sg*lerp(Math.max(0.45,e),0.42,Math.min(1,C.peek*1.5)); if(C.low&&!C.over) wu=Math.max(up,C.top+0.28-(1.6-0.55*(TPS.ck||0))); }
+  const a=Math.min(1,TPS.dt*8); C.cs=C.cs===undefined?ws:C.cs+(ws-C.cs)*a; C.cu=C.cu===undefined?wu:C.cu+(wu-C.cu)*a; if(!C.on&&Math.abs(C.cs-side)<0.02&&Math.abs(C.cu-up)<0.02){ C.cs=side; C.cu=up; } return [C.cs,C.cu]; }
+/* blind fire: wide spread, the gun held over the top or round the edge */
+{ const _fg=fireGun; fireGun=function(){ const C=COVER, K=COMBAT; if(!C.on||!K.armed||K.ads) return _fg(); const W=curW(), s0=W.spread; W.spread=Math.max(s0,0.055); try{ return _fg(); }finally{ W.spread=s0; } }; }
+function coverGunOff(pos,G,sh,L,g,gy,gu){ const C=COVER; C.bk=(C.bk||0)+((C.on&&C.blind?1:0)-(C.bk||0))*Math.min(1,TPS.dt*14); if(C.bk<0.01) return; const t=sh.clone(); if(C.low&&C.edge>0.45) t.y=Math.max(sh.y+0.30,Math.min(sh.y+0.46,PLAYER.pos.y+C.top+0.10)); else { t.x+=-C.nz*C.s*0.40; t.z+=C.nx*C.s*0.40; t.y+=0.05; } t.addScaledVector(G,0.16+L*0.5-g).addScaledVector(gu,-gy); pos.lerp(t,C.bk); }
+/* how much of you a shooter at p can really hit: 0 hidden … 1 in the open */
+function coverRay(a,b){ const L=Math.hypot(b.x-a.x,b.z-a.z), seen=new Set(); for(let t=0;t<=L+4;t+=4){ const k=Math.min(1,t/Math.max(L,0.01)); for(const o of BHASH.near(a.x+(b.x-a.x)*k,a.z+(b.z-a.z)*k)){ if(seen.has(o)) continue; seen.add(o); if(segBox(a.x,a.y,a.z,b.x,b.y,b.z,o.cx,o.cz,o.c,o.s,o.hl,o.hw,o.y0,o.y1)<1) return false; } if(k>=1) break; }
+  for(const V of allVehicles()){ if(!V.st||V.v===PLAYER.driving||V.v===PLAYER.riding||V.v.bike) continue; const e=vehBox(V), s=e.s; if(Math.abs(s.x-a.x)>L+5||Math.abs(s.z-a.z)>L+5) continue; const y=vehY(V); if(segBox(a.x,a.y,a.z,b.x,b.y,b.z,s.x,s.z,-Math.sin(s.yaw||0),-Math.cos(s.yaw||0),e.hl*0.97,e.hw*0.95,y+0.1,y+e.h*0.95)<1) return false; }
+  return !trunkRay(a.x,a.z,b.x,b.z); }
+function trunkRay(ax,az,bx,bz){ if(INSIDE||!VEG.trunks) return 0; const dx=bx-ax, dz=bz-az, L2=dx*dx+dz*dz; if(L2<1e-6) return 0; let best=0; for(const [x,z,r] of VEG.trunks){ const t=((x-ax)*dx+(z-az)*dz)/L2; if(t<=0||t>=1) continue; const ex=ax+dx*t-x, ez=az+dz*t-z, d2=ex*ex+ez*ez, q=r*0.92; if(d2<q*q){ const u=t-Math.sqrt((q*q-d2)/L2); if(u>0&&(!best||u<best)) best=u; } } return best; }
+const _ca=new THREE.Vector3(), _cb=new THREE.Vector3();
+function coverSeen(c,p){ if(PLAYER.driving||PLAYER.riding) return 1; if(c.exT!==undefined&&GAME.time-c.exT<0.15) return c.ex; c.exT=GAME.time; const k=TPS.ck||0, q=PLAYER.pos; _ca.set(p.x,p.y+1.5,p.z); let e=0; for(const [h,w] of [[1.62-0.5*k,0.4],[1.2-0.45*k,0.4],[0.6-0.2*k,0.2]]) if(coverRay(_ca,_cb.set(q.x,q.y+h,q.z))) e+=w; return c.ex=e*(1-0.25*k); }
+/* they saw you a moment ago and you ducked: they stay, keep shooting at your cover, and only then come round */
+function coverHold(c,dt,los,dd){ if(los){ c.lostT=0; c.hidPat=4+Math.random()*5; c.seenOnce=true; return false; } c.lostT=(c.lostT||0)+dt; return !!c.seenOnce&&dd>5&&dd<38&&(COVER.on||PLAYER.crouch)&&!PLAYER.driving&&c.lostT<(c.hidPat||5); }
+function coverHitEnd(m){ const q=PLAYER.pos, b=new THREE.Vector3(q.x+(Math.random()-0.5)*0.9,q.y+0.5+Math.random()*0.9,q.z+(Math.random()-0.5)*0.9); const d=b.sub(m), L=d.length(); d.normalize(); const w=wallRay(m,d,L), v=vehRay(m,d,L); const t=v?Math.min(v.t,w.t):w.t; const e=m.clone().addScaledVector(d,t); if(v&&v.t<=w.t) sparks(e); else if(w.hit) dustHit(e); return e; }
+/* tree trunks stop bullets too */
+{ const _wr=wallRay; wallRay=function(o,d,maxT){ const R=_wr(o,d,maxT); const u=trunkRay(o.x,o.z,o.x+d.x*R.t,o.z+d.z*R.t); if(u>0){ const y=o.y+d.y*R.t*u; if(y<getHeight(o.x+d.x*R.t*u,o.z+d.z*R.t*u)+4){ R.t*=u; R.hit=true; } } return R; }; }
+/* hint on PC, two buttons on phones */
+function coverUi(){ const C=COVER; if(C.ui) return; C.ui=true; const st=document.createElement('style'); st.textContent=`#covhint{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:15;padding:7px 14px;border-radius:9px;background:rgba(14,16,14,.62);color:#fff;font:700 14px Manrope,Arial,sans-serif;display:none;pointer-events:none} #covhint.on{display:block} body.touch #covhint{display:none}
+.covbtn{position:fixed;z-index:30;width:54px;height:54px;border-radius:50%;border:3px solid rgba(255,255,255,.42);background:rgba(20,22,24,.5);color:#fff;padding:0;display:none;align-items:center;justify-content:center;touch-action:none;-webkit-tap-highlight-color:transparent} .covbtn svg{width:30px;height:30px} .covbtn.on{background:rgba(216,101,58,.92);border-color:#fff} body.touch.ingame:not(.driving):not(.flying):not(.mapon) .covbtn.show{display:flex} body.scoped .covbtn{visibility:hidden}`; document.head.appendChild(st);
+  const h=document.createElement('div'); h.id='covhint'; document.body.appendChild(h); C.hintEl=h; if(!GAME.touch) return; const mk=(id,lab,svg,fn)=>{ const b=document.createElement('button'); b.id=id; b.className='covbtn'; b.setAttribute('aria-label',lab); b.innerHTML='<svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'+svg+'</svg>'; b.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); fn(); }); document.body.appendChild(b); return b; };
+  C.bC=mk('crouchbtn','Čučni','<circle cx="17" cy="7" r="3.2"/><path d="M15 12l-4 6 8 3-5 7M11 18l-4 9M16 14l6 3"/>',()=>{ if(!PLAYER.driving&&!COMBAT.dead&&!(COVER.on&&COVER.low)) PLAYER.crouch=!PLAYER.crouch; });
+  C.bZ=mk('coverbtn','Zaklon','<path d="M6 4v24" stroke-width="6"/><circle cx="17" cy="8" r="3.2"/><path d="M16 13v8M16 21l-3 7M16 21l4 7M16 15l6 3"/>',coverToggle); }
+function coverTick(){ const C=COVER; coverUi(); if((C.tk=(C.tk||0)+1)%9) return; const near=!C.on&&(GAME.touch||!GTA.dlg)&&!UI.mapOpen&&(GAME.touch||COMBAT.armed||GTA.wanted>0)?coverFind():null; const t=near?'X — zaklon':''; if(!GAME.touch&&C.hint!==t){ C.hint=t; C.hintEl.textContent=t; C.hintEl.classList.toggle('on',!!t); }
+  if(C.bC){ const g=document.getElementById('twpn'), r=g?g.getBoundingClientRect():null; const ok=r&&r.width>0; if(ok){ C.bC.style.left=(r.left-54-12)+'px'; C.bC.style.top=(r.top+r.height/2-27)+'px'; C.bZ.style.left=(r.left-2*(54+12))+'px'; C.bZ.style.top=(r.top+r.height/2-27)+'px'; } C.bC.classList.toggle('show',!!ok); C.bC.classList.toggle('on',!!PLAYER.crouch); C.bZ.classList.toggle('show',!!ok&&(C.on||!!near)); C.bZ.classList.toggle('on',C.on); } }
+{ const _tt=tpsTick; tpsTick=function(dt){ if(COVER.on&&(PLAYER.driving||PLAYER.riding||PLAYER.heli||COMBAT.dead||!(tpsActive()||tpsScoped()))) coverLeave(); if(!COVER.on){ COVER.deep*=0.85; COVER.blind=false; } _tt(dt); try{ coverTick(); }catch(e){} }; }
+{ const _tp=teleport; teleport=function(x,z,a,b){ coverLeave(); return _tp(x,z,a,b); }; }
 
 document.addEventListener('DOMContentLoaded',()=>{});
 (function(){ const tm=document.getElementById('tmap'), tu=document.getElementById('tmenu'); if(tm) tm.addEventListener('pointerdown',(e)=>{ e.preventDefault(); if(!GAME.started) return; openMap(!UI.mapOpen); if(!UI.mapOpen) resumeGame(); }); if(tu) tu.addEventListener('pointerdown',(e)=>{ e.preventDefault(); if(!GAME.started) return; togglePause(!GAME.paused); }); const tf=document.getElementById('tfs'); if(tf) tf.addEventListener('pointerdown',(e)=>{ e.preventDefault(); toggleFullscreen(); }); const fb=document.getElementById('fsbtn'); if(fb) fb.addEventListener('click',()=>toggleFullscreen()); const cb=document.getElementById('carbtn'); if(cb) cb.addEventListener('touchstart',e=>{ e.preventDefault(); useCarKey(); },{passive:false}); const eb=document.getElementById('exitbtn'); if(eb) eb.addEventListener('touchstart',e=>{ e.preventDefault(); if(PLAYER.heli) exitHeli(); else if(PLAYER.riding) exitRide(); else exitCar(); },{passive:false}); const pn=document.getElementById('pname'); if(pn){ try{ pn.value=localStorage.getItem('tuhelj_name')||''; }catch(e){} pn.addEventListener('keydown',e=>{ e.stopPropagation(); if(e.key==='Enter'&&!document.getElementById('go').disabled) startGame(); }); } const $$=(id)=>document.getElementById(id);
