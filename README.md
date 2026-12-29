@@ -40,6 +40,7 @@ The story *Povratak u Tuhelj* has 7 chapters: follow the orange ★ on the map. 
 - Light, tone curve and shadow approach learned from [Projet Obélisque](https://github.com/guillim/projet-obelisque) (MIT, © 2026 Guillim and the Projet Obélisque contributors)
 - Map: © OpenStreetMap contributors (ODbL); reference images: Mapillary (CC BY-SA 4.0)
 - People and mocap animations: Microsoft Rocketbox (MIT), see `assets/LICENSES/Rocketbox_MIT_LICENSE.md`
+- Terrain heights: Državna geodetska uprava, INSPIRE "Visine" (open licence)
 - Cars and weapons: Quaternius (CC0); tractor: Kenney Car Kit (CC0)
 - three.js (MIT), MQTT.js (MIT), PeerJS (MIT), licenses in `web/`
 - "Realistic soldier" character: Soldier.glb from the three.js examples (character and animations: Adobe Mixamo)

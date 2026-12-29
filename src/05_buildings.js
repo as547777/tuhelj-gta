@@ -26,7 +26,7 @@ function prepBuildings(){
     const fm=fr(N[0]*d,0,N[1]*d); R.front={mid:[fm[0],fm[2]],n:N};
     const bk=fr(-N[0]*(d+2.5),0,-N[1]*(d+2.5)); const Nw=worldN(ang,N); R.back=[bk[0],bk[2],Math.atan2(Nw[0],-Nw[2])];
     // base heights
-    let hmin=1e9,hmax=-1e9; for(const r of rects){ const g=frame(r[0],r[1],r[2]); for(const [sx,sz] of [[1,1],[-1,1],[-1,-1],[1,-1],[0,0]]){ const p=g(sx*r[3]/2,0,sz*r[4]/2); const h=getHeight(p[0],p[2]); hmin=Math.min(hmin,h); hmax=Math.max(hmax,h); } }
+    let hmin=1e9,hmax=-1e9; for(const r of rects){ const g=frame(r[0],r[1],r[2]); for(const [sx,sz] of [[1,1],[-1,1],[-1,-1],[1,-1],[0,0],[1,0],[-1,0],[0,1],[0,-1]]){ const p=g(sx*r[3]/2,0,sz*r[4]/2); const h=getHeight(p[0],p[2]); hmin=Math.min(hmin,h); hmax=Math.max(hmax,h); } }
     R.hmin=hmin; R.hmax=hmax;
     BLD.push(R);
     if(b.k==='church'||b.k==='cafe'||b.k==='fire'||b.k==='apt'){ R.custom=true; continue; }

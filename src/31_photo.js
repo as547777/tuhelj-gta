@@ -12,14 +12,8 @@ function photoMoveHouse(hb){ if(hb.moved) return; hb.moved=true; const lane=ROAD
   const cx=n.x-nx*12.0, cz=n.z-nz*12.0; const ox=r0[0], oz=r0[1]; const c=Math.cos(da), sn=Math.sin(da);
   for(const q of hb.r){ const dx=q[0]-ox, dz=q[1]-oz; q[0]=cx+dx*c-dz*sn; q[1]=cz+dx*sn+dz*c; q[2]+=da; } if(hb.dw){ hb.dw=[n.x,n.z]; } }
 function photoTerrain(){ const hb=photoHouseRaw(); if(!hb) return; photoMoveHouse(hb); const H=[hb.r[0][0],hb.r[0][1]], C=[-326,-5];
-  const ax=C[0]-H[0], az=C[1]-H[1], L=Math.hypot(ax,az), ux=ax/L, uz=az/L; const hC=173.3, hH=178.6;
-  PHOTO.axis={H,C,L,ux,uz};
-  for(let iz=0;iz<NZ;iz++) for(let ix=0;ix<NX;ix++){ const x=X0+ix*CELL, z=Z0+iz*CELL; const dx=x-H[0], dz=z-H[1]; const t=(dx*ux+dz*uz)/L, d=Math.abs(-dx*uz+dz*ux);
-    if(t<-0.6||t>1.4||d>190) continue;
-    // weight: flat core (yard → church road), the hill comes back behind the house and at the sides
-    const wl=1-smooth(95,165,d), wb=1-smooth(-0.16,-0.42,t), wf=1-smooth(1.04,1.3,t); const w=Math.min(wl,t<0?wb:1,wf); if(w<=0) continue;
-    const tt=clamp(t,0,1); let hT=hH+(hC-hH)*tt; if(t<0) hT=hH+(-t)*L*0.05; hT+=Math.sin(x*0.05)*0.15+Math.cos(z*0.043)*0.15;
-    const k=iz*NX+ix; HEI[k]+=(hT-HEI[k])*w; } }
+  const ax=C[0]-H[0], az=C[1]-H[1], L=Math.hypot(ax,az), ux=ax/L, uz=az/L;
+  PHOTO.axis={H,C,L,ux,uz}; } // the ground itself comes from the DGU terrain model, nothing is reshaped here any more
 // trees: keep the view from the balcony over the meadow to the church open (photo 1); bushes along the ditch stay
 function photoTrees(){ const A=PHOTO.axis; if(!A) return; const keep=[]; const n=TREES.x.length;
   for(let i=0;i<n;i++){ const dx=TREES.x[i]-A.H[0], dz=TREES.z[i]-A.H[1]; const t=(dx*A.ux+dz*A.uz)/A.L, d=(-dx*A.uz+dz*A.ux); const near=Math.hypot(dx,dz)<16&&t>-0.02;

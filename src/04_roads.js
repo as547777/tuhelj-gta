@@ -32,17 +32,17 @@ function gradeRoads(){
     const S=resample(smoothCorners(r.P,8,2),step); if(S.length<3) continue;
     const H0=S.map(p=>getHeight(p[0],p[1]));
     // low-pass the long profile (two box passes ≈ gaussian)
-    const win=main?11:track?6:8; let H=H0.slice();
+    const win=main?20:track?6:8; let H=H0.slice();
     for(let pass=0;pass<2;pass++){ const o=H.slice(); for(let i=0;i<H.length;i++){ let s=0,n=0; for(let k=-win;k<=win;k++){ const j=i+k; if(j<0||j>=H.length) continue; s+=o[j]; n++; } H[i]=s/n; } }
     // keep the ends on the original ground so junctions meet, never cut/fill more than a few metres
-    const maxCut=main?4.5:3.5;
+    const maxCut=main?6:3.5;
     for(let i=0;i<H.length;i++){ const e=Math.min(1,Math.min(i,H.length-1-i)/6); H[i]=H0[i]+(H[i]-H0[i])*e; H[i]=clamp(H[i],H0[i]-maxCut,H0[i]+maxCut); }
     // grade limit (forward + backward pass)
     const g=(main?0.11:track?0.2:0.15)*step;
     for(let i=1;i<H.length;i++) H[i]=clamp(H[i],H[i-1]-g,H[i-1]+g);
     for(let i=H.length-2;i>=0;i--) H[i]=clamp(H[i],H[i+1]-g,H[i+1]+g);
     // the grade limit must not drag a hill down into the valley (or build a dam): never move the road far from the ground
-    for(let i=0;i<H.length;i++) H[i]=clamp(H[i],H0[i]-maxCut,H0[i]+Math.min(maxCut,1.5));
+    for(let i=0;i<H.length;i++) H[i]=clamp(H[i],H0[i]-maxCut,H0[i]+(main?4:1.5));
     const hw=r.w/2, IN=hw+(track?2.5:4.5), OUT=hw+(track?9:15), pri=main?3:track?0.6:1.5;
     for(let i=0;i<S.length;i++){ const x=S[i][0], z=S[i][1];
       const ix0=Math.max(0,Math.floor((x-OUT-X0)/CELL)), ix1=Math.min(NX-1,Math.ceil((x+OUT-X0)/CELL)), iz0=Math.max(0,Math.floor((z-OUT-Z0)/CELL)), iz1=Math.min(NZ-1,Math.ceil((z+OUT-Z0)/CELL));
@@ -51,6 +51,10 @@ function gradeRoads(){
         const c=d<=hw+3?1:1-smooth(hw+3,hw+8,d); if(c>ROADMASK[k]) ROADMASK[k]=c; } } }
   for(let k=0;k<NX*NZ;k++){ if(ws[k]>0) HEI[k]+=(acc[k]/ws[k]-HEI[k])*wm[k]; }
 }
+// the small streams run downhill in a shallow bed; without it the relief would swallow the water in places
+function carveStreams(){ for(const w of WATER){ if(/Pristav/.test(w.n||'')) continue; const S=resample(w.P,3); if(S.length<3) continue; let h=S.map(p=>getHeight(p[0],p[1])); const rev=h[0]<h[h.length-1]; if(rev){ S.reverse(); h.reverse(); w.P.reverse(); }
+    for(let i=1;i<h.length;i++) h[i]=Math.max(Math.min(h[i],h[i-1]),h[i]-3);
+    for(let i=0;i<S.length;i++){ const [x,z]=S[i]; const i0=Math.round((x-X0)/CELL), j0=Math.round((z-Z0)/CELL); for(let j=Math.max(0,j0-1);j<=Math.min(NZ-1,j0+1);j++) for(let q=Math.max(0,i0-1);q<=Math.min(NX-1,i0+1);q++){ if(Math.hypot(X0+q*CELL-x,Z0+j*CELL-z)>7) continue; const k=j*NX+q; if(ROADMASK[k]<0.3) HEI[k]=Math.min(HEI[k],h[i]-0.15); } } } }
 const ROADMASK=new Float32Array(NX*NZ); // 1 on/next to a graded road; flattenSites leaves those nodes alone
 const ROADMESH={};
 function buildRoads(scene){

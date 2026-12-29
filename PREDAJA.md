@@ -340,3 +340,9 @@ Istraživanje sličnih igara, mjerenja i plan dalje: `ISTRAZIVANJE.md`.
 - Ulica između trga i škole po slikama s Mapillaryja (`40b_ulica.js`; slavicek i mik007, 2018., CC BY-SA 4.0), uspoređeno sa snimkom iz 2024. (tirkizna ograda i mala zgrada kod brtije više ne postoje, zato ih nema). Slike: `mapillary.com/app/?pKey=` 980021782752580, 904597130097521, 1121030591697034, 809325326629876, 833010870649470, 757368098271579, 511164663395496.
 - `styleFor` sada ima stalno sjeme po kući: promjena jedne kuće više ne mijenja boje ostalih.
 - Isto za cestu kraj općine i kraj DVD-a (`streetRest`): stara bijela kuća, bijela kuća s tujama i zastavama, oglasna ploča, živice, pločnici samo gdje ih ima (`NOWALK`), rešetkasti stup, šljunčani plato, ploča Kumrovec/Desinić; groblja imaju živicu umjesto zida.
+
+## Prave visine (29. 12. 2026.)
+- Visine terena su iz službenog DGU modela (`tools/dgu_visine.json`, `tools/visine.py`): 40 m mreža za cijelu kartu, 18 m za centar i Pristavu. Prije toga brda su bila izmišljena (do 100 m krivo). Visina u igri = stvarna + 15 m.
+- Točnost na 420 neovisnih točaka: ravno 0,3 m, strme padine 2–3 m.
+- `photoTerrain` više ne oblikuje tlo; škola ima dvije razine (`SCH_LV.old` uz cestu, `SCH_LV.top` dvorište); `carveStreams` spušta male potoke; `gradeRoads` jače gladi glavne ceste.
+- Zna se: bezimeni potok kod (435,-360) na istoku ide kroz brežuljak – tlocrt istoka još nije iz katastra.

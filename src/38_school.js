@@ -5,23 +5,23 @@
    on a lower level than the school, not up the hill. */
 // positions from the DGU aerial photo 2022/23 and the cadastre (tools/katastar.py)
 const SCH={old:[-230.5,-247,0,13.4,27],wing:[-199,-252.5,0,46,9.5],wing2:[-197,-244.4,0,41,6.8],hall:[-159.8,-220.2,Math.PI/2,39.6,23.5],hall2:[-160.4,-246,0,18,12],court:[-190.1,-217,36,25],kinder:[-139.8,-116.7,0.02,21.5,13.2],kinder2:[-133.4,-135.7,1.73,24,13]};
-const SCH_LV={top:173.9,court:173.7,low:170.8};
+const SCH_LV={old:178.4,top:176.0,court:175.6,low:172.1} /* DGU terrain model + 15 m, see tools/visine.py */;
 // the court runs north-south: its code is written in its own frame (u along the court, v across) and turned here
 const SCQ={gl:(...a)=>groundLine(...a),fr:(...a)=>frame(...a),gh:(...a)=>getHeight(...a),ac:(...a)=>addCollider(...a),lc:(...a)=>localCollider(...a),af:(...a)=>addFloor(...a),pa:(...a)=>paveArea(...a)};
 function schoolTerrain(){ const sb=D.bld.find(b=>b.k==='school'); if(sb){ sb.r=[SCH.old,SCH.wing,SCH.wing2,SCH.hall,SCH.hall2].map(r=>[r[0],r[1],r[2],Math.max(r[3],r[4]),Math.min(r[3],r[4]),15].map((v,i)=>i===2&&r[4]>r[3]?r[2]+Math.PI/2:v)); sb.st='school2'; }
   if(!D.bld.some(b=>b.st==='kinder')) D.bld.push({k:'house',st:'kinder',n:'Dječji vrtić',lv:1,f:2,r:[[SCH.kinder[0],SCH.kinder[1],SCH.kinder[2],SCH.kinder[3],SCH.kinder[4],15],[SCH.kinder2[0],SCH.kinder2[1],SCH.kinder2[2],SCH.kinder2[3],SCH.kinder2[4],15]]});
   NOHEDGE.push([-120,-165,48],[-200,-240,40],[-216,-283,19],[-200,-242,60]);
   for(const l of LAND){ if(l.t==='pitch'){ const c=polyCentroid(l.P); if(Math.hypot(c[0]+195,c[1]+225)<30) l.t='schoolpitch'; } }
-  const Z=[{x0:-243,x1:-148,z0:-282,z1:-238,h:SCH_LV.top,bl:16},{x0:-174,x1:-146,z0:-256,z1:-198,h:SCH_LV.top,bl:12},{x0:-206,x1:-174,z0:-238,z1:-196,h:SCH_LV.court,bl:10},{x0:-243,x1:-219,z0:-250,z1:-221,h:SCH_LV.top,bl:10},{x0:-243,x1:-150,z0:-268,z1:-214,h:SCH_LV.top,bl:8},{x0:-140,x1:-72,z0:-196,z1:-150,h:SCH_LV.low,bl:34},{x0:-155,x1:-122,z0:-152,z1:-104,h:SCH_LV.low,bl:14}];
+  const Z=[{x0:-243,x1:-148,z0:-282,z1:-238,h:SCH_LV.top,bl:16},{x0:-174,x1:-146,z0:-256,z1:-198,h:SCH_LV.top,bl:12},{x0:-206,x1:-174,z0:-238,z1:-196,h:SCH_LV.court,bl:10},{x0:-243,x1:-150,z0:-268,z1:-214,h:SCH_LV.top,bl:8},{x0:-243,x1:-224,z0:-262,z1:-231,h:SCH_LV.old,bl:5},{x0:-140,x1:-72,z0:-196,z1:-150,h:SCH_LV.low,bl:34},{x0:-155,x1:-122,z0:-152,z1:-104,h:SCH_LV.low,bl:14}];
   for(let iz=0;iz<NZ;iz++) for(let ix=0;ix<NX;ix++){ const x=X0+ix*CELL, z=Z0+iz*CELL; if(x<-300||x>0||z<-340||z>-70) continue; const k=iz*NX+ix; let h=HEI[k];
-    for(const q of Z){ const dx=Math.max(q.x0-x,0,x-q.x1), dz=Math.max(q.z0-z,0,z-q.z1); const d=Math.hypot(dx,dz); const w=1-smooth(0,q.bl,d); if(w>0) h+=(q.h-h)*w; } HEI[k]=h; } }
+    for(const q of Z){ const dx=Math.max(q.x0-x,0,x-q.x1), dz=Math.max(q.z0-z,0,z-q.z1); const d=Math.hypot(dx,dz); const w=1-smooth(0,q.bl,d); if(w>0) h+=(q.h-h)*w*(1-ROADMASK[k]); } HEI[k]=h; } }
 function schoolFacade(cs,b,r,o){ const [cx,cz,ang,L,W]=r; const f=frame(cx,cz,ang); const hl=L/2, hw=W/2; const y0=o.y0, yb=SCH_LV.low-2; const e=y0+o.h;
   emitWalls(cs,f,ang,hl,hw,yb,e,o.roof==='gable'?'gable':'none',o.pitch,o.wall,'wall'); emitPlinth(cs,f,ang,hl,hw,yb,y0+(o.plH||0.5),o.plinth||lin('#9a958a')); emitRoof(cs,f,ang,hl,hw,e,o.roof,o.pitch,o.ov||0.6,o.ov||0.6,o.roofC,o.sof||lin('#e9e4da'),'roof',15);
   const Wn=cs.get('win',cx,cz); for(let sk=0;sk<4;sk++){ const si=sideInfo(sk,hl,hw); const n=Math.max(1,Math.floor(si.len/(o.step||3.2))); for(let k=0;k<n;k++){ const t=-si.e+si.len*(k+0.5)/n; for(const yy of o.rows) decal(Wn,f,ang,si,t,y0+yy,o.win,0.05,o.ws||1); } }
   localCollider(f,ang,-hl,hl,-hw,hw,yb-1,e+4); return {f,hl,hw,e}; }
 school=function(cs,scene,b){ const y0=SCH_LV.top+0.15; b.y0=y0; const T=cs.get('trim',-210,-250), Mt=cs.get('metal',-210,-250), G=cs.get('wall',-210,-250);
   // old school on the road: cream, pink plinth, hip roof, cornices
-  { const r=SCH.old; const {f,hl,hw}=oldSchool(cs,r,y0);
+  { const r=SCH.old, y0=SCH_LV.old+0.15; /* the old school stands at road level, the yard behind it is lower */ const {f,hl,hw}=oldSchool(cs,r,y0);
     const side=sideInfo(2,hl,hw); const dp=wallPoint(f,side,0,0.06); decal(cs.get('win',r[0],r[1]),f,r[2]+Math.PI/2,side,0,y0-0.02,'door_glass',0.08,1.1);
     // flags on the corner and two wall lanterns
     { const fp=wallPoint(f,side,side.e-0.6,0.5); const pf=frame(fp[0],fp[2],0,y0+5.6); const fl=[flagTex(),countyFlagTex()]; for(let i=0;i<2;i++){ const a=-0.6-i*0.35; beam(Mt,pf(0,0,0),pf(Math.cos(a)*2.2,1.2,Math.sin(a)*0.3),0.025,lin('#d8d8d4')); const m=new THREE.Mesh(new THREE.PlaneGeometry(1.2,0.8),new THREE.MeshStandardMaterial({map:fl[i],side:THREE.DoubleSide,roughness:0.8})); const q=pf(Math.cos(a)*2.0,0.95-i*0.1,Math.sin(a)*0.3); m.position.set(q[0],q[1]-0.4,q[2]); m.rotation.y=Math.PI/2+0.3; scene.add(m); } }
