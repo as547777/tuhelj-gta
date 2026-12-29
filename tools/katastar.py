@@ -76,14 +76,17 @@ def finish(b):
     else: b.pop('dw', None)
     b['r'] = [[round(v, 1) if i != 2 else round(v, 4) for i, v in enumerate(q[:5])]+[15] for q in b['r']]; return b
 # --- katastarske zgrade koje se ne crtaju kao obična kuća: posebne su zgrade ili ih na snimci više nema
-SKIP = {165, 283, 144, 179, 622, 839, 431, 314, 819, 801, 395, 412, 749, 576, 75, 473, 479, 519}
-FIX = {42: [-308.2, 53.5, .21, 15.5, 11.5], 523: [-260.4, -73.4, .28, 12, 11.5]}   # tlocrt po snimci (katastar star)
+SKIP = {165, 283, 144, 179, 622, 839, 431, 314, 819, 801, 395, 412, 749, 576, 75, 473, 479, 519,
+        163, 523, 166, 222, 588}   # 163 na snimci 2024. nema; ostale četiri crtaju se kao kuće s pravim pročeljem (PLACE)
+FIX = {42: [-308.2, 53.5, .21, 15.5, 11.5]}   # tlocrt po snimci (katastar star)
 TYPE = {582: 'barn'}
 EXTRA = [  # na snimci postoje, u katastru ih (još) nema
  ('house', -421.7, -156.7, .1, 10.5, 9), ('shed', -482.5, -141.9, .5, 6, 5.5), ('shed', -382.6, -147.3, 0, 9, 5), ('house', -222.2, -167, .1, 11, 10), ('barn', -195.3, -149.7, .03, 12, 9),
- ('shed', -206.8, -160.7, .05, 6, 5), ('house', -287.8, -280.3, .1, 13, 11), ('house', -29.9, -46.3, 1.5, 12, 8), ('shed', -93.8, 38.6, .5, 5, 5), ('barn', -396.1, 62.3, 1.57, 17, 8), ('shed', -387.9, 67.3, 1.57, 7, 5)]
+ ('shed', -206.8, -160.7, .05, 6, 5), ('house', -287.8, -280.3, .1, 13, 11), ('house', -29.9, -46.3, 1.5, 12, 8), ('shed', -93.8, 38.6, .5, 5, 5), # DGU ortofoto 2024: hala iza vatrogasnog doma, kuća i gospodarska zgrada kod groblja, krilo kuće istočno od brtije
+ ('garage', -116.5, -71.7, 1.62, 20, 10), ('house', 72, .6, .1, 12, 10), ('barn', 38.6, -8.9, .1, 13, 7), ('garage', -190.2, -45.3, .03, 8, 5.5), ('barn', -396.1, 62.3, 1.57, 17, 8), ('shed', -387.9, 67.3, 1.57, 7, 5)]
 # --- posebne zgrade na pravim mjestima (snimka + katastar)
-PLACE = {'Trgovina PZ': [-270.6, -46.4, .38, 16, 14], 'Strahinj': [-167.4, 14.5, .08, 15, 13], 'Župni dvor': [-351.8, 60.6, math.pi/2, 31, 10], 'Slavi': [-455, -136, .26, 12, 10]}
+PLACE = {'Trgovina PZ': [-270.6, -46.4, .38, 16, 14], 'Strahinj': [-167.4, 14.5, .08, 15, 13], 'Župni dvor': [-351.8, 60.6, math.pi/2, 31, 10], 'Slavi': [-455, -136, .26, 12, 10],
+         'whiteGarage': [-260.4, -73.4, .28, 12, 11], 'salmon': [-183.5, -50.5, 1.6, 19.5, 8], 'yellow': [-375.5, 25, -.32, 16, 10]}
 ko = K['ko']; new = []; stat = collections.Counter(); B = []
 for i, b in enumerate(K['b']):
     x, z = cen(b['P'])
@@ -95,7 +98,7 @@ for b in D['bld']:
     if math.hypot(r[0]+203.9, r[1]+76.5) < 3: b['k'] = 'apt'; b['n'] = 'Studio apartman Kod Ruže'   # 31_photo.js ga smjesti u dvorište brtije
     if not ink or b.get('n') or b['k'] not in ('house', 'shed', 'garage', 'barn') or b.get('st'):
         for k, v in PLACE.items():
-            if k in b.get('n', ''): b['r'] = [v+[15]]; b['moved'] = 1; finish(b)
+            if k in b.get('n', '') or k == b.get('st'): b['r'] = [v+[15]]; b['moved'] = 1; b.pop('f', None) if k == b.get('st') else 0; clear(b['r'], k) if k == b.get('st') else 0; finish(b)
         keep.append(b); stat['ostaje'] += 1; continue
     if b.get('o') and all(math.hypot(w[0]-r[0], w[1]-r[1]) > 15 for _, _, q in B for w in q) and all(math.hypot(e[1]-r[0], e[2]-r[1]) > 15 for e in EXTRA): b['r'] = [q[:5] for q in b['r']]; clear(b['r']); keep.append(finish(b)); stat['osm'] += 1; print('osm', b['k'], b['r'][0][:2]); continue
     stat['maknuto'] += 1
