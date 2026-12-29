@@ -337,3 +337,5 @@ Istraživanje sličnih igara, mjerenja i plan dalje: `ISTRAZIVANJE.md`.
 - Zebre samo tamo gdje se vide na snimci. `40a_dvorista.js`: klesarsko dvorište i dva šljunčana platoa.
 - Pristava 82 nestala je pri zamjeni kuća katastrom (tražila se po staroj koordinati); vraćena na pravo mjesto, zakrenuta prema cesti.
 - Istok (Lipnica, Terme) još nema katastar; ceste su tamo stare.
+- Ulica između trga i škole po slikama s Mapillaryja (`40b_ulica.js`; slavicek i mik007, 2018., CC BY-SA 4.0), uspoređeno sa snimkom iz 2024. (tirkizna ograda i mala zgrada kod brtije više ne postoje, zato ih nema). Slike: `mapillary.com/app/?pKey=` 980021782752580, 904597130097521, 1121030591697034, 809325326629876, 833010870649470, 757368098271579, 511164663395496.
+- `styleFor` sada ima stalno sjeme po kući: promjena jedne kuće više ne mijenja boje ostalih.

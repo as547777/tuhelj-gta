@@ -6389,7 +6389,7 @@ function emitPlinth(cs,f,ang,hl,hw,yb,yt,C){ const g=cs.get('plinth',f(0,0,0)[0]
   for(let sk=0;sk<4;sk++){ const si=sideInfo(sk,hl+o,hw+o); const pL=[si.n[0]*si.d-si.r[0]*si.e, si.n[1]*si.d-si.r[1]*si.e], pR=[si.n[0]*si.d+si.r[0]*si.e, si.n[1]*si.d+si.r[1]*si.e];
     g.quad(f(pL[0],yb,pL[1]),f(pR[0],yb,pR[1]),f(pR[0],yt,pR[1]),f(pL[0],yt,pL[1]),[0,0],[si.len/1.5,0],[si.len/1.5,(yt-yb)/1.5],[0,(yt-yb)/1.5],C,worldN(ang,si.n)); } }
 /* ---- generic house ---- */
-function styleFor(b){
+function styleFor(b){ { const q=b.rect||b.r&&b.r[0]; if(q) RNG=mulberry32((Math.round(q[0]*10)*73856093^Math.round(q[1]*10)*19349663)>>>0); } /* every house keeps its look when others change */
   const s={};
   s.wall=lin(wpick(WALLCOLS)); s.wallMat=(b.k==='house' && RNG()<0.075)?'brick':'wall';
   s.roof=lin(wpick(ROOFCOLS)); s.roof=colJ(s.roof,0.4);
@@ -6557,9 +6557,11 @@ function centreBuilding(cs,scene,b){
   if(st==='cafe'){ s.wall=lin('#f1e8d6'); s.roof=lin('#b85b37'); s.roofType='gable'; s.pitch=28; s.balcony=false; s.garage=false; s.chim=true; }
   if(st==='parish'){ s.wall=lin('#efe3c2'); s.roof=lin('#6e4131'); s.roofType='hip'; s.pitch=47; s.win='old4'; s.balcony=false; s.garage=false; }
   if(st==='yellow'){ s.wall=lin('#efd68a'); s.roof=lin('#9d4a33'); s.roofType='gable'; s.pitch=36; s.win='roller_brown'; s.balcony=false; }
-  if(st==='whiteGarage'){ s.wall=lin('#f4f2ec'); s.roof=lin('#a94c33'); s.roofType='gable'; s.pitch=36; s.garage=true; s.win='roller_white'; }
+  if(st==='whiteGarage'){ s.wall=lin('#dccfb2'); s.roof=lin('#7a4a38'); s.roofType='hip'; s.pitch=34; s.garage=false; s.balcony=false; s.win='old4'; s.plinth=lin('#8f8a80'); } /* old beige house by the bridge (Mapillary 980021782752580) */
+  if(st==='creamLong'){ s.wall=lin('#e9dfc3'); s.roof=lin('#6f4334'); s.roofType='gable'; s.pitch=43; s.garage=false; s.balcony=false; s.win='old4'; s.plinth=lin('#b9b2a2'); }
+  if(st!=='pristava82') s.wallMat='wall';
   if(st==='salmon'){ s.wall=lin('#e9b89e'); s.roofType='gable'; }
-  if(st==='salmonPlaza'){ s.wall=lin('#d4826e'); s.roof=lin('#8d4b36'); s.roofType='hip'; s.pitch=27; s.balcony=true; s.garage=false; s.win='roller_white'; }
+  if(st==='salmonPlaza'){ s.wall=lin('#b55c5c'); s.roof=lin('#8a5546'); s.roofType='hip'; s.pitch=27; s.floorH=2.55; s.balcony=false; s.garage=false; s.win='roller_white'; }
   const shop=(st==='shopPink'||st==='shopCream');
   const floors=(st==='cafe'||shop||st==='parish')?1:(b.lv||2);
   if(shop||st==='cafe'){
@@ -6585,6 +6587,7 @@ function centreBuilding(cs,scene,b){
     b.top=e; return;
   }
   emitHouse(cs,b,{style:s,floors,attic:st==='parish'?false:undefined});
+  if(st==='salmonPlaza') plazaLoggia(cs,b); if(st==='creamLong') roundVents(cs,scene,b);
   if(st==='parish'){ LANDMARKS.parish={x:b.rect[0],z:b.rect[1]}; }
 }
 // Ultra (Street View): cornice over the shop band, small upper windows under the eaves, the taller tan house behind, Ožujsko umbrellas on the square
@@ -10593,7 +10596,8 @@ function photoLand(){ const A=PHOTO.axis; if(!A) return;
   // the bus stop is on the café side of the road, in front of the gravel lot east of the arcade (Street View)
   { const p=(D.pois||[]).find(q=>q.k==='bus_stop'&&Math.hypot(q.x+213,q.z+30)<8); const rd=ROADS.find(r=>r.t==='secondary'&&r.P.some(q=>Math.hypot(q[0]+213,q[1]+30)<12)); if(p&&rd){ const n=nearOnPoly(rd.P,p.x,p.z); p.x=n.x+n.tz*4.5; p.z=n.z-n.tx*4.5; } }
   // Street View "38 Tuhelj": the salmon-red house with the white balcony stands right behind the column, facing the bend
-  if(!D.bld.some(b=>b.st==='salmonPlaza')) D.bld.push({k:'house',st:'salmonPlaza',lv:2,f:2,r:[[-251.7,-14.5,Math.PI,12,10,15]]});
+  if(!D.bld.some(b=>b.st==='salmonPlaza')) D.bld.push({k:'house',st:'salmonPlaza',lv:2,f:1,r:[[-252.6,-14.9,Math.PI/2,12.2,9.2,15]]});
+  { const c=D.bld.find(b=>b.k==='barn'&&Math.hypot(b.r[0][0]+229.8,b.r[0][1]+83.2)<2); if(c){ c.k='house'; c.st='creamLong'; c.lv=1; } } /* not a barn: cream house with two round attic openings (Mapillary 980021782752580) */
   try{ pristavaLand(); }catch(e){ console.warn('pristava',e); }
   NOHEDGE.push([-247,-27,10],[-211,-42,10],[PUBYARD.apt[0]-1,PUBYARD.apt[1]+1,15],[-309.8,-22,11]);
   const inWide=(x,z)=>{ const dx=x-A.H[0], dz=z-A.H[1]; const t=(dx*A.ux+dz*A.uz)/A.L, d=Math.abs(-dx*A.uz+dz*A.ux); return t>0.02&&t<1.08&&d<110; };
@@ -10919,7 +10923,7 @@ function groundLine(scene,M,x0,z0,x1,z1,w=0.12){ const L=Math.hypot(x1-x0,z1-z0)
   for(let k=0;k<=n;k++){ const t=k/n, x=x0+(x1-x0)*t, z=z0+(z1-z0)*t; for(const sd of [-1,1]){ const px=x+nx*sd, pz=z+nz*sd; pos.push(px,getHeight(px,pz)+0.07,pz); } if(k){ const b=(k-1)*2; idx.push(b,b+1,b+3,b,b+3,b+2); } }
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setIndex(idx); g.computeVertexNormals(); const m=new THREE.Mesh(g,M); m.receiveShadow=true; scene.add(m); }
 
-function photoPaving(cs,scene){ try{ lotsBuild(cs,scene); }catch(e){ console.warn('dvorišta',e); }
+function photoPaving(cs,scene){ try{ lotsBuild(cs,scene); streetGreen(cs); }catch(e){ console.warn('dvorišta',e); }
   try{ laneFlares(scene); }catch(e){ console.warn('spojevi',e); }
   if(PHOTO.forecourt) paveArea(scene,PHOTO.forecourt,'concrete',{tile:2.5,roads:true,lift:0.05,mat:PHOTO.foreMat||null});
   // 1) church: red clay pavers right round it, a wider square on the entrance side
@@ -11573,7 +11577,7 @@ function pristavaYard(cs,scene,F,y0){ const g=(k)=>cs.get(k,PRIST.H[0],PRIST.H[1
   if(typeof paveArea==='function'){ paveArea(scene,[[-667.6,134.5],[-661.7,131.3],[-650.7,138],[-656.6,145.1],[-663.3,140.4]],'gravel',{tile:5}); }
   // fruit orchard and flowers between the house and the road are planted in pristavaTrees()
   { const rd=ROADS.find(r=>r.t==='secondary'&&r.P.some(p=>Math.hypot(p[0]+646.5,p[1]-134.3)<4)); if(rd){ const RP=smoothCorners(rd.P,8,2); for(let k=0;k<40;k++){ const q=[-648+k*0.9,144+k*0.72]; const n=nearOnPoly(RP,q[0],q[1]); const dx=q[0]-n.x, dz=q[1]-n.z, l=Math.hypot(dx,dz)||1; const x=n.x+dx/l*(rd.w/2+2.4), z=n.z+dz/l*(rd.w/2+2.4); lathe(Hd,frame(x,z,k,getHeight(x,z)),[[0.3,0],[0.24,0.32],[0,0.42]],6,lin(k%3===0?'#e2672e':k%3===1?'#d8344a':'#527f36')); } } } /* flower bed along the road edge (photo) */ }
-function pristavaTrees(){ const R=mulberry32(8282); let n=0; for(let x=-684;x<=-648;x+=6.5) for(let z=156;z<=176;z+=6.5){ const px=x+(R()-0.5)*2.5, pz=z+(R()-0.5)*2.5; if(!roadClear(px,pz,3)||BHASH.hit(px,pz,3)) continue; const h=3.6+R()*1.6; addTree(px,pz,h,h*0.95,colJ(new THREE.Color(R()<0.5?0x6d8f3e:0x5f8436),0.15),0); n++; } TREES.n=TREES.x.length; return n; }
+function pristavaTrees(){ const R=mulberry32(8282); let n=0; for(let x=-684;x<=-648;x+=6.5) for(let z=156;z<=176;z+=6.5){ const px=x+(R()-0.5)*2.5, pz=z+(R()-0.5)*2.5; if(!roadClear(px,pz,3)||BHASH.hit(px,pz,3)) continue; const h=3.6+R()*1.6; addTree(px,pz,h,h*0.95,colJ(new THREE.Color(R()<0.5?0x6d8f3e:0x5f8436),0.15),0); n++; } streetTrees(); TREES.n=TREES.x.length; return n; }
 
 /* Pristava: the stonecutter's yard and the two pale gravel lots by the cemetery road, outlines read off the DGU aerial photo 2024 */
 const LOTS=[[[-929.8,-100.0],[-895.0,-102.4],[-870.4,-85.0],[-889.6,-58.0],[-892.9,-37.0],[-918.4,-32.8],[-922.0,-49.6],[-916.6,-65.5],[-925.6,-85.0]],[[-864.4,-80.2],[-821.2,-58.6],[-824.8,-53.2],[-838.6,-31.6],[-850.0,-31.0],[-875.5,-43.0],[-888.4,-58.0],[-880.0,-74.2]],[[-815.8,-55.6],[-772.0,-36.4],[-730.0,-25.0],[-676.0,-17.2],[-667.0,-10.6],[-668.8,-5.8],[-748.0,-4.6],[-806.0,-9.0],[-817.0,-21.4]]];
@@ -11582,6 +11586,20 @@ function lotsBuild(cs,scene){ const mat=paveMat('gravel').clone(); mat.color.set
   const G=cs.get('wall',-885,-60), R=mulberry32(4711); const pale=['#d9d4c8','#c9c4ba','#e4ddcc','#a9a6a0'].map(c=>new THREE.Color(c));
   const row=[[-893,-93],[-889,-90],[-885,-86.5],[-881,-83],[-878.5,-79],[-882,-75],[-886,-71],[-889.5,-67],[-891.5,-62],[-893,-55],[-894,-49],[-906,-42],[-912,-41]];
   for(const [x,z] of row){ if(BHASH.hit(x,z,1.8)) continue; const a=R()*0.7-0.35+(z<-80?0.7:0), l=0.8+R()*0.6, w=0.45+R()*0.3, h=0.55+R()*0.75, y=getHeight(x,z); G.box(frame(x,z,a,y),-l,l,-0.1,h,-w,w,pale[Math.floor(R()*4)]); addCollider(x,z,a,l*2,w*2,-1e4,y+h); } }
+
+/* the main road between the square and the school, after the free street photos on Mapillary (slavicek and mik007, 2018, CC BY-SA 4.0),
+   checked against the DGU aerial photo 2024: things that are gone by 2024 (turquoise fence, small outbuilding) are left out */
+function plazaLoggia(cs,b){ const [cx,cz,ang,L,W]=b.rect; const f=frame(cx,cz,ang), si=sideInfo(b.f,L/2,W/2), T=cs.get('trim',cx,cz), Mt=cs.get('metal',cx,cz); const a=ang+(b.f<2?Math.PI/2:0), WH=lin('#f3f1ea'); const y=b.y0+2.55;
+  const at=(t,o)=>{ const p=wallPoint(f,si,t,o); return frame(p[0],p[2],a,0); }; const t=si.e*0.42;
+  T.box(at(t,0.05),-2.7,2.7,y,y+2.35,-0.06,0.06,WH); T.box(at(t,0.6),-2.8,2.8,y-0.18,y,-0.62,0.62,lin('#cfcabf')); T.box(at(t,1.18),-2.8,2.8,y,y+0.9,-0.05,0.05,WH);
+  Mt.box(at(t,0.13),-0.45,0.45,y+0.02,y+2.05,-0.02,0.02,lin('#6d7680')); }
+function roundVents(cs,scene,b){ const [cx,cz,ang,L,W]=b.rect; const f=frame(cx,cz,ang); const m=new THREE.MeshStandardMaterial({color:0x2a2622,roughness:0.9}), g=new THREE.CircleGeometry(0.24,20);
+  for(const k of [0,1]) { const si=sideInfo(k,L/2,W/2); for(const t of [-0.75,0.75]){ const p=wallPoint(f,si,t,0.03); const o=new THREE.Mesh(g,m); o.position.set(p[0],b.top+1.15,p[2]); const n=wallPoint(f,si,t,1); o.lookAt(n[0],o.position.y,n[2]); scene.add(o); } } }
+function roadSide(z,side,off){ const n=nearestRoad(-245,z,25,q=>q.t==='secondary'); if(!n) return null; const s=n.s; let nx=-s.tz, nz=s.tx; if(nx*side<0){ nx=-nx; nz=-nz; } const d=s.w/2+off; return [s.x+nx*d,s.z+nz*d,Math.atan2(s.tz,s.tx)]; }
+function streetGreen(cs){ const H=(z0,z1,side,off,h)=>{ for(let z=z0;z<z1;z+=1.5){ const p=roadSide(z+0.75,side,off); if(!p||BHASH.hit(p[0],p[1],0.5)||creekDist(p[0],p[1])<3.5) continue; const y=getHeight(p[0],p[1]); cs.get('hedge',p[0],p[1]).box(frame(p[0],p[1],p[2],y),-0.8,0.8,-0.3,h,-0.4,0.4,lin('#5d7a3c')); addCollider(p[0],p[1],p[2],1.6,0.8,y-2,y+h); } };
+  H(-246,-236.5,1,2.9,1.35); H(-198,-172,1,2.9,1.25); H(-166,-140,1,2.9,1.1); H(-88,-79,1,2.5,1.5); H(-82,-69,-1,2.9,1.35); H(-196,-176,-1,2.3,1.5); }
+function streetTrees(){ const R=mulberry32(248); for(let z=-229;z<-158;z+=7.5){ const p=roadSide(z,-1,7+R()*4); if(!p||BHASH.hit(p[0],p[1],3.2)||!roadClear(p[0],p[1],3)) continue; const h=11+R()*4; addTree(p[0],p[1],h,h*0.78,colJ(new THREE.Color(0x4f6a30),0.12),0); }
+  for(const [x,z] of [[-233,-222],[-228,-228]]) if(!BHASH.hit(x,z,2.5)) addTree(x,z,8,6.4,colJ(new THREE.Color(0x5b7a34),0.12),0); }
 
 /* ===================== tractor: a proper Zagorje tractor (red, IMT/Zetor style) with a plough =====================
    Built from parts (no cartoon pack): long hood with grille and side vents, exhaust stack, glazed cab with a white roof,

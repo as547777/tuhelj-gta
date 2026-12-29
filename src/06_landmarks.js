@@ -70,9 +70,11 @@ function centreBuilding(cs,scene,b){
   if(st==='cafe'){ s.wall=lin('#f1e8d6'); s.roof=lin('#b85b37'); s.roofType='gable'; s.pitch=28; s.balcony=false; s.garage=false; s.chim=true; }
   if(st==='parish'){ s.wall=lin('#efe3c2'); s.roof=lin('#6e4131'); s.roofType='hip'; s.pitch=47; s.win='old4'; s.balcony=false; s.garage=false; }
   if(st==='yellow'){ s.wall=lin('#efd68a'); s.roof=lin('#9d4a33'); s.roofType='gable'; s.pitch=36; s.win='roller_brown'; s.balcony=false; }
-  if(st==='whiteGarage'){ s.wall=lin('#f4f2ec'); s.roof=lin('#a94c33'); s.roofType='gable'; s.pitch=36; s.garage=true; s.win='roller_white'; }
+  if(st==='whiteGarage'){ s.wall=lin('#dccfb2'); s.roof=lin('#7a4a38'); s.roofType='hip'; s.pitch=34; s.garage=false; s.balcony=false; s.win='old4'; s.plinth=lin('#8f8a80'); } /* old beige house by the bridge (Mapillary 980021782752580) */
+  if(st==='creamLong'){ s.wall=lin('#e9dfc3'); s.roof=lin('#6f4334'); s.roofType='gable'; s.pitch=43; s.garage=false; s.balcony=false; s.win='old4'; s.plinth=lin('#b9b2a2'); }
+  if(st!=='pristava82') s.wallMat='wall';
   if(st==='salmon'){ s.wall=lin('#e9b89e'); s.roofType='gable'; }
-  if(st==='salmonPlaza'){ s.wall=lin('#d4826e'); s.roof=lin('#8d4b36'); s.roofType='hip'; s.pitch=27; s.balcony=true; s.garage=false; s.win='roller_white'; }
+  if(st==='salmonPlaza'){ s.wall=lin('#b55c5c'); s.roof=lin('#8a5546'); s.roofType='hip'; s.pitch=27; s.floorH=2.55; s.balcony=false; s.garage=false; s.win='roller_white'; }
   const shop=(st==='shopPink'||st==='shopCream');
   const floors=(st==='cafe'||shop||st==='parish')?1:(b.lv||2);
   if(shop||st==='cafe'){
@@ -98,6 +100,7 @@ function centreBuilding(cs,scene,b){
     b.top=e; return;
   }
   emitHouse(cs,b,{style:s,floors,attic:st==='parish'?false:undefined});
+  if(st==='salmonPlaza') plazaLoggia(cs,b); if(st==='creamLong') roundVents(cs,scene,b);
   if(st==='parish'){ LANDMARKS.parish={x:b.rect[0],z:b.rect[1]}; }
 }
 // Ultra (Street View): cornice over the shop band, small upper windows under the eaves, the taller tan house behind, Ožujsko umbrellas on the square

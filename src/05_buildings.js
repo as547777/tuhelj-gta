@@ -116,7 +116,7 @@ function emitPlinth(cs,f,ang,hl,hw,yb,yt,C){ const g=cs.get('plinth',f(0,0,0)[0]
   for(let sk=0;sk<4;sk++){ const si=sideInfo(sk,hl+o,hw+o); const pL=[si.n[0]*si.d-si.r[0]*si.e, si.n[1]*si.d-si.r[1]*si.e], pR=[si.n[0]*si.d+si.r[0]*si.e, si.n[1]*si.d+si.r[1]*si.e];
     g.quad(f(pL[0],yb,pL[1]),f(pR[0],yb,pR[1]),f(pR[0],yt,pR[1]),f(pL[0],yt,pL[1]),[0,0],[si.len/1.5,0],[si.len/1.5,(yt-yb)/1.5],[0,(yt-yb)/1.5],C,worldN(ang,si.n)); } }
 /* ---- generic house ---- */
-function styleFor(b){
+function styleFor(b){ { const q=b.rect||b.r&&b.r[0]; if(q) RNG=mulberry32((Math.round(q[0]*10)*73856093^Math.round(q[1]*10)*19349663)>>>0); } /* every house keeps its look when others change */
   const s={};
   s.wall=lin(wpick(WALLCOLS)); s.wallMat=(b.k==='house' && RNG()<0.075)?'brick':'wall';
   s.roof=lin(wpick(ROOFCOLS)); s.roof=colJ(s.roof,0.4);
