@@ -1,5 +1,5 @@
 /* ===================== main ===================== */
-const GAME={perf:{ema:16,t:0},basePR:1,started:false,paused:false,time:0,hour:16.5,q:1,touch:('ontouchstart' in window)&&matchMedia('(pointer:coarse)').matches,dragLook:false};
+const GAME={perf:{ema:16,t:0},basePR:1,started:false,paused:false,time:0,hour:17.1,q:1,touch:('ontouchstart' in window)&&matchMedia('(pointer:coarse)').matches,dragLook:false};
 /* real size of the game view (iPhone home-screen apps report a stale innerWidth/innerHeight for a while) */
 function VW(){ const v=document.getElementById('view'); const w=v?v.clientWidth:0; return w>0?w:innerWidth; }
 function VH(){ const v=document.getElementById('view'); const h=v?v.clientHeight:0; return h>0?h:innerHeight; }
@@ -20,7 +20,7 @@ async function main(){
   const q=detectQuality(); GAME.q=q;
   document.querySelectorAll('[data-q]').forEach(x=>x.classList.toggle('sel',+x.dataset.q===q));
   const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:GAME.touch?'default':'high-performance',stencil:false});
-  renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=0.92;
+  renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.CustomToneMapping; renderer.toneMappingExposure=0.92;
   renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.25)); renderer.setSize(VW(),VH()); $('view').appendChild(renderer.domElement); renderer.domElement.addEventListener('webglcontextlost',e=>e.preventDefault(),false); /* let the browser give the context back (iOS drops it when the tab is in the background) */
   renderer.debug.checkShaderErrors=/[?&]dev/.test(location.search); /* the check waits for every shader one by one */ ANISO=Math.min(8,renderer.capabilities.getMaxAnisotropy()); GAME.renderer=renderer;
@@ -61,7 +61,7 @@ async function main(){
   teleport(START.x,START.z,START.look[0],START.look[1]);
   // warm up shaders in the background, for the target we really draw to (compiling for the screen while the game draws into
   // POST.rt was wasted work: everything was compiled again in the first frame and the game stood still for ~13 s)
-  await step(0.97,'Palim svjetla u selu…'); try{ fxInit(); buildWeaponModels(); }catch(e){ console.warn('oružje',e); } /* the muzzle-flash light must exist before the materials are prepared */ { renderer.setRenderTarget(POST.enabled?POST.rt:null); let done=null; try{ updateSun(new THREE.Vector3(START.x,getHeight(START.x,START.z),START.z)); done=renderer.compileAsync(scene,camera); }catch(e){ console.warn('priprema',e); } renderer.setRenderTarget(null); if(done) await Promise.race([done.catch(()=>{}),new Promise(r=>setTimeout(r,GAME.touch?12000:20000))]); }
+  await step(0.97,'Palim svjetla u selu…'); try{ fxInit(); buildWeaponModels(); }catch(e){ console.warn('oružje',e); } /* the muzzle-flash light must exist before the materials are prepared */ { renderer.setRenderTarget(POST.enabled?POST.rt:null); let done=null; try{ prewarmMake(); updateSun(new THREE.Vector3(START.x,getHeight(START.x,START.z),START.z)); done=renderer.compileAsync(scene,camera); }catch(e){ console.warn('priprema',e); } renderer.setRenderTarget(null); if(done) await Promise.race([done.catch(()=>{}),new Promise(r=>setTimeout(r,GAME.touch?12000:20000))]); }
   await step(0.99,'Još malo…'); try{ rebuildNearTrees(START.x,START.z); renderer.shadowMap.needsUpdate=true; renderFrame(renderer,scene,camera); }catch(e){ console.warn('prvi kadar',e); }
   UI.progress(1,'Spremno'); $('go').disabled=false; $('go').textContent=goLabel(); $('start').classList.add('ready'); try{ lookInit(); }catch(e){ console.warn(e); }
   let last=performance.now(), fr=0;

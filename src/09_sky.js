@@ -14,7 +14,7 @@ function buildSky(scene){
       float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
       float fbm(vec2 p){ float s=0.0,a=0.5; for(int i=0;i<5;i++){ s+=a*n(p); p=p*2.03+vec2(1.7,9.2); a*=0.5; } return s; }
       void main(){ vec3 d=normalize(vD); float y=max(d.y,0.0);
-        vec3 col=mix(uHor,uZen,pow(y,0.55));
+        vec3 col=mix(uHor,uZen,pow(y,0.42));
         float sd=max(dot(d,normalize(uSun)),0.0);
         col+=uGlow*pow(sd,8.0)*0.35+uGlow*pow(sd,64.0)*0.5;
         col+=uSunC*smoothstep(0.9994,0.99975,sd)*8.0;
@@ -43,20 +43,22 @@ function setTimeOfDay(renderer,scene,hour){
   const d=sunDirFor(hour); SKY.dir=d; SKY.uni.uSun.value.copy(d);
   const el=Math.asin(d.y); const warm=clamp(1-el/0.5,0,1); // low sun -> warmer
   SKY.sun.color.setRGB(1,lerp(0.95,0.72,warm),lerp(0.86,0.52,warm)); SKY.sun.intensity=lerp(2.6,1.5,warm)*smooth(-0.05,0.08,el);
-  SKY.uni.uHor.value.setRGB(lerp(0.66,0.93,warm*0.8),lerp(0.79,0.8,warm*0.8),lerp(0.93,0.72,warm*0.8));
-  SKY.uni.uZen.value.setRGB(lerp(0.05,0.12,warm),lerp(0.17,0.22,warm),lerp(0.62,0.48,warm));
+  SKY.uni.uHor.value.setRGB(lerp(0.70,0.93,warm*0.8),lerp(0.80,0.8,warm*0.8),lerp(0.90,0.72,warm*0.8));
+  SKY.uni.uZen.value.setRGB(lerp(0.035,0.1,warm),lerp(0.15,0.2,warm),lerp(0.56,0.46,warm));
   SKY.uni.uGlow.value.setRGB(1,lerp(0.88,0.62,warm),lerp(0.72,0.4,warm));
   const night=smooth(0.07,-0.14,el); SKY.night=night; for(const u of [SKY.uni.uHor.value,SKY.uni.uZen.value]) u.lerp(new THREE.Color(0.02,0.03,0.07),night*0.93); SKY.uni.uGlow.value.lerp(new THREE.Color(0.2,0.22,0.35),night);
   // golden hour: when the sun is within ~12° of the horizon the horizon turns peach-pink, the sky above violet-blue,
   // the sun glow and sunlight deep orange (then night takes over)
   { const gold=smooth(0.22,0.03,el)*smooth(-0.1,0.02,el)*(1-night); if(gold>0){ SKY.uni.uHor.value.lerp(new THREE.Color(1.0,0.46,0.24),gold*0.88); SKY.uni.uZen.value.lerp(new THREE.Color(0.1,0.1,0.34),gold*0.7); SKY.uni.uGlow.value.lerp(new THREE.Color(1.0,0.38,0.1),gold*0.92); SKY.sun.color.lerp(new THREE.Color(1.0,0.5,0.24),gold*0.75); } SKY.gold=gold; SKY.uni.uCl.value.setRGB(1,lerp(1,0.94,warm),lerp(1,0.86,warm)).lerp(new THREE.Color(1.0,0.56,0.4),gold*0.8).lerp(new THREE.Color(0.035,0.045,0.08),night); /* clouds: white by day, peach at sunset, dark at night */ }
-  if(NAT.ok){ SKY.sun.intensity*=1.45; SKY.sun.color.g*=0.96; SKY.sun.color.b*=0.88; } // warm sun against cooler shade
+  if(NAT.ok){ SKY.sun.intensity*=1.62; SKY.sun.color.g*=0.96; SKY.sun.color.b*=0.88; } // warm sun against cooler shade
   scene.fog.color.copy(SKY.uni.uHor.value).multiplyScalar(0.98);
-  SKY.hemi.intensity=(NAT.ok?1.35:1)*lerp(1.1,0.75,warm)*smooth(-0.1,0.1,el)+0.1+night*0.06; SKY.hemi.color.setRGB(lerp(NAT.ok?0.92:0.81,0.35,night),lerp(NAT.ok?0.94:0.88,0.42,night),lerp(1,0.7,night)); if(NAT.ok) SKY.hemi.groundColor.setRGB(0.3,0.28,0.17);
-  // environment from sky
+  SKY.hemi.intensity=(NAT.ok?1.12:1)*lerp(1.1,0.85,warm)*smooth(-0.1,0.1,el)+0.1+night*0.06; SKY.hemi.color.setRGB(lerp(NAT.ok?0.92:0.81,0.35,night),lerp(NAT.ok?0.94:0.88,0.42,night),lerp(1,0.7,night)); if(NAT.ok) SKY.hemi.groundColor.setRGB(0.40,0.35,0.23);
+  // environment from sky (every ~24 s of play or when the clock jumps; the small box keeps three.js's own background shader alive:
+  // it was thrown away and translated again every time, which froze the picture every 8 s)
+  if(SKY.envRT&&Math.abs(hour-SKY.envH)<0.19) return; SKY.envH=hour; if(!SKY.envBox){ SKY.envBox=new THREE.Mesh(new THREE.BoxGeometry(0.001,0.001,0.001),new THREE.MeshBasicMaterial({side:THREE.BackSide,depthWrite:false,depthTest:false})); SKY.envBox.position.set(0,-50,0); SKY.envBox.frustumCulled=false; }
   if(!SKY.pmrem) SKY.pmrem=new THREE.PMREMGenerator(renderer);
   const es=new THREE.Scene(); const sm=SKY.mesh.clone(); es.add(sm); sm.material=SKY.mesh.material; sm.scale.setScalar(0.01); sm.position.set(0,0,0); sm.matrixAutoUpdate=true; /* the sky follows the player: the copy did too, so after the first clock tick the light probe sat outside it and all sky light went black */
-  envLandscape(es,1-night,warm);
+  envLandscape(es,1-night,warm); es.add(SKY.envBox);
   if(SKY.envRT) SKY.envRT.dispose(); SKY.envRT=SKY.pmrem.fromScene(es,0,0.1,200); scene.environment=SKY.envRT.texture;
 }
 const _sv=new THREE.Vector3(), _sr=new THREE.Vector3(), _su=new THREE.Vector3();

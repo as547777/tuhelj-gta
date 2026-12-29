@@ -324,3 +324,9 @@ Web igra u three.js r159 (bez bundlera). Svi moduli iz `src/` spajaju se u JEDAN
 - Nesigurno, pitati korisnika: koja je zgrada župni dvor (katastar 314 ili vila 42), koja je Pristava 82, je li duga zgrada iza brtije (582) štala.
 
 Istraživanje sličnih igara, mjerenja i plan dalje: `ISTRAZIVANJE.md`.
+
+### Runda 8: bez štekanja, svjetlo kao Projet Obélisque (29. 12. 2026.)
+- Uzroci zastoja od 0,3-1 s, izmjereni praćenjem grafičkog procesa: (1) `rebuildNearTrees` je svakih 14 m prepisivao spremnik koji grafička upravo koristi → drveće je sad u stalnim poljima od 120 m (`VEG.cells`) koja se samo pale i gase; (2) three.js-ov `PMREM.Background` shader se svakih 8 s brisao i ponovno prevodio → `SKY.envBox` ga drži živim, svjetlo neba se osvježava svakih ~24 s; (3) materijali stvoreni ili promijenjeni usred igre → `67_warm.js` (`prewarmMake`, `prewarmDraw`). Novo što se stvara "na prvu potrebu" dodati u `prewarmMake`.
+- `66_shadow.js`: dvije karte sjena (mirno / pokretno). Nešto se miče → samo prijeđe u pokretne. Crtanje svaki drugi kadar je već jednom probano i trzalo je.
+- `09a_tone.js`: jedna krivulja boja za računalo i mobitel (recept Projet Obélisque, MIT; navod je u datoteci). Igra počinje u 17,1 h.
+- Ista vožnja kroz selo, objavljeno → novo: prosjek 27,6 → 20,2 ms, najgori kadar 1037 → 73 ms (PC, integrirana grafika).

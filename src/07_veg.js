@@ -107,19 +107,19 @@ function buildTrees(scene,quality){
   VEG.grid=new Map(); for(let i=0;i<n;i++){ const k=Math.floor(TREES.x[i]/40)+'|'+Math.floor(TREES.z[i]/40); let a=VEG.grid.get(k); if(!a){a=[];VEG.grid.set(k,a);} a.push(i); }
 }
 function scaleFor(i){ const t=TREES.t[i]; if(t===1) return [TREES.w[i]*3.1,TREES.h[i],TREES.w[i]*3.1]; return [TREES.w[i],TREES.h[i],TREES.w[i]]; }
-function rebuildNearTrees(px,pz){
-  const R=VEG.uniforms.uLodR.value+24; const g=Math.ceil(R/40); const cx=Math.floor(px/40), cz=Math.floor(pz/40);
-  const mtx=new THREE.Matrix4(), q=new THREE.Quaternion(), s=new THREE.Vector3(), p=new THREE.Vector3(), up=new THREE.Vector3(0,1,0);
-  let nb=0,nc=0,nu=0; VEG.trunks=[];
-  for(let i=-g;i<=g;i++) for(let j=-g;j<=g;j++){ const a=VEG.grid.get((cx+i)+'|'+(cz+j)); if(!a) continue;
-    for(const k of a){ const dx=TREES.x[k]-px, dz=TREES.z[k]-pz; if(dx*dx+dz*dz>R*R) continue; const t=TREES.t[k];
-      q.setFromAxisAngle(up,TREES.r[k]); const sc=scaleFor(k); s.set(sc[0],sc[1],sc[2]); p.set(TREES.x[k],TREES.y[k]-0.2,TREES.z[k]); mtx.compose(p,q,s);
-      if(t===0 && nb<VEG.cap){ VEG.nb.setMatrixAt(nb,mtx); VEG.nb.setColorAt(nb,TREES.c[k]); VEG.nbt.setMatrixAt(nb,mtx); VEG.nbt.setColorAt(nb,TREE_BARK); nb++; if(dx*dx+dz*dz<900) VEG.trunks.push([TREES.x[k],TREES.z[k],Math.max(0.25,TREES.h[k]*0.02)]); }
-      else if(t===1 && nc<VEG.cap){ VEG.nc.setMatrixAt(nc,mtx); VEG.nc.setColorAt(nc,TREES.c[k]); VEG.nct.setMatrixAt(nc,mtx); VEG.nct.setColorAt(nc,TREE_BARK); nc++; if(dx*dx+dz*dz<900) VEG.trunks.push([TREES.x[k],TREES.z[k],Math.max(0.2,TREES.h[k]*0.016)]); }
-      else if(t===2 && nu<VEG.cap){ VEG.nbush.setMatrixAt(nu,mtx); VEG.nbush.setColorAt(nu,TREES.c[k]); nu++; } } }
-  for(const [m,c] of [[VEG.nb,nb],[VEG.nbt,nb],[VEG.nc,nc],[VEG.nct,nc],[VEG.nbush,nu]]){ m.count=c; m.instanceMatrix.needsUpdate=true; if(m.instanceColor) m.instanceColor.needsUpdate=true; }
-  VEG.lastRebuild.set(px,0,pz);
-}
+/* Near trees live in fixed 120 m fields that are only switched on and off. They used to be rewritten into one big buffer every
+   14 m, and the graphics chip stood still for 0.2-0.6 s each time because it was still drawing from that buffer. */
+const VCELL=120;
+function treeCell(k){ let C=VEG.cells.get(k); if(C!==undefined) return C; const [ci,cj]=k.split('|').map(Number), L=[[],[],[]]; for(let i=0;i<3;i++) for(let j=0;j<3;j++) for(const n of VEG.grid.get((ci*3+i)+'|'+(cj*3+j))||[]) L[TREES.t[n]].push(n);
+  C=[]; const mtx=new THREE.Matrix4(), q=new THREE.Quaternion(), s=new THREE.Vector3(), p=new THREE.Vector3(), up=new THREE.Vector3(0,1,0);
+  L.forEach((a,t)=>{ if(!a.length) return; for(const [src,bark] of t===0?[[VEG.nb,0],[VEG.nbt,1]]:t===1?[[VEG.nc,0],[VEG.nct,1]]:[[VEG.nbush,0]]){ const m=new THREE.InstancedMesh(src.geometry,src.material,a.length); a.forEach((n,i)=>{ q.setFromAxisAngle(up,TREES.r[n]); const sc=scaleFor(n); s.set(sc[0],sc[1],sc[2]); p.set(TREES.x[n],TREES.y[n]-0.2,TREES.z[n]); mtx.compose(p,q,s); m.setMatrixAt(i,mtx); m.setColorAt(i,bark?TREE_BARK:TREES.c[n]); });
+      m.computeBoundingSphere(); m.castShadow=src.userData.cast; m.receiveShadow=true; m.matrixAutoUpdate=false; m.userData.treeCell=true; GAME.scene.add(m); C.push(m); } }); VEG.cells.set(k,C); return C; }
+function rebuildNearTrees(px,pz){ if(!VEG.cells){ VEG.cells=new Map(); VEG.onCells=new Set(); for(const m of [VEG.nb,VEG.nbt,VEG.nc,VEG.nct,VEG.nbush]){ m.userData.cast=m.castShadow; m.count=0; m.visible=false; } }
+  const R=VEG.uniforms.uLodR.value+24, on=new Set(), a=Math.floor((px-R)/VCELL), b=Math.floor((px+R)/VCELL), c=Math.floor((pz-R)/VCELL), d=Math.floor((pz+R)/VCELL);
+  for(let i=a;i<=b;i++) for(let j=c;j<=d;j++){ const dx=Math.max(i*VCELL-px,0,px-(i+1)*VCELL), dz=Math.max(j*VCELL-pz,0,pz-(j+1)*VCELL); if(dx*dx+dz*dz<R*R) on.add(i+'|'+j); }
+  for(const k of VEG.onCells) if(!on.has(k)) for(const m of VEG.cells.get(k)) m.visible=false; for(const k of on) for(const m of treeCell(k)) m.visible=true; VEG.onCells=on;
+  VEG.trunks=[]; const cx=Math.floor(px/40), cz=Math.floor(pz/40); for(let i=-1;i<=1;i++) for(let j=-1;j<=1;j++) for(const k of VEG.grid.get((cx+i)+'|'+(cz+j))||[]){ const t=TREES.t[k], dx=TREES.x[k]-px, dz=TREES.z[k]-pz; if(t<2&&dx*dx+dz*dz<900) VEG.trunks.push([TREES.x[k],TREES.z[k],t?Math.max(0.2,TREES.h[k]*0.016):Math.max(0.25,TREES.h[k]*0.02)]); }
+  VEG.lastRebuild.set(px,0,pz); }
 const TREE_BARK=new THREE.Color('#8a7a6a');
 /* ---- corn rows ---- */
 function cornTexture(){ const W=256,H=256; const c=cvs(W,H), g=c.getContext('2d'); g.clearRect(0,0,W,H);

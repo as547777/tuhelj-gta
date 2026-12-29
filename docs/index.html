@@ -7679,19 +7679,19 @@ function buildTrees(scene,quality){
   VEG.grid=new Map(); for(let i=0;i<n;i++){ const k=Math.floor(TREES.x[i]/40)+'|'+Math.floor(TREES.z[i]/40); let a=VEG.grid.get(k); if(!a){a=[];VEG.grid.set(k,a);} a.push(i); }
 }
 function scaleFor(i){ const t=TREES.t[i]; if(t===1) return [TREES.w[i]*3.1,TREES.h[i],TREES.w[i]*3.1]; return [TREES.w[i],TREES.h[i],TREES.w[i]]; }
-function rebuildNearTrees(px,pz){
-  const R=VEG.uniforms.uLodR.value+24; const g=Math.ceil(R/40); const cx=Math.floor(px/40), cz=Math.floor(pz/40);
-  const mtx=new THREE.Matrix4(), q=new THREE.Quaternion(), s=new THREE.Vector3(), p=new THREE.Vector3(), up=new THREE.Vector3(0,1,0);
-  let nb=0,nc=0,nu=0; VEG.trunks=[];
-  for(let i=-g;i<=g;i++) for(let j=-g;j<=g;j++){ const a=VEG.grid.get((cx+i)+'|'+(cz+j)); if(!a) continue;
-    for(const k of a){ const dx=TREES.x[k]-px, dz=TREES.z[k]-pz; if(dx*dx+dz*dz>R*R) continue; const t=TREES.t[k];
-      q.setFromAxisAngle(up,TREES.r[k]); const sc=scaleFor(k); s.set(sc[0],sc[1],sc[2]); p.set(TREES.x[k],TREES.y[k]-0.2,TREES.z[k]); mtx.compose(p,q,s);
-      if(t===0 && nb<VEG.cap){ VEG.nb.setMatrixAt(nb,mtx); VEG.nb.setColorAt(nb,TREES.c[k]); VEG.nbt.setMatrixAt(nb,mtx); VEG.nbt.setColorAt(nb,TREE_BARK); nb++; if(dx*dx+dz*dz<900) VEG.trunks.push([TREES.x[k],TREES.z[k],Math.max(0.25,TREES.h[k]*0.02)]); }
-      else if(t===1 && nc<VEG.cap){ VEG.nc.setMatrixAt(nc,mtx); VEG.nc.setColorAt(nc,TREES.c[k]); VEG.nct.setMatrixAt(nc,mtx); VEG.nct.setColorAt(nc,TREE_BARK); nc++; if(dx*dx+dz*dz<900) VEG.trunks.push([TREES.x[k],TREES.z[k],Math.max(0.2,TREES.h[k]*0.016)]); }
-      else if(t===2 && nu<VEG.cap){ VEG.nbush.setMatrixAt(nu,mtx); VEG.nbush.setColorAt(nu,TREES.c[k]); nu++; } } }
-  for(const [m,c] of [[VEG.nb,nb],[VEG.nbt,nb],[VEG.nc,nc],[VEG.nct,nc],[VEG.nbush,nu]]){ m.count=c; m.instanceMatrix.needsUpdate=true; if(m.instanceColor) m.instanceColor.needsUpdate=true; }
-  VEG.lastRebuild.set(px,0,pz);
-}
+/* Near trees live in fixed 120 m fields that are only switched on and off. They used to be rewritten into one big buffer every
+   14 m, and the graphics chip stood still for 0.2-0.6 s each time because it was still drawing from that buffer. */
+const VCELL=120;
+function treeCell(k){ let C=VEG.cells.get(k); if(C!==undefined) return C; const [ci,cj]=k.split('|').map(Number), L=[[],[],[]]; for(let i=0;i<3;i++) for(let j=0;j<3;j++) for(const n of VEG.grid.get((ci*3+i)+'|'+(cj*3+j))||[]) L[TREES.t[n]].push(n);
+  C=[]; const mtx=new THREE.Matrix4(), q=new THREE.Quaternion(), s=new THREE.Vector3(), p=new THREE.Vector3(), up=new THREE.Vector3(0,1,0);
+  L.forEach((a,t)=>{ if(!a.length) return; for(const [src,bark] of t===0?[[VEG.nb,0],[VEG.nbt,1]]:t===1?[[VEG.nc,0],[VEG.nct,1]]:[[VEG.nbush,0]]){ const m=new THREE.InstancedMesh(src.geometry,src.material,a.length); a.forEach((n,i)=>{ q.setFromAxisAngle(up,TREES.r[n]); const sc=scaleFor(n); s.set(sc[0],sc[1],sc[2]); p.set(TREES.x[n],TREES.y[n]-0.2,TREES.z[n]); mtx.compose(p,q,s); m.setMatrixAt(i,mtx); m.setColorAt(i,bark?TREE_BARK:TREES.c[n]); });
+      m.computeBoundingSphere(); m.castShadow=src.userData.cast; m.receiveShadow=true; m.matrixAutoUpdate=false; m.userData.treeCell=true; GAME.scene.add(m); C.push(m); } }); VEG.cells.set(k,C); return C; }
+function rebuildNearTrees(px,pz){ if(!VEG.cells){ VEG.cells=new Map(); VEG.onCells=new Set(); for(const m of [VEG.nb,VEG.nbt,VEG.nc,VEG.nct,VEG.nbush]){ m.userData.cast=m.castShadow; m.count=0; m.visible=false; } }
+  const R=VEG.uniforms.uLodR.value+24, on=new Set(), a=Math.floor((px-R)/VCELL), b=Math.floor((px+R)/VCELL), c=Math.floor((pz-R)/VCELL), d=Math.floor((pz+R)/VCELL);
+  for(let i=a;i<=b;i++) for(let j=c;j<=d;j++){ const dx=Math.max(i*VCELL-px,0,px-(i+1)*VCELL), dz=Math.max(j*VCELL-pz,0,pz-(j+1)*VCELL); if(dx*dx+dz*dz<R*R) on.add(i+'|'+j); }
+  for(const k of VEG.onCells) if(!on.has(k)) for(const m of VEG.cells.get(k)) m.visible=false; for(const k of on) for(const m of treeCell(k)) m.visible=true; VEG.onCells=on;
+  VEG.trunks=[]; const cx=Math.floor(px/40), cz=Math.floor(pz/40); for(let i=-1;i<=1;i++) for(let j=-1;j<=1;j++) for(const k of VEG.grid.get((cx+i)+'|'+(cz+j))||[]){ const t=TREES.t[k], dx=TREES.x[k]-px, dz=TREES.z[k]-pz; if(t<2&&dx*dx+dz*dz<900) VEG.trunks.push([TREES.x[k],TREES.z[k],t?Math.max(0.2,TREES.h[k]*0.016):Math.max(0.25,TREES.h[k]*0.02)]); }
+  VEG.lastRebuild.set(px,0,pz); }
 const TREE_BARK=new THREE.Color('#8a7a6a');
 /* ---- corn rows ---- */
 function cornTexture(){ const W=256,H=256; const c=cvs(W,H), g=c.getContext('2d'); g.clearRect(0,0,W,H);
@@ -8061,7 +8061,7 @@ function buildSky(scene){
       float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
       float fbm(vec2 p){ float s=0.0,a=0.5; for(int i=0;i<5;i++){ s+=a*n(p); p=p*2.03+vec2(1.7,9.2); a*=0.5; } return s; }
       void main(){ vec3 d=normalize(vD); float y=max(d.y,0.0);
-        vec3 col=mix(uHor,uZen,pow(y,0.55));
+        vec3 col=mix(uHor,uZen,pow(y,0.42));
         float sd=max(dot(d,normalize(uSun)),0.0);
         col+=uGlow*pow(sd,8.0)*0.35+uGlow*pow(sd,64.0)*0.5;
         col+=uSunC*smoothstep(0.9994,0.99975,sd)*8.0;
@@ -8090,20 +8090,22 @@ function setTimeOfDay(renderer,scene,hour){
   const d=sunDirFor(hour); SKY.dir=d; SKY.uni.uSun.value.copy(d);
   const el=Math.asin(d.y); const warm=clamp(1-el/0.5,0,1); // low sun -> warmer
   SKY.sun.color.setRGB(1,lerp(0.95,0.72,warm),lerp(0.86,0.52,warm)); SKY.sun.intensity=lerp(2.6,1.5,warm)*smooth(-0.05,0.08,el);
-  SKY.uni.uHor.value.setRGB(lerp(0.66,0.93,warm*0.8),lerp(0.79,0.8,warm*0.8),lerp(0.93,0.72,warm*0.8));
-  SKY.uni.uZen.value.setRGB(lerp(0.05,0.12,warm),lerp(0.17,0.22,warm),lerp(0.62,0.48,warm));
+  SKY.uni.uHor.value.setRGB(lerp(0.70,0.93,warm*0.8),lerp(0.80,0.8,warm*0.8),lerp(0.90,0.72,warm*0.8));
+  SKY.uni.uZen.value.setRGB(lerp(0.035,0.1,warm),lerp(0.15,0.2,warm),lerp(0.56,0.46,warm));
   SKY.uni.uGlow.value.setRGB(1,lerp(0.88,0.62,warm),lerp(0.72,0.4,warm));
   const night=smooth(0.07,-0.14,el); SKY.night=night; for(const u of [SKY.uni.uHor.value,SKY.uni.uZen.value]) u.lerp(new THREE.Color(0.02,0.03,0.07),night*0.93); SKY.uni.uGlow.value.lerp(new THREE.Color(0.2,0.22,0.35),night);
   // golden hour: when the sun is within ~12° of the horizon the horizon turns peach-pink, the sky above violet-blue,
   // the sun glow and sunlight deep orange (then night takes over)
   { const gold=smooth(0.22,0.03,el)*smooth(-0.1,0.02,el)*(1-night); if(gold>0){ SKY.uni.uHor.value.lerp(new THREE.Color(1.0,0.46,0.24),gold*0.88); SKY.uni.uZen.value.lerp(new THREE.Color(0.1,0.1,0.34),gold*0.7); SKY.uni.uGlow.value.lerp(new THREE.Color(1.0,0.38,0.1),gold*0.92); SKY.sun.color.lerp(new THREE.Color(1.0,0.5,0.24),gold*0.75); } SKY.gold=gold; SKY.uni.uCl.value.setRGB(1,lerp(1,0.94,warm),lerp(1,0.86,warm)).lerp(new THREE.Color(1.0,0.56,0.4),gold*0.8).lerp(new THREE.Color(0.035,0.045,0.08),night); /* clouds: white by day, peach at sunset, dark at night */ }
-  if(NAT.ok){ SKY.sun.intensity*=1.45; SKY.sun.color.g*=0.96; SKY.sun.color.b*=0.88; } // warm sun against cooler shade
+  if(NAT.ok){ SKY.sun.intensity*=1.62; SKY.sun.color.g*=0.96; SKY.sun.color.b*=0.88; } // warm sun against cooler shade
   scene.fog.color.copy(SKY.uni.uHor.value).multiplyScalar(0.98);
-  SKY.hemi.intensity=(NAT.ok?1.35:1)*lerp(1.1,0.75,warm)*smooth(-0.1,0.1,el)+0.1+night*0.06; SKY.hemi.color.setRGB(lerp(NAT.ok?0.92:0.81,0.35,night),lerp(NAT.ok?0.94:0.88,0.42,night),lerp(1,0.7,night)); if(NAT.ok) SKY.hemi.groundColor.setRGB(0.3,0.28,0.17);
-  // environment from sky
+  SKY.hemi.intensity=(NAT.ok?1.12:1)*lerp(1.1,0.85,warm)*smooth(-0.1,0.1,el)+0.1+night*0.06; SKY.hemi.color.setRGB(lerp(NAT.ok?0.92:0.81,0.35,night),lerp(NAT.ok?0.94:0.88,0.42,night),lerp(1,0.7,night)); if(NAT.ok) SKY.hemi.groundColor.setRGB(0.40,0.35,0.23);
+  // environment from sky (every ~24 s of play or when the clock jumps; the small box keeps three.js's own background shader alive:
+  // it was thrown away and translated again every time, which froze the picture every 8 s)
+  if(SKY.envRT&&Math.abs(hour-SKY.envH)<0.19) return; SKY.envH=hour; if(!SKY.envBox){ SKY.envBox=new THREE.Mesh(new THREE.BoxGeometry(0.001,0.001,0.001),new THREE.MeshBasicMaterial({side:THREE.BackSide,depthWrite:false,depthTest:false})); SKY.envBox.position.set(0,-50,0); SKY.envBox.frustumCulled=false; }
   if(!SKY.pmrem) SKY.pmrem=new THREE.PMREMGenerator(renderer);
   const es=new THREE.Scene(); const sm=SKY.mesh.clone(); es.add(sm); sm.material=SKY.mesh.material; sm.scale.setScalar(0.01); sm.position.set(0,0,0); sm.matrixAutoUpdate=true; /* the sky follows the player: the copy did too, so after the first clock tick the light probe sat outside it and all sky light went black */
-  envLandscape(es,1-night,warm);
+  envLandscape(es,1-night,warm); es.add(SKY.envBox);
   if(SKY.envRT) SKY.envRT.dispose(); SKY.envRT=SKY.pmrem.fromScene(es,0,0.1,200); scene.environment=SKY.envRT.texture;
 }
 const _sv=new THREE.Vector3(), _sr=new THREE.Vector3(), _su=new THREE.Vector3();
@@ -8122,6 +8124,21 @@ function buildWater(scene){
   const mat=new THREE.MeshStandardMaterial({color:0x3d4a38,roughness:0.08,metalness:0.0,normalMap:TEX.waterN,normalScale:new THREE.Vector2(0.35,0.35),transparent:true,opacity:0.92});
   const m=new THREE.Mesh(gb.geometry(),mat); m.receiveShadow=true; scene.add(m); SKY.water=mat;
 }
+
+/* ===================== one picture curve for PC and phone =====================
+   Recipe learned from Projet Obélisque (github.com/guillim/projet-obelisque, MIT, © 2026 Guillim and the
+   Projet Obélisque contributors): the Khronos neutral curve keeps the paint colours, then contrast is added by ONE
+   factor taken from the luminance (hues do not move, blacks have a toe so faces in the shade stay readable), then
+   cool shadows and barely warm lights. It is part of every material, so phones get it without an extra pass.
+   Towards night and indoors the exposure is higher and the contrast fades out by itself. */
+const TONE_GLSL=`
+vec3 tuhNeutral(vec3 c){ float x=min(c.r,min(c.g,c.b)); c-=x<0.08?x-6.25*x*x:0.04; float p=max(c.r,max(c.g,c.b)); if(p<0.76) return c; float d=0.24, np=1.0-d*d/(p+d-0.76); c*=np/p; float g=1.0-1.0/(0.15*(p-np)+1.0); return mix(c,vec3(np),g); }
+vec3 tuhTone(vec3 col,float expo){ float day=1.0-smoothstep(1.12,1.6,expo); vec3 c=max(tuhNeutral(max(col,vec3(0.0))*expo*mix(0.95,1.0,day)),vec3(0.0));
+  /* foliage and lawns: calmer, more olive than the raw paint */ float g=clamp((c.g-max(c.r,c.b))*5.0,0.0,1.0); float l0=dot(c,vec3(0.2126,0.7152,0.0722)); c=mix(c,mix(vec3(l0),c,0.74)*vec3(1.08,0.96,0.86),g*0.9);
+  float l=dot(c,vec3(0.3,0.59,0.11)), q=max(1.0-l/0.3,0.0); float f=mix(1.0,sqrt(l+0.34*q*q)*1.16,0.7+0.3*day); float t=clamp(l*f*2.5,0.0,1.0);
+  return clamp(c*f*mix(vec3(1.0),mix(vec3(0.94,0.985,1.08),vec3(1.015,1.0,0.965),t),0.35+0.65*day),0.0,1.0); }
+`;
+{ const k='vec3 CustomToneMapping( vec3 color ) { return color; }', C=THREE.ShaderChunk; if(C.tonemapping_pars_fragment.includes(k)) C.tonemapping_pars_fragment=C.tonemapping_pars_fragment.replace(k,TONE_GLSL+'\nvec3 CustomToneMapping( vec3 color ) { return tuhTone( color, toneMappingExposure ); }'); else console.warn('tone chunk changed'); }
 
 /* ===================== post-processing: SSAO + filmic grade + FXAA ===================== */
 const POST={enabled:false};
@@ -8164,17 +8181,11 @@ function setupPost(renderer){
       uniform sampler2D tAO; uniform vec2 res; varying vec2 vUv; void main(){ vec2 px=1.0/res; float s=0.0; for(int x=-2;x<2;x++) for(int y=-2;y<2;y++) s+=texture2D(tAO,vUv+(vec2(float(x),float(y))+0.5)*px).r; gl_FragColor=vec4(vec3(s/16.0),1.0); }`});
     POST.comp=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{tColor:{value:null},tAO:{value:null},tB1:{value:null},tB2:{value:null},bloomK:{value:0.22},exposure:{value:0.92},aoK:{value:0.85},night:{value:0},gray:{value:0}},vertexShader:vs,fragmentShader:`
       uniform sampler2D tColor, tAO, tB1, tB2; uniform float exposure, aoK, bloomK, night, gray; varying vec2 vUv;
-      vec3 RRTAndODTFit(vec3 v){ vec3 a=v*(v+0.0245786)-0.000090537; vec3 b=v*(0.983729*v+0.4329510)+0.238081; return a/b; }
-      vec3 aces(vec3 c){ const mat3 I=mat3(vec3(0.59719,0.07600,0.02840),vec3(0.35458,0.90834,0.13383),vec3(0.04823,0.01566,0.83777)); const mat3 O=mat3(vec3(1.60475,-0.10208,-0.00327),vec3(-0.53108,1.10813,-0.07276),vec3(-0.07367,-0.00605,1.07602)); c*=exposure/0.6; c=I*c; c=RRTAndODTFit(c); c=O*c; return clamp(c,0.0,1.0); }
+      ${TONE_GLSL}
       vec3 toSRGB(vec3 c){ return mix(pow(c,vec3(0.41666))*1.055-0.055,c*12.92,vec3(lessThanEqual(c,vec3(0.0031308)))); }
       void main(){ vec3 c=texture2D(tColor,vUv).rgb; float ao=texture2D(tAO,vUv).r; c*=mix(1.0,ao,aoK);
         vec3 bl=texture2D(tB1,vUv).rgb*0.6+texture2D(tB2,vUv).rgb*0.9; c+=bl*bloomK*(1.0+night*1.5);
-        vec3 t=aces(c);
-        float l=dot(t,vec3(0.2126,0.7152,0.0722));
-        // GTA V-like grade: calmer, olive greens; warm highlights; cool, slightly lifted shadows; a touch more contrast
-        float gdom=clamp((t.g-max(t.r,t.b))*4.0,0.0,1.0); t=mix(t,mix(vec3(l),t,0.62)*vec3(1.07,1.0,0.9),gdom*0.85);
-        t=mix(vec3(l),t,1.06); t=mix(t,t*vec3(1.04,1.0,0.93),smoothstep(0.4,1.0,l)); t=mix(t,t*vec3(0.95,1.0,1.06)+vec3(0.004,0.006,0.012),1.0-smoothstep(0.0,0.3,l));
-        t=clamp((t-0.5)*1.06+0.5,0.0,1.0);
+        vec3 t=tuhTone(c,exposure);
         float gl2=dot(t,vec3(0.2126,0.7152,0.0722)); t=mix(t,vec3(gl2)*vec3(1.04,0.97,0.92)*0.85,gray);
         vec2 q=vUv-0.5; t*=1.0-dot(q,q)*(0.5+gray*0.6); gl_FragColor=vec4(toSRGB(t),1.0); }`});
     POST.fxaa=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{tDiffuse:{value:null},res:{value:new THREE.Vector2()}},vertexShader:vs,fragmentShader:`
@@ -8192,7 +8203,7 @@ function setupPost(renderer){
 }
 // eye adaptation: walking into the church / a house the picture slowly brightens, outside it settles back
 function exposureTick(renderer){ const P=typeof PLAYER!=='undefined'?PLAYER:null; let indoor=false; if(P&&GAME.started&&!P.driving){ indoor=(typeof INSIDE!=='undefined'&&!!INSIDE)||floorAt(P.pos.x,P.pos.z)>getHeight(P.pos.x,P.pos.z)+0.3; }
-  const nt=(typeof SKY!=='undefined'&&SKY.night)||0; const base=1.08*(1+0.6*nt), want=indoor?((typeof INSIDE!=='undefined'&&INSIDE)?1.25:1.9):base; /* eyes adapt at night: you can still see the street */ POST.expo=POST.expo===undefined?base:POST.expo+(want-POST.expo)*0.04; if(POST.comp) POST.comp.uniforms.exposure.value=POST.expo; renderer.toneMappingExposure=POST.expo; }
+  const nt=(typeof SKY!=='undefined'&&SKY.night)||0; const base=1.08*(1+0.32*nt), want=indoor?((typeof INSIDE!=='undefined'&&INSIDE)?1.1:1.3):base; /* eyes adapt at night: you can still see the street */ POST.expo=POST.expo===undefined?base:POST.expo+(want-POST.expo)*0.04; if(POST.comp) POST.comp.uniforms.exposure.value=POST.expo; renderer.toneMappingExposure=POST.expo; }
 function renderFrame(renderer,scene,camera){ exposureTick(renderer);
   if(!POST.enabled){ renderer.setRenderTarget(null); renderer.render(scene,camera); return; }
   renderer.setRenderTarget(POST.rt); renderer.render(scene,camera);
@@ -8360,7 +8371,7 @@ function setupMenus(){
 function fmtHour(h){ const H=Math.floor(h), m=Math.round((h-H)*60); return H+':'+String(m).padStart(2,'0'); }
 
 /* ===================== main ===================== */
-const GAME={perf:{ema:16,t:0},basePR:1,started:false,paused:false,time:0,hour:16.5,q:1,touch:('ontouchstart' in window)&&matchMedia('(pointer:coarse)').matches,dragLook:false};
+const GAME={perf:{ema:16,t:0},basePR:1,started:false,paused:false,time:0,hour:17.1,q:1,touch:('ontouchstart' in window)&&matchMedia('(pointer:coarse)').matches,dragLook:false};
 /* real size of the game view (iPhone home-screen apps report a stale innerWidth/innerHeight for a while) */
 function VW(){ const v=document.getElementById('view'); const w=v?v.clientWidth:0; return w>0?w:innerWidth; }
 function VH(){ const v=document.getElementById('view'); const h=v?v.clientHeight:0; return h>0?h:innerHeight; }
@@ -8381,7 +8392,7 @@ async function main(){
   const q=detectQuality(); GAME.q=q;
   document.querySelectorAll('[data-q]').forEach(x=>x.classList.toggle('sel',+x.dataset.q===q));
   const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:GAME.touch?'default':'high-performance',stencil:false});
-  renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=0.92;
+  renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.CustomToneMapping; renderer.toneMappingExposure=0.92;
   renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.25)); renderer.setSize(VW(),VH()); $('view').appendChild(renderer.domElement); renderer.domElement.addEventListener('webglcontextlost',e=>e.preventDefault(),false); /* let the browser give the context back (iOS drops it when the tab is in the background) */
   renderer.debug.checkShaderErrors=/[?&]dev/.test(location.search); /* the check waits for every shader one by one */ ANISO=Math.min(8,renderer.capabilities.getMaxAnisotropy()); GAME.renderer=renderer;
@@ -8422,7 +8433,7 @@ async function main(){
   teleport(START.x,START.z,START.look[0],START.look[1]);
   // warm up shaders in the background, for the target we really draw to (compiling for the screen while the game draws into
   // POST.rt was wasted work: everything was compiled again in the first frame and the game stood still for ~13 s)
-  await step(0.97,'Palim svjetla u selu…'); try{ fxInit(); buildWeaponModels(); }catch(e){ console.warn('oružje',e); } /* the muzzle-flash light must exist before the materials are prepared */ { renderer.setRenderTarget(POST.enabled?POST.rt:null); let done=null; try{ updateSun(new THREE.Vector3(START.x,getHeight(START.x,START.z),START.z)); done=renderer.compileAsync(scene,camera); }catch(e){ console.warn('priprema',e); } renderer.setRenderTarget(null); if(done) await Promise.race([done.catch(()=>{}),new Promise(r=>setTimeout(r,GAME.touch?12000:20000))]); }
+  await step(0.97,'Palim svjetla u selu…'); try{ fxInit(); buildWeaponModels(); }catch(e){ console.warn('oružje',e); } /* the muzzle-flash light must exist before the materials are prepared */ { renderer.setRenderTarget(POST.enabled?POST.rt:null); let done=null; try{ prewarmMake(); updateSun(new THREE.Vector3(START.x,getHeight(START.x,START.z),START.z)); done=renderer.compileAsync(scene,camera); }catch(e){ console.warn('priprema',e); } renderer.setRenderTarget(null); if(done) await Promise.race([done.catch(()=>{}),new Promise(r=>setTimeout(r,GAME.touch?12000:20000))]); }
   await step(0.99,'Još malo…'); try{ rebuildNearTrees(START.x,START.z); renderer.shadowMap.needsUpdate=true; renderFrame(renderer,scene,camera); }catch(e){ console.warn('prvi kadar',e); }
   UI.progress(1,'Spremno'); $('go').disabled=false; $('go').textContent=goLabel(); $('start').classList.add('ready'); try{ lookInit(); }catch(e){ console.warn(e); }
   let last=performance.now(), fr=0;
@@ -12800,6 +12811,65 @@ function coverTick(){ const C=COVER; coverUi(); if((C.tk=(C.tk||0)+1)%9) return;
   if(C.bC){ const g=document.getElementById('twpn'), r=g?g.getBoundingClientRect():null; const ok=r&&r.width>0; if(ok){ C.bC.style.left=(r.left-54-12)+'px'; C.bC.style.top=(r.top+r.height/2-27)+'px'; C.bZ.style.left=(r.left-2*(54+12))+'px'; C.bZ.style.top=(r.top+r.height/2-27)+'px'; } C.bC.classList.toggle('show',!!ok); C.bC.classList.toggle('on',!!PLAYER.crouch); C.bZ.classList.toggle('show',!!ok&&(C.on||!!near)); C.bZ.classList.toggle('on',C.on); } }
 { const _tt=tpsTick; tpsTick=function(dt){ if(COVER.on&&(PLAYER.driving||PLAYER.riding||PLAYER.heli||COMBAT.dead||!(tpsActive()||tpsScoped()))) coverLeave(); if(!COVER.on){ COVER.deep*=0.85; COVER.blind=false; } _tt(dt); try{ coverTick(); }catch(e){} }; }
 { const _tp=teleport; teleport=function(x,z,a,b){ coverLeave(); return _tp(x,z,a,b); }; }
+
+/* ===================== two shadow maps: what stands still / what moves =====================
+   The whole village used to be redrawn into the shadow map every frame. (Redrawing it every second frame was tried
+   before and felt jerky.) Now houses, trees, fences and parked cars are drawn only when you have moved a few metres,
+   the sun has moved, or one of them changed; people, driven cars and other moving things have a small map of their
+   own round you, drawn every frame. The second light is black: it only carries that map, and the shader below
+   uses its shadow on the light of the real sun. */
+const SHC={S:[],D:[],n:0,off:false,dirty:true,c:new THREE.Vector3(1e9,0,0),dir:new THREE.Vector3(),t:0,R:30};
+{ const C=THREE.ShaderChunk, a=C.lights_fragment_begin.indexOf('\t#pragma unroll_loop_start',C.lights_fragment_begin.indexOf('NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )')), e='#pragma unroll_loop_end', b=C.lights_fragment_begin.indexOf(e,a)+e.length;
+  C.lights_fragment_begin=C.lights_fragment_begin.slice(0,a)+`
+	directionalLight = directionalLights[ 0 ];
+	getDirectionalLightInfo( directionalLight, directLight );
+	#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+	if ( directLight.visible && receiveShadow ) {
+		directionalLightShadow = directionalLightShadows[ 0 ];
+		float shS = getShadow( directionalShadowMap[ 0 ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ 0 ] );
+		#if NUM_DIR_LIGHT_SHADOWS > 1
+		directionalLightShadow = directionalLightShadows[ 1 ];
+		shS = min( shS, getShadow( directionalShadowMap[ 1 ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ 1 ] ) );
+		#endif
+		directLight.color *= shS;
+	}
+	#endif
+	RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+`+C.lights_fragment_begin.slice(b); }
+function shcInit(){ const sun=SKY.sun; if(!sun||SHC.light) return; const l=new THREE.DirectionalLight(0x000000,0); l.castShadow=true; l.name='sjena ljudi'; const r=SHC.R, c=l.shadow.camera; c.left=c.bottom=-r; c.right=c.top=r; c.near=1; c.far=160; c.updateProjectionMatrix(); const s=GAME.touch?1024:2048; l.shadow.mapSize.set(s,s); l.shadow.bias=-0.0006; l.shadow.normalBias=0.03; GAME.scene.add(l); GAME.scene.add(l.target); SHC.light=l;
+  const flip=(L,on)=>{ for(const e of L) e.o.castShadow=on; };
+  const us=sun.shadow.updateMatrices.bind(sun.shadow), ud=l.shadow.updateMatrices.bind(l.shadow);
+  sun.shadow.updateMatrices=function(a,b){ if(!SHC.off){ flip(SHC.S,true); flip(SHC.D,false); SHC.n++; } us(a,b); };
+  l.shadow.updateMatrices=function(a,b){ if(!SHC.off){ flip(SHC.S,false); flip(SHC.D,true); } ud(a,b); }; }
+const shcSame=(e,m)=>{ const a=m.elements, b=e.m; return Math.abs(a[12]-b[0])<0.004&&Math.abs(a[13]-b[1])<0.004&&Math.abs(a[14]-b[2])<0.004&&Math.abs(a[0]-b[3])<0.002&&Math.abs(a[2]-b[4])<0.002&&Math.abs(a[5]-b[5])<0.002; };
+const shcPut=e=>{ const a=e.o.matrixWorld.elements; e.m=[a[12],a[13],a[14],a[0],a[2],a[5]]; e.v=e.o.isInstancedMesh?e.o.instanceMatrix.version:0; };
+const shcSeen=o=>{ for(let p=o;p;p=p.parent){ if(!p.visible) return false; if(p===GAME.scene) return true; } return false; };
+function shcScan(){ /* anything new that casts a shadow starts as "moving"; two seconds without a move and it joins the still ones */
+  GAME.scene.traverse(o=>{ if(!o.isMesh||o.__shc||!o.castShadow) return; const e={o,moves:0,skin:!!o.isSkinnedMesh}; o.__shc=e; shcPut(e); if(o.userData.treeCell){ e.cell=true; o.castShadow=false; SHC.S.push(e); SHC.dirty=true; } else SHC.D.push(e); });
+  const D=[]; for(const e of SHC.D){ if(!shcSeen(e.o)){ if(shcRoot(e.o)) D.push(e); else e.o.__shc=null; continue; } if(!e.skin&&e.moves<4&&e.seen&&shcSame(e,e.o.matrixWorld)&&(!e.o.isInstancedMesh||e.o.instanceMatrix.version===e.v)){ SHC.S.push(e); e.o.castShadow=false; SHC.dirty=true; } else { e.seen=true; shcPut(e); D.push(e); } } SHC.D=D; }
+const shcRoot=o=>{ for(let p=o;p;p=p.parent) if(p===GAME.scene) return true; return false; };
+function shcWatch(){ const S=SHC.S; let out=false; const k0=SHC.i=((SHC.i||0)+1)%12; for(let i=0;i<S.length;i++){ const e=S[i]; if(e.cell) continue; if(e.o.isInstancedMesh){ if(e.o.instanceMatrix.version!==e.v){ e.v=e.o.instanceMatrix.version; SHC.dirty=true; } } if(!shcSame(e,e.o.matrixWorld)||(i%12===k0&&!shcSeen(e.o))){ e.moves++; e.out=true; e.seen=false; out=true; } }
+  if(out){ SHC.S=S.filter(e=>{ if(!e.out) return true; e.out=false; e.o.castShadow=true; shcPut(e); SHC.D.push(e); return false; }); SHC.dirty=true; } }
+{ const _us=updateSun, v=new THREE.Vector3();
+  updateSun=function(p){ const sun=SKY.sun; if(!GAME.scene) return _us(p); shcInit(); const l=SHC.light, sh=sun.shadow;
+    if(SHC.off){ if(SHC.S.length||SHC.D.length){ for(const e of SHC.S.concat(SHC.D)){ e.o.castShadow=true; e.o.__shc=null; } SHC.S=[]; SHC.D=[]; } sh.autoUpdate=true; l.shadow.autoUpdate=false; l.shadow.needsUpdate=!l.shadow.map; SHC.dirty=true; SHC.t=0; return _us(p); }
+    const now=performance.now(); if(now>SHC.t){ SHC.t=now+2000; shcScan(); } shcWatch(); sh.autoUpdate=false; l.shadow.autoUpdate=true;
+    const M=SKY.shadowR>80?12:7; if(SHC.dirty||!sh.map||SHC.c.distanceToSquared(p)>M*M||SHC.dir.dot(SKY.dir)<0.99998){ SHC.dirty=false; SHC.c.copy(p); SHC.dir.copy(SKY.dir); _us(p); sh.needsUpdate=true; }
+    /* the small map sits a little ahead of you, where you look */ GAME.camera.getWorldDirection(v); v.y=0; v.normalize().multiplyScalar(SHC.R*0.55).add(p); const tex=2*SHC.R/l.shadow.mapSize.x, d=SKY.dir;
+    _sr.set(0,1,0).cross(_sv.copy(d).negate()).normalize(); _su.copy(_sv).cross(_sr).normalize(); const a=Math.round(v.dot(_sr)/tex)*tex, b=Math.round(v.dot(_su)/tex)*tex, c=v.dot(_sv); l.target.position.set(0,0,0).addScaledVector(_sr,a).addScaledVector(_su,b).addScaledVector(_sv,c); l.position.copy(l.target.position).addScaledVector(d,80); l.target.updateMatrixWorld(); }; }
+{ const _rn=rebuildNearTrees; rebuildNearTrees=function(x,z){ const n=VEG.cells?VEG.cells.size:0, a=VEG.onCells; _rn(x,z); if(VEG.cells.size!==n) SHC.t=0; /* new fields join the still map at once */ if(!a||a.size!==VEG.onCells.size||[...VEG.onCells].some(k=>!a.has(k))) SHC.dirty=true; }; }
+
+/* ===================== nothing is prepared in the middle of the game =====================
+   A material that first appears (or changes its textures) during play makes the graphics chip translate a new shader:
+   the picture stood still for 0.3–0.6 s each time (measured in the browser's graphics process). Everything that used to
+   be created on first need is created here, while the title is still on, and every shader is drawn once out of sight. */
+function prewarmMake(){ for(const f of [()=>nightLights(),()=>waterInit(),()=>intTick(0),()=>lifeTick(0),()=>giverMarks(),()=>heliInit(),()=>lookTick(0),()=>rainTick(0)]) try{ f(); }catch(e){} }
+/* one mesh per shader is drawn once into the target of the game, wherever it is in the village */
+function prewarmDraw(){ const R=GAME.renderer, sc=GAME.scene, cam=GAME.camera, seen=new Set(), rep=[], hid=[], lay=[]; const c2=cam.clone(); c2.layers.set(6);
+  sc.traverse(o=>{ if(o.isLight){ lay.push([o,o.layers.mask]); o.layers.enable(6); return; } if(!o.material||!(o.isMesh||o.isPoints||o.isLine||o.isSprite)) return; if(o.isInstancedMesh&&!o.count) return; let nw=false; for(const m of [].concat(o.material)){ const p=R.properties.get(m).currentProgram, k=p?p.id+'|'+(o.isSkinnedMesh?1:0)+(m.side)+(m.transparent?1:0):null; if(!k||seen.has(k)) continue; seen.add(k); nw=true; } if(nw) rep.push(o); });
+  for(const o of rep){ lay.push([o,o.layers.mask]); o.layers.enable(6); hid.push([o,'frustumCulled',o.frustumCulled]); o.frustumCulled=false; for(let p=o;p&&p!==sc;p=p.parent) if(!p.visible){ hid.push([p,'visible',false]); p.visible=true; } }
+  const rt=R.getRenderTarget(), up=R.shadowMap.needsUpdate; try{ R.shadowMap.needsUpdate=false; R.setRenderTarget(POST.enabled?POST.rt:null); R.render(sc,c2); }finally{ R.shadowMap.needsUpdate=up; R.setRenderTarget(rt); for(const [o,m] of lay) o.layers.mask=m; for(const [o,k,v] of hid.reverse()) o[k]=v; } SHC.warm=(SHC.warm||0)+rep.length; return rep.length; }
+{ const _tw=ttWarm; ttWarm=function(){ prewarmMake(); _tw(); try{ prewarmDraw(); }catch(e){ console.warn('priprema slike',e); } }; }
 
 document.addEventListener('DOMContentLoaded',()=>{});
 (function(){ const tm=document.getElementById('tmap'), tu=document.getElementById('tmenu'); if(tm) tm.addEventListener('pointerdown',(e)=>{ e.preventDefault(); if(!GAME.started) return; openMap(!UI.mapOpen); if(!UI.mapOpen) resumeGame(); }); if(tu) tu.addEventListener('pointerdown',(e)=>{ e.preventDefault(); if(!GAME.started) return; togglePause(!GAME.paused); }); const tf=document.getElementById('tfs'); if(tf) tf.addEventListener('pointerdown',(e)=>{ e.preventDefault(); toggleFullscreen(); }); const fb=document.getElementById('fsbtn'); if(fb) fb.addEventListener('click',()=>toggleFullscreen()); const cb=document.getElementById('carbtn'); if(cb) cb.addEventListener('touchstart',e=>{ e.preventDefault(); useCarKey(); },{passive:false}); const eb=document.getElementById('exitbtn'); if(eb) eb.addEventListener('touchstart',e=>{ e.preventDefault(); if(PLAYER.heli) exitHeli(); else if(PLAYER.riding) exitRide(); else exitCar(); },{passive:false}); const pn=document.getElementById('pname'); if(pn){ try{ pn.value=localStorage.getItem('tuhelj_name')||''; }catch(e){} pn.addEventListener('keydown',e=>{ e.stopPropagation(); if(e.key==='Enter'&&!document.getElementById('go').disabled) startGame(); }); } const $$=(id)=>document.getElementById(id);
