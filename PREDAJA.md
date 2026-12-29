@@ -346,3 +346,12 @@ Istraživanje sličnih igara, mjerenja i plan dalje: `ISTRAZIVANJE.md`.
 - Točnost na 420 neovisnih točaka: ravno 0,3 m, strme padine 2–3 m.
 - `photoTerrain` više ne oblikuje tlo; škola ima dvije razine (`SCH_LV.old` uz cestu, `SCH_LV.top` dvorište); `carveStreams` spušta male potoke; `gradeRoads` jače gladi glavne ceste.
 - Zna se: bezimeni potok kod (435,-360) na istoku ide kroz brežuljak – tlocrt istoka još nije iz katastra.
+
+## Lik i kabina (prosinac 2026.)
+- `68_cockpit.js`: nova unutrašnjost auta (`buildCockpit`), spojena po materijalima u desetak crtanja; mjesto volana daje `wheelSpot(v)`. Prva kabina gradi se iza naslova (`prewarmMake` u `69_body.js`).
+- `69_body.js`: za volanom sjedi pravo tijelo igrača. U prvom licu glava se skriva, a oči su na mjestu kamere. Ruke drže obruč i prehvaćaju u zavoju (`driveBody`, `DRH`). Ne vrijedi za motore, formulu i traktor.
+- Hod: `locoStep` pušta stroll/walk/run u istom koraku (`REAL.loco` = izmjerena faza i duljina koraka) i miješa ih po brzini. Kad lik stoji nijedan korak nema težinu, pa se računa sa `stroll`: bez toga dijeljenje s nulom pokvari kameru zauvijek.
+- Kukovi idu u smjeru kretanja, prsa ostaju na meti (`BD.hip`), trzaj je opruga (`BD.kick`).
+- Svi pomaci kostiju idu između `bzBase` (početak kadra) i `bzDone` (kraj): tako se ne mogu zbrojiti iz kadra u kadar.
+- Šake: `punch` ima četiri udarca (`BD.n`: direkt, križni, kroše, aperkat), poza je u `fistPose`, palac u `BD.th`.
+- Karta: u k.o. Tuhelj kuće odgovaraju zračnoj snimci; 472 kuće izvan nje (istok) još su nagađane.
