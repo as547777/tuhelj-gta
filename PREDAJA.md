@@ -315,10 +315,12 @@ Web igra u three.js r159 (bez bundlera). Svi moduli iz `src/` spajaju se u JEDAN
 - Glas (`62_voice.js`, govor uređaja) izbačen na želju korisnika: ostaju samo titlovi. Ne vraćati.
 
 ### Runda 7: prava karta (29. 12. 2026.)
-- Kuće u k.o. Tuhelj su iz službenog katastra (DGU, `https://oss.uredjenazemlja.hr/oss/public/atom/ko-313734.zip`, Otvorena dozvola): `tools/katastar_gml.py` pretvara zip u koordinate igre, `tools/katastar.py` slaže `D.bld` u `data.json`. Ulaz mora biti `data.json` od prije runde 7 (commit fda9fbb), ne već obrađen. 263 nagađane kuće van, 440 stvarnih unutra. Izvan k.o. (istok: Lipnica, Terme) kuće su i dalje nagađane.
+- Kuće u k.o. Tuhelj su iz službenog katastra (DGU, `https://oss.uredjenazemlja.hr/oss/public/atom/ko-313734.zip`, Otvorena dozvola): `tools/katastar_gml.py` pretvara zip u koordinate igre, `tools/katastar.py` slaže `D.bld` u `data.json`. Ulaz mora biti `data.json` od prije runde 7 (commit fda9fbb), ne već obrađen. 263 nagađane kuće van, 433 stvarne unutra. Izvan k.o. (istok: Lipnica, Terme) kuće su i dalje nagađane.
 - Čega u katastru nema ili je staro (EXTRA, FIX, PLACE u `katastar.py`) uzeto je sa zračne snimke DGU 2022/23 i provjereno na najnovijoj, 2024. (WMS `orthophoto_lidar_2022_2023`, `orthophoto_2024`, sloj `OI.OrthoimageCoverage`; snimka 2025/26. ne pokriva Tuhelj).
 - Brtija fiksno [-234.6,-51.1, 1.05 rad] (`31_photo.js`, nema više pretrage `cafeFit`); Kod Ruže = katastar 179, dvorište između nje i štale; trgovina PZ, Strahinjčica, župni dvor i kuća Slaviček na pravim tlocrtima.
 - Škola (`SCH` u `38_school.js`): sve po snimci, igralište sjever-jug (kod je u vlastitom okviru, okreće ga `SCQ`), vrtić je L.
 - Pristavčica (`CREEK_FIX`) ucrtana po snimci od Pristave do Horvatske; prije je kod brtije bila 15-20 m predaleko na sjever.
 - Navod izvora (DGU, dozvola, datum, "prerađeno") mora ostati u igri i README-u. Google Street View / Earth se ne smije koristiti za crtanje.
 - Nesigurno, pitati korisnika: koja je zgrada župni dvor (katastar 314 ili vila 42), koja je Pristava 82, je li duga zgrada iza brtije (582) štala.
+
+Istraživanje sličnih igara, mjerenja i plan dalje: `ISTRAZIVANJE.md`.
