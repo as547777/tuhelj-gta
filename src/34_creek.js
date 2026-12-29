@@ -5,7 +5,7 @@
    level meadow → bank down → water → bank up → level again. getHeight() follows the channel (you walk and drive
    into it smoothly), the coarse terrain is cut away under it by a mask, and road crossings become real bridges. */
 const CREEK={on:false,T:2.25,Bh:0.5,Dp:1.35,Wc:2.85,cell:8,cross:[]};
-const CREEK_FIX=[[-530,-52],[-500,-67],[-465,-79],[-430,-88],[-395,-95],[-360,-99],[-330,-101],[-300,-102],[-275,-101.5],[-262,-101],[-253,-101.5],[-246,-104.5],[-240,-108.5],[-232,-110.5],[-222,-111],[-212,-112.5],[-202,-116],[-190,-121]]; // the bridge ~23 m south of the bus stop and the outdoor gym, then between the house and the barn // the bridge ~12 m past the bus stop, then between the white house with the balcony and the long barn (Street View)
+/* traced from the DGU aerial photo 2022/23, from Pristava to the Horvatska */ const CREEK_FIX=[[-806,1],[-749,5],[-695,-0.5],[-652,-4],[-610,-17],[-575,-26],[-530,-40],[-500,-46.5],[-456,-54],[-414,-62.7],[-372,-72.4],[-330,-81],[-289,-88],[-266,-93],[-251,-95],[-234,-92.6],[-205,-91],[-159,-91],[-120,-90],[-80,-87],[-35,-85.5],[10,-80.5],[60,-77.5],[110,-75.5],[150,-73],[215,-65.5],[250,-62.5]]; // the bridge ~23 m south of the bus stop and the outdoor gym, then between the house and the barn // the bridge ~12 m past the bus stop, then between the white house with the balcony and the long barn (Street View)
 function creekDP(xa,xb,za,zb,penF){ const SX=6, SZ=3; const zc=(za!==null?za:zb), Z1=zc-180, Z2=zc+180, nz=Math.round((Z2-Z1)/SZ)+1;
   const BL=[].concat(...D.bld.map(b=>b.r)); const pen=(x,z)=>{ let p=0; for(const r of BL){ const dx=x-r[0], dz=z-r[1]; if(Math.abs(dx)>30||Math.abs(dz)>30) continue; const c=Math.cos(r[2]), sn=Math.sin(r[2]); const lx=Math.abs(dx*c+dz*sn)-r[3]/2, lz=Math.abs(-dx*sn+dz*c)-r[4]/2; const d=Math.hypot(Math.max(lx,0),Math.max(lz,0)); if(d<7) p+=80*(1-d/7); } return p; };
   const FL=LAND.filter(l=>l.t==='farmland').map(l=>({P:l.P,bb:polyBBox(l.P)})); const field=(x,z)=>{ for(const f of FL){ if(x<f.bb[0]||x>f.bb[1]||z<f.bb[2]||z>f.bb[3]) continue; if(pointInPoly(x,z,f.P)) return 22; } return 0; }; /* keep the creek on meadows and field edges, not across ploughed land */
@@ -18,10 +18,10 @@ function creekDP(xa,xb,za,zb,penF){ const SX=6, SZ=3; const zc=(za!==null?za:zb)
   let P=xs.map((x,i)=>[x,zs[i]]); for(let pass=0;pass<3;pass++) P=P.map((p,i)=>{ if(i===0||i===P.length-1) return p; let sx=0,sz=0,n=0; for(let k=-2;k<=2;k++){ const q=P[Math.max(0,Math.min(P.length-1,i+k))]; sx+=q[0]; sz+=q[1]; n++; } return [sx/n,sz/n]; }); return P; }
 function chaikin(P,it){ for(let k=0;k<it;k++){ const Q=[P[0]]; for(let i=0;i<P.length-1;i++){ const a=P[i], b=P[i+1]; Q.push([a[0]*0.75+b[0]*0.25,a[1]*0.75+b[1]*0.25],[a[0]*0.25+b[0]*0.75,a[1]*0.25+b[1]*0.75]); } Q.push(P[P.length-1]); P=Q; } return P; }
 function creekBuild(){ if(CREEK.on) return; for(let i=WATER.length-1;i>=0;i--) if(/Pristav/.test(WATER[i].n||'')) WATER.splice(i,1);
-  const west=creekDP(-1260,-530,null,CREEK_FIX[0][1]);
-  const hv=WATER.find(w=>w.n==='Horvatska'); let zJ=-250; if(hv){ const n=nearOnPoly(hv.P,60,-250); zJ=n.z; }
-  const east=creekDP(-190,60,CREEK_FIX[CREEK_FIX.length-1][1],zJ,(x,z)=>(x<-40&&z>-112?60:0)+(x>-255&&x<-60&&z>-290&&z<-120?90:0));
-  let P=west.slice(0,-1).concat(CREEK_FIX,east.slice(1)); P=chaikin(P,2); const S=resample(P,1.0).map(p=>[p[0],p[1]]);
+  const west=creekDP(-1260,-806,null,CREEK_FIX[0][1]);
+  const hv=WATER.find(w=>w.n==='Horvatska'); if(hv){ const n=nearOnPoly(hv.P,250,-62.5), e=CREEK_FIX[CREEK_FIX.length-1]; e[0]=n.x; e[1]=n.z; }
+  
+  let P=west.slice(0,-1).concat(CREEK_FIX); P=chaikin(P,2); const S=resample(P,1.0).map(p=>[p[0],p[1]]);
   const N=S.length, h0=new Float32Array(N); for(let i=0;i<N;i++) h0[i]=getHeight(S[i][0],S[i][1]);
   // flow from the higher end; the bed only ever goes down the way the water runs
   const up0=h0[0]>=h0[N-1]; const bed=new Float32Array(N); { let prevB=1e9; for(let k=0;k<N;k++){ const i=up0?k:N-1-k; let b=Math.min(prevB,h0[i]-CREEK.Dp); b=Math.max(b,h0[i]-3.0); bed[i]=b; prevB=Math.min(prevB,b); } }

@@ -44,18 +44,13 @@ function photoLand(){ const A=PHOTO.axis; if(!A) return;
   // drop OSM houses between that lane and the meadow
   { const lane=ROADS.find(r=>r.t==='unclassified'&&r.P.some(p=>Math.hypot(p[0]+434,p[1]+119)<12)); if(lane){ const laneZ=(x)=>{ let best=null,bd=1e9; for(let i=0;i<lane.P.length-1;i++){ const a=lane.P[i], b=lane.P[i+1]; if((x-a[0])*(x-b[0])<=0){ const t=(x-a[0])/((b[0]-a[0])||1e-6); return a[1]+(b[1]-a[1])*t; } const d=Math.min(Math.abs(x-a[0]),Math.abs(x-b[0])); if(d<bd){ bd=d; best=Math.abs(x-a[0])<Math.abs(x-b[0])?a[1]:b[1]; } } return best; };
       for(let i=D.bld.length-1;i>=0;i--){ const q=D.bld[i]; if(q.n) continue; const r0=q.r[0]; if(r0[0]<-445||r0[0]>-280) continue; const lz=laneZ(r0[0]); if(lz===null) continue; if(r0[1]>lz+4&&r0[1]<lz+70) D.bld.splice(i,1); } } }
-  // Kafić Putniku: long side on the road from the north, arcaded annex along the main road — placed and turned so the whole
-  // building hugs the bend with just the pavement between it and the carriageway (search over turn + shift)
-  { const c=D.bld.find(q=>q.k==='cafe'); if(c){ const r=c.r[0]; const RS=ROADS.filter(q=>q.t==='secondary'&&q.P.some(p=>Math.hypot(p[0]+245,p[1]+50)<40)).map(q=>({P:smoothCorners(q.P,8,2),w:q.w}));
-      const HUG=[[-10.5,4.25],[-4,4.25],[3.6,4.25]], KEEP=[[8.4,4.0],[10.4,2.0],[10.4,-6],[10.4,-11],[10.4,-15.6]];
-      const dist=(x,z)=>{ let d=1e9, need=5; for(const R of RS){ const q=nearOnPoly(R.P,x,z).d; if(q<d){ d=q; need=R.w/2+1.9; } } return [d,need]; };
-      const cost=(A,cx,cz)=>{ const ca=Math.cos(A), sa=Math.sin(A); let J=0; for(const [lx,lz] of HUG){ const [d,need]=dist(cx+ca*lx-sa*lz, cz+sa*lx+ca*lz); J+= d<need?300*(need-d)**2:(d-need)**2; } for(const [lx,lz] of KEEP){ const [d,need]=dist(cx+ca*lx-sa*lz, cz+sa*lx+ca*lz); if(d<need) J+=300*(need-d)**2; } return J; }; /* the long front parallel to the road from the north, the arcade just kept off the carriageway */
-      let best=[Math.PI/2,-237.6,-57.2], bj=1e18; const RD=Math.atan2(16,3); for(let A=RD-0.06;A<=RD+0.06;A+=0.02) for(let dx=-8;dx<=8;dx+=0.5) for(let dz=-8;dz<=8;dz+=0.5){ const j=cost(A,-237.6+dx,-57.2+dz); if(j<bj){ bj=j; best=[A,-237.6+dx,-57.2+dz]; } }
-      { const b0=best.slice(); for(let A=b0[0]-0.03;A<=b0[0]+0.03;A+=0.01) for(let dx=-0.5;dx<=0.5;dx+=0.125) for(let dz=-0.5;dz<=0.5;dz+=0.125){ const j=cost(A,b0[1]+dx,b0[2]+dz); if(j<bj){ bj=j; best=[A,b0[1]+dx,b0[2]+dz]; } } }
+  // Kafić Putniku
+  { const c=D.bld.find(q=>q.k==='cafe'); if(c){ const r=c.r[0]; /* DGU aerial photo + cadastre 165: the pub stands on the very corner, long side at 60°, the arcade along the main road */
+      const best=[1.05,-234.6,-51.1];
       const [A,cx,cz]=best; c.r=[[cx,cz,A,r[3],r[4],r[5]||15]]; const ca=Math.cos(A), sa=Math.sin(A); const L=(lx,lz)=>[cx+ca*lx-sa*lz, cz+sa*lx+ca*lz];
-      if(c.dw) c.dw=L(14,-10); PHOTO.cafeFit={A,cx,cz,J:bj};
+      if(c.dw) c.dw=L(14,-10); PHOTO.cafeFit={A,cx,cz};
       // the little yard right behind the pub: apartment balcony toward the gate, the grey-and-white T-Roc beside it
-      PUBYARD.apt=L(-14,-28.5); PUBYARD.aptA=A; PUBYARD.gate=L(-12,5.5); PUBYARD.troc=[L(-21.5,-8),L(-21.5,-3)]; } }
+      PUBYARD.apt=[-219.4,-62.6]; PUBYARD.aptA=Math.PI/2; /* cadastre 179: the house on the east side of the yard, gable to the gate */ PUBYARD.gate=L(-12,5.5); PUBYARD.troc=[[-229.5,-66.8],[-235,-66.8]]; } }
   // Street View (Oct 2026): the house beside the church does not exist — its plot is a car park
   for(let i=D.bld.length-1;i>=0;i--){ const r=D.bld[i].r[0]; if(D.bld[i].k==='house'&&Math.hypot(r[0]+309.8,r[1]+22)<3){ PHOTO.churchPark=r.slice(); D.bld.splice(i,1); } }
   // "Kod Ruže" stands inside the pub's walled yard, just behind the café (Street View "38 Tuhelj"); the gate opens to the road from Lovrečan
@@ -63,9 +58,9 @@ function photoLand(){ const A=PHOTO.axis; if(!A) return;
   // the bus stop is on the café side of the road, in front of the gravel lot east of the arcade (Street View)
   { const p=(D.pois||[]).find(q=>q.k==='bus_stop'&&Math.hypot(q.x+213,q.z+30)<8); const rd=ROADS.find(r=>r.t==='secondary'&&r.P.some(q=>Math.hypot(q[0]+213,q[1]+30)<12)); if(p&&rd){ const n=nearOnPoly(rd.P,p.x,p.z); p.x=n.x+n.tz*4.5; p.z=n.z-n.tx*4.5; } }
   // Street View "38 Tuhelj": the salmon-red house with the white balcony stands right behind the column, facing the bend
-  if(!D.bld.some(b=>b.st==='salmonPlaza')) D.bld.push({k:'house',st:'salmonPlaza',lv:2,f:2,r:[[-252.6,-21.2,Math.PI+0.25,11,9,15]]});
+  if(!D.bld.some(b=>b.st==='salmonPlaza')) D.bld.push({k:'house',st:'salmonPlaza',lv:2,f:2,r:[[-251.7,-14.5,Math.PI,12,10,15]]});
   try{ pristavaLand(); }catch(e){ console.warn('pristava',e); }
-  NOHEDGE.push([-211,-42,10],[PUBYARD.apt[0]-1,PUBYARD.apt[1]+1,15],[-309.8,-22,11]);
+  NOHEDGE.push([-247,-27,10],[-211,-42,10],[PUBYARD.apt[0]-1,PUBYARD.apt[1]+1,15],[-309.8,-22,11]);
   const inWide=(x,z)=>{ const dx=x-A.H[0], dz=z-A.H[1]; const t=(dx*A.ux+dz*A.uz)/A.L, d=Math.abs(-dx*A.uz+dz*A.ux); return t>0.02&&t<1.08&&d<110; };
   for(const l of LAND){ if(l.t!=='farmland') continue; const c=polyCentroid(l.P); const k=l.P.filter(p=>inWide(p[0],p[1])).length; if(inMeadow(c[0],c[1])||k>=l.P.length*0.4) l.t='meadow'; }
   for(const r of ROADS){ if(r.t!=='unclassified'&&r.t!=='track'&&r.t!=='service') continue; if(r.P.some(p=>Math.hypot(p[0]+434,p[1]+119)<12)||r.P.some(p=>Math.hypot(p[0]-A.H[0],p[1]-A.H[1])<30)){ r.gravel=true; r.w=Math.min(r.w,3.4); } } }
