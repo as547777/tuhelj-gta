@@ -3,11 +3,11 @@
    a raised terrace with a brown picket railing along the gable, a dark brown door on the long side toward the driveway,
    white window surrounds, brown tiled roof and a red-roofed wing behind. North of it a dark-red timber carport with a car,
    gravel driveway from the road, fruit orchard and flower beds toward the road. */
-const PRIST={H:[-688.9,135.2], garage:[-681.5,147.8]};
+const PRIST={H:[-672.1,143.0], ang:0.485, garage:[-672.8,128.3] /* cadastre + DGU aerial photo 2024 */};
 function pristavaLand(){ const h=D.bld.find(b=>b.k==='house'&&Math.hypot(b.r[0][0]-PRIST.H[0],b.r[0][1]-PRIST.H[1])<3); if(h){ h.st='pristava82'; h.n='Pristava 82'; }
-  for(let i=D.bld.length-1;i>=0;i--){ const r=D.bld[i].r[0]; if(Math.hypot(r[0]-PRIST.garage[0],r[1]-PRIST.garage[1])<2.5) D.bld.splice(i,1); } /* no garage in front of the orchard (photo) */
+  for(let i=D.bld.length-1;i>=0;i--){ const r=D.bld[i].r[0]; if(Math.hypot(r[0]-PRIST.garage[0],r[1]-PRIST.garage[1])<2.5) D.bld.splice(i,1); } /* the timber carport is built by hand below */
   NOHEDGE.push([-672,138,24]); }
-function pristavaHouse(cs,scene,b){ const [cx,cz]=b.rect; const ang=0; const F=frame(cx,cz,ang); const y0=b.hmax+0.15, yb=b.hmin-0.6; b.y0=y0;
+function pristavaHouse(cs,scene,b){ const [cx,cz]=b.rect; const ang=PRIST.ang; const F=frame(cx,cz,ang); const y0=b.hmax+0.15, yb=b.hmin-0.6; b.y0=y0;
   const g=(k)=>cs.get(k,cx,cz); const G=g('wall'), T=g('trim'), Wd=g('wood'), St=g('stonem'), Hd=g('hedge'), Mt=g('metal'); const Hh={wall:G,trim:T,glass:g('glassW'),slats:g('slats')};
   const PINK=lin('#efc9b4'), WHT=lin('#f5f3ee'), BROWN=lin('#4e2f22'), RAIL=lin('#5a3a2a'), ROOF=lin('#8a5a44'), SOF=lin('#6e4a36'), PL=lin('#c9c2b6');
   const hl=5.0, hw=4.2, pitch=42, e=y0+3.35, rt=e+hw*Math.tan(pitch*Math.PI/180);
@@ -48,7 +48,7 @@ function pristavaHouse(cs,scene,b){ const [cx,cz]=b.rect; const ang=0; const F=f
 function pristavaYard(cs,scene,F,y0){ const g=(k)=>cs.get(k,PRIST.H[0],PRIST.H[1]); const Wd=g('wood'), G=g('wall'), Hd=g('hedge'), St=g('stonem');
   // the long low garage east of the house, off the uphill side road (Street View "83 Pristava"): hipped tile roof,
   // toward the main road a timber part (lattice above, brown boards below), a white block wall with a window, boards at the end
-  { const cx=-689.6, cz=126.6, a=0; /* behind, in line with the house front; gable to the main road, long side to the uphill road */ const f=frame(cx,cz,a,0); const hl=4.8, hw=2.5; let y=1e9; for(const [x,z] of [[-hl,-hw],[hl,-hw],[-hl,hw],[hl,hw]]){ const p=f(x,0,z); y=Math.min(y,getHeight(p[0],p[2])); } const ye=y+2.55;
+  { const cx=PRIST.garage[0], cz=PRIST.garage[1], a=0.5535; /* behind, in line with the house front; gable to the main road, long side to the uphill road */ const f=frame(cx,cz,a,0); const hl=4.8, hw=2.5; let y=1e9; for(const [x,z] of [[-hl,-hw],[hl,-hw],[-hl,hw],[hl,hw]]){ const p=f(x,0,z); y=Math.min(y,getHeight(p[0],p[2])); } const ye=y+2.55;
     const BLK=lin('#e4e2dc'), WOOD=lin('#8f5a3c'), WOOD2=lin('#b07650'), DARK=lin('#5a4232'), T=g('trim'), Gs=g('glassW');
     G.box(f,-hl,hl,y-0.6,ye,hw-0.22,hw,BLK,0.7); G.box(f,-hl,-hl+0.22,y-0.6,ye,-hw,hw,BLK,0.7); G.box(f,hl-0.5,hl,y-0.6,ye,-0.5,0.5,BLK,0.7); for(const zz of [-hw+0.1,hw-0.1]) Wd.box(f,hl-0.2,hl,y,ye,zz-0.1,zz+0.1,lin('#7c2e22')); { const top=ye+hw*Math.tan(24*Math.PI/180); for(let z=-hw;z<hw;z+=0.2){ const h0=top-Math.abs(z+0.1)*Math.tan(24*Math.PI/180); Wd.box(f,hl-0.06,hl,ye-0.25,h0,z,z+0.19,((z+hw)/0.2|0)%2?lin('#7c2e22'):lin('#8e3a2a')); } } /* open bays with a block pillar, dark-red timber gable (photo 82) */ G.box(f,-hl,hl,y-0.6,y+0.02,-hw,hw,lin('#bdb9b0'),0.7);
     // east face (local z=-hw): boards at the north end, block wall with a window, timber with lattice toward the house
@@ -59,9 +59,9 @@ function pristavaYard(cs,scene,F,y0){ const g=(k)=>cs.get(k,PRIST.H[0],PRIST.H[1
     Wd.box(f,0.35,hl,y+1.12,y+1.22,-hw-0.02,-hw+0.08,WOOD); Wd.box(f,0.35,hl,ye-0.2,ye,-hw-0.02,-hw+0.1,WOOD);
     for(let k=-12;k<=18;k++){ const x0=0.35+k*0.32; for(const sd of [1,-1]){ const ax=x0, bx=x0+sd*1.1; const cl=(v)=>Math.max(0.42,Math.min(hl-0.1,v)); const A=[cl(ax),y+1.22], B=[cl(bx),ye-0.2]; if(Math.abs(A[0]-B[0])<0.05) continue; beam(Wd,f(A[0],A[1],-hw+0.02),f(B[0],B[1],-hw-0.01),0.03,WOOD2); } }
     emitRoof(cs,f,a,hl,hw,ye,'gable',24,0.5,0.55,lin('#9a5a3c'),lin('#5a3b2a'));
-    localCollider(f,a,-hl,hl-1.5,hw-0.25,hw,y-1,ye+1.5); localCollider(f,a,-hl,hl-1.5,-hw,-hw+0.3,y-1,ye+1.5); localCollider(f,a,-hl,-hl+0.25,-hw,hw,y-1,ye+1.5); EXTRA_PARK.push([cx+2.0,cz+1.2,0,'drive']); }
+    localCollider(f,a,-hl,hl-1.5,hw-0.25,hw,y-1,ye+1.5); localCollider(f,a,-hl,hl-1.5,-hw,-hw+0.3,y-1,ye+1.5); localCollider(f,a,-hl,-hl+0.25,-hw,hw,y-1,ye+1.5); EXTRA_PARK.push([cx+1.5,cz+0.8,a,'drive']); }
   // gravel driveway from the road to the carport and the forecourt
-  if(typeof paveArea==='function'){ paveArea(scene,[[-657,123.5],[-657,137],[-684.3,131.2],[-684.3,123.8]],'gravel',{tile:5}); }
+  if(typeof paveArea==='function'){ paveArea(scene,[[-667.6,134.5],[-661.7,131.3],[-650.7,138],[-656.6,145.1],[-663.3,140.4]],'gravel',{tile:5}); }
   // fruit orchard and flowers between the house and the road are planted in pristavaTrees()
-  { const rd=ROADS.find(r=>r.t==='secondary'&&r.P.some(p=>Math.hypot(p[0]+648,p[1]-136)<4)); if(rd){ const RP=smoothCorners(rd.P,8,2); for(let k=0;k<40;k++){ const q=[-652-k*0.9,140+k*0.95]; const n=nearOnPoly(RP,q[0],q[1]); const dx=q[0]-n.x, dz=q[1]-n.z, l=Math.hypot(dx,dz)||1; const x=n.x+dx/l*(rd.w/2+2.4), z=n.z+dz/l*(rd.w/2+2.4); lathe(Hd,frame(x,z,k,getHeight(x,z)),[[0.3,0],[0.24,0.32],[0,0.42]],6,lin(k%3===0?'#e2672e':k%3===1?'#d8344a':'#527f36')); } } } /* flower bed along the road edge (photo) */ }
-function pristavaTrees(){ const R=mulberry32(8282); let n=0; for(let x=-684;x<=-656;x+=6.5) for(let z=141;z<=170;z+=6.5){ const px=x+(R()-0.5)*2.5, pz=z+(R()-0.5)*2.5; if(!roadClear(px,pz,3)||BHASH.hit(px,pz,3)) continue; const h=3.6+R()*1.6; addTree(px,pz,h,h*0.95,colJ(new THREE.Color(R()<0.5?0x6d8f3e:0x5f8436),0.15),0); n++; } TREES.n=TREES.x.length; return n; }
+  { const rd=ROADS.find(r=>r.t==='secondary'&&r.P.some(p=>Math.hypot(p[0]+646.5,p[1]-134.3)<4)); if(rd){ const RP=smoothCorners(rd.P,8,2); for(let k=0;k<40;k++){ const q=[-648+k*0.9,144+k*0.72]; const n=nearOnPoly(RP,q[0],q[1]); const dx=q[0]-n.x, dz=q[1]-n.z, l=Math.hypot(dx,dz)||1; const x=n.x+dx/l*(rd.w/2+2.4), z=n.z+dz/l*(rd.w/2+2.4); lathe(Hd,frame(x,z,k,getHeight(x,z)),[[0.3,0],[0.24,0.32],[0,0.42]],6,lin(k%3===0?'#e2672e':k%3===1?'#d8344a':'#527f36')); } } } /* flower bed along the road edge (photo) */ }
+function pristavaTrees(){ const R=mulberry32(8282); let n=0; for(let x=-684;x<=-648;x+=6.5) for(let z=156;z<=176;z+=6.5){ const px=x+(R()-0.5)*2.5, pz=z+(R()-0.5)*2.5; if(!roadClear(px,pz,3)||BHASH.hit(px,pz,3)) continue; const h=3.6+R()*1.6; addTree(px,pz,h,h*0.95,colJ(new THREE.Color(R()<0.5?0x6d8f3e:0x5f8436),0.15),0); n++; } TREES.n=TREES.x.length; return n; }

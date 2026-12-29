@@ -27,7 +27,7 @@ Alati: [InstancedMesh2](https://github.com/agargaro/instanced-mesh) (drveće), [
 
 ## Izmjereno kod nas (PC, integrirana grafika, medijan)
 - Sjene se crtaju iznova svaki kadar (`src/12_main.js:77`): kadar 28,2 → 23,7 ms i 53,1 → 40,4 ms bez njih, dakle oko 16-24 %. [vidio]
-- Slaganje drveća `rebuildNearTrees`: 0,1-0,2 ms na procesoru, **nije** uzrok štekanja (slanje na grafičku nije mjereno). [vidio]
+- Slaganje drveća `rebuildNearTrees`: na procesoru samo 0,1-0,2 ms, ali slanje na grafičku **jest** bilo jedan od uzroka štekanja (ispravak ranije tvrdnje; vidi PREDAJA, Runda 8). [mjereno]
 - Prvi mjereni kadar trajao je 0,2-1 s. Uzrok nije utvrđen; sumnja na prvo slanje tekstura i shadera. [vidio]
 - Promjena rezolucije ponovno stvara slike za obradu (`setupPost`): mogući trzaj, nije mjereno.
 

@@ -330,3 +330,10 @@ Istraživanje sličnih igara, mjerenja i plan dalje: `ISTRAZIVANJE.md`.
 - `66_shadow.js`: dvije karte sjena (mirno / pokretno). Nešto se miče → samo prijeđe u pokretne. Crtanje svaki drugi kadar je već jednom probano i trzalo je.
 - `09a_tone.js`: jedna krivulja boja za računalo i mobitel (recept Projet Obélisque, MIT; navod je u datoteci). Igra počinje u 17,1 h.
 - Ista vožnja kroz selo, objavljeno → novo: prosjek 27,6 → 20,2 ms, najgori kadar 1037 → 73 ms (PC, integrirana grafika).
+
+### Runda 9: ceste, zavoji i potok na pravom mjestu (29. 12. 2026.)
+- `tools/ceste_snimka.py`: središnjice cesta iz OSM-a pomaknute na asfalt sa snimke DGU 2024 (do 6 m, najviše u centru); spojevi se miču zajedno, rezultat je u `data.json`. Pretrage ceste po starom čvoru u `33_centre.js` i `40_pristava.js` prilagođene.
+- Potok zapadno od Pristave ide granicom čestica iz katastra (`CREEK_FIX`), pogađanje toka (`creekDP`) izbačeno.
+- Zebre samo tamo gdje se vide na snimci. `40a_dvorista.js`: klesarsko dvorište i dva šljunčana platoa.
+- Pristava 82 nestala je pri zamjeni kuća katastrom (tražila se po staroj koordinati); vraćena na pravo mjesto, zakrenuta prema cesti.
+- Istok (Lipnica, Terme) još nema katastar; ceste su tamo stare.

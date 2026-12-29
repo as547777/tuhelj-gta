@@ -41,7 +41,7 @@ function groundLine(scene,M,x0,z0,x1,z1,w=0.12){ const L=Math.hypot(x1-x0,z1-z0)
   for(let k=0;k<=n;k++){ const t=k/n, x=x0+(x1-x0)*t, z=z0+(z1-z0)*t; for(const sd of [-1,1]){ const px=x+nx*sd, pz=z+nz*sd; pos.push(px,getHeight(px,pz)+0.07,pz); } if(k){ const b=(k-1)*2; idx.push(b,b+1,b+3,b,b+3,b+2); } }
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setIndex(idx); g.computeVertexNormals(); const m=new THREE.Mesh(g,M); m.receiveShadow=true; scene.add(m); }
 
-function photoPaving(cs,scene){
+function photoPaving(cs,scene){ try{ lotsBuild(cs,scene); }catch(e){ console.warn('dvorišta',e); }
   try{ laneFlares(scene); }catch(e){ console.warn('spojevi',e); }
   if(PHOTO.forecourt) paveArea(scene,PHOTO.forecourt,'concrete',{tile:2.5,roads:true,lift:0.05,mat:PHOTO.foreMat||null});
   // 1) church: red clay pavers right round it, a wider square on the entrance side
@@ -52,7 +52,7 @@ function photoPaving(cs,scene){
     const K=cs.get('curb',cx,cz); const KC=lin('#b9b6ae'); for(let i=0;i<4;i++){ const a=P[i], b=P[(i+1)%4]; const dl=Math.hypot(b[0]-a[0],b[1]-a[1]); for(let t=0;t<dl;t+=1){ const x=a[0]+(b[0]-a[0])*t/dl, z=a[1]+(b[1]-a[1])*t/dl; if(onRoadOrWalk(x,z)||nearWater(x,z,2.6)) continue; const kf=frame(x,z,Math.atan2(b[1]-a[1],b[0]-a[0]),getHeight(x,z)); K.box(kf,0,Math.min(1,dl-t),-0.06,0.1,-0.09,0.09,KC); } } }
   // 2) the church car park (Street View "35 Tuhelj"): on the grass between the church paving and Ultra, entered from the church road —
   //    an asphalt lane with a strip of granite setts beside it, cars nose-in, granite kerbs, green mesh fence, street lamps; church on the other side
-  { const ch=BLD.find(b=>b.k==='church'); const sv=ROADS.find(r=>r.t==='service'&&r.P.some(q=>Math.hypot(q[0]+273,q[1]+11)<2)); if(ch&&sv){
+  { const ch=BLD.find(b=>b.k==='church'); const sv=ROADS.find(r=>r.t==='service'&&r.P.some(q=>Math.hypot(q[0]+268.3,q[1]+9.4)<2)); if(ch&&sv){
       const zL=-24.5, xE=nearOnPoly(sv.P,-266,zL).x-sv.w/2-0.05, xW=-303; /* the lane stops at the edge of the church road */ const a=0; const LW=5.0, PD=5.2; const skip=(x,z)=>(PHOTO.churchPave&&pointInPoly(x,z,PHOTO.churchPave))||bigHit(x,z,0.3);
       paveArea(scene,[[xE,zL-LW/2],[xW,zL-LW/2],[xW,zL+LW/2],[xE,zL+LW/2]],'asphalt',{tile:4,roads:true,skip});
       const z0=zL+LW/2, z1=z0+PD; paveArea(scene,[[xE-4,z0],[xW+7,z0],[xW+7,z1],[xE-4,z1]],'setts',{tile:3,roads:true,lift:0.06,skip});
@@ -66,7 +66,7 @@ function photoPaving(cs,scene){
       for(let x=xE-6;x>=xW+2;x-=13){ for(const z of [zL-LW/2-1.0,z1+2.0]){ if(skip(x,z)) continue; const ly=getHeight(x,z); Mt.cyl(frame(x,z,0,ly),0.06,0.05,0,6.2,8,lin('#a7acaf'),1,false); Mt.box(frame(x,z,0,ly),-0.05,0.05,6.1,6.2,-0.05,0.05,lin('#a7acaf')); addCollider(x,z,0,0.25,0.25,ly-1,ly+6); if(typeof LAMPS!=='undefined') LAMPS.push({x,y:ly+6.1,z,a:0}); } }
       { const c=[xE-1.6,z0+2.6]; const y=getHeight(c[0],c[1]); const f=frame(c[0],c[1],0,y); K.box(f,-1.6,1.6,-0.2,0.16,-2.4,2.4,KC,0.8); Hd.box(f,-1.45,1.45,0.1,0.18,-2.25,2.25,lin('#6d8f45'),0.7); Mt.cyl(frame(c[0],c[1],0,y),0.035,0.035,0,2.4,8,lin('#a7acaf'),1,false); }
       // the lane goes on to the main road: an asphalt link from its west end
-      { const mr=ROADS.find(r=>r.t==='secondary'&&r.P.some(q=>Math.hypot(q[0]+323,q[1]+31)<3)); if(mr){ const RP=smoothCorners(mr.P,8,2); const n=nearOnPoly(RP,xW-6,zL-8); const ex=n.x, ez=n.z; const dx=ex-(xW+2.5), dz=ez-zL, l=Math.hypot(dx,dz)||1; const px=-dz/l*2.5, pz=dx/l*2.5;
+      { const mr=ROADS.find(r=>r.t==='secondary'&&r.P.some(q=>Math.hypot(q[0]+322.3,q[1]+32.9)<3)); if(mr){ const RP=smoothCorners(mr.P,8,2); const n=nearOnPoly(RP,xW-6,zL-8); const ex=n.x, ez=n.z; const dx=ex-(xW+2.5), dz=ez-zL, l=Math.hypot(dx,dz)||1; const px=-dz/l*2.5, pz=dx/l*2.5;
         paveArea(scene,[[xW+5,zL-LW/2],[ex+px*1.2,ez+pz*1.2],[ex-px*1.2,ez-pz*1.2],[xW+5,zL+LW/2]],'asphalt',{tile:4,roads:true,skip:(x,z)=>PHOTO.churchPave&&pointInPoly(x,z,PHOTO.churchPave)}); PHOTO.churchLink=[ex,ez]; } }
       NOHEDGE.push([(xE+xW)/2,zL+3,24]); PHOTO.churchStrip=true; } }
   // the old plot beside the church stays grass (the car park is the strip along the road)
@@ -88,7 +88,7 @@ function arrowSignTex(txt){ const c=cvs(512,128), g=c.getContext('2d'); g.clearR
   g.fillStyle='#262626'; g.font='800 78px "Arial Narrow", Arial, sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(txt,225,68); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
 function photoPubYard(cs,scene){ const cafeB=BLD.find(b=>b.k==='cafe'); if(!cafeB) return;
   const [cx,cz,ang]=cafeB.rect; const f=frame(cx,cz,ang); const L2=(x,z)=>{ const p=f(x,0,z); return [p[0],p[2]]; };
-  const rd=ROADS.find(r=>r.t==='secondary'&&r.P.some(q=>Math.hypot(q[0]+250,q[1]+83)<6)); if(!rd) return; const RPs=smoothCorners(rd.P,8,2);
+  const rd=ROADS.find(r=>r.t==='secondary'&&r.P.some(q=>Math.hypot(q[0]+245.9,q[1]+82.5)<6)); if(!rd) return; const RPs=smoothCorners(rd.P,8,2);
   const off=rd.w/2+1.9; const onWall=(q)=>{ const n=nearOnPoly(RPs,q[0],q[1]); const dx=q[0]-n.x, dz=q[1]-n.z, l=Math.hypot(dx,dz)||1; return [n.x+dx/l*off,n.z+dz/l*off]; };
   const G=cs.get('wall',cx,cz), Tl=cs.get('roof',cx,cz), Mt=cs.get('metal',cx,cz), Wd=cs.get('wood',cx,cz); const WALL=lin('#f1f1ee'), CAP=lin('#a9452c'), GRN=lin('#2b2f2c');
   const wall=(a,b,h,gaps=[])=>{ const dx=b[0]-a[0], dz=b[1]-a[1], L=Math.hypot(dx,dz); const an=Math.atan2(dz,dx); const n=Math.ceil(L/1.5);

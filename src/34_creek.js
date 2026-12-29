@@ -5,23 +5,12 @@
    level meadow → bank down → water → bank up → level again. getHeight() follows the channel (you walk and drive
    into it smoothly), the coarse terrain is cut away under it by a mask, and road crossings become real bridges. */
 const CREEK={on:false,T:2.25,Bh:0.5,Dp:1.35,Wc:2.85,cell:8,cross:[]};
-/* traced from the DGU aerial photo 2022/23, from Pristava to the Horvatska */ const CREEK_FIX=[[-806,1],[-749,5],[-695,-0.5],[-652,-4],[-610,-17],[-575,-26],[-530,-40],[-500,-46.5],[-456,-54],[-414,-62.7],[-372,-72.4],[-330,-81],[-289,-88],[-266,-93],[-251,-95],[-234,-92.6],[-205,-91],[-159,-91],[-120,-90],[-80,-87],[-35,-85.5],[10,-80.5],[60,-77.5],[110,-75.5],[150,-73],[215,-65.5],[250,-62.5]]; // the bridge ~23 m south of the bus stop and the outdoor gym, then between the house and the barn // the bridge ~12 m past the bus stop, then between the white house with the balcony and the long barn (Street View)
-function creekDP(xa,xb,za,zb,penF){ const SX=6, SZ=3; const zc=(za!==null?za:zb), Z1=zc-180, Z2=zc+180, nz=Math.round((Z2-Z1)/SZ)+1;
-  const BL=[].concat(...D.bld.map(b=>b.r)); const pen=(x,z)=>{ let p=0; for(const r of BL){ const dx=x-r[0], dz=z-r[1]; if(Math.abs(dx)>30||Math.abs(dz)>30) continue; const c=Math.cos(r[2]), sn=Math.sin(r[2]); const lx=Math.abs(dx*c+dz*sn)-r[3]/2, lz=Math.abs(-dx*sn+dz*c)-r[4]/2; const d=Math.hypot(Math.max(lx,0),Math.max(lz,0)); if(d<7) p+=80*(1-d/7); } return p; };
-  const FL=LAND.filter(l=>l.t==='farmland').map(l=>({P:l.P,bb:polyBBox(l.P)})); const field=(x,z)=>{ for(const f of FL){ if(x<f.bb[0]||x>f.bb[1]||z<f.bb[2]||z>f.bb[3]) continue; if(pointInPoly(x,z,f.P)) return 22; } return 0; }; /* keep the creek on meadows and field edges, not across ploughed land */
-  const xs=[]; let prev=null; const back=[]; for(let x=xa;x<=xb+1e-6;x+=SX){ xs.push(x); const cur=new Float32Array(nz), from=new Int16Array(nz);
-    for(let j=0;j<nz;j++){ const z=Z1+j*SZ; const gi=clamp(Math.round((x-X0)/CELL),0,NX-1)+clamp(Math.round((z-Z0)/CELL),0,NZ-1)*NX; const c=getHeight(x,z)+pen(x,z)+ROADMASK[gi]*10+field(x,z)+(penF?penF(x,z):0);
-      if(!prev){ cur[j]=(za!==null&&Math.abs(z-za)>SZ*0.6)?1e12:c; from[j]=j; continue; } let bv=1e18,bj=j; for(let k=-3;k<=3;k++){ const jj=j+k; if(jj<0||jj>=nz) continue; const v=prev[jj]+Math.abs(k)*0.7; if(v<bv){ bv=v; bj=jj; } } cur[j]=bv+c; from[j]=bj; }
-    back.push(from); prev=cur; }
-  let j=0; if(zb!==null){ j=clamp(Math.round((zb-Z1)/SZ),0,nz-1); } else { for(let k=1;k<nz;k++) if(prev[k]<prev[j]) j=k; }
-  const zs=new Array(xs.length); for(let i=xs.length-1;i>=0;i--){ zs[i]=Z1+j*SZ; j=back[i][j]; }
-  let P=xs.map((x,i)=>[x,zs[i]]); for(let pass=0;pass<3;pass++) P=P.map((p,i)=>{ if(i===0||i===P.length-1) return p; let sx=0,sz=0,n=0; for(let k=-2;k<=2;k++){ const q=P[Math.max(0,Math.min(P.length-1,i+k))]; sx+=q[0]; sz+=q[1]; n++; } return [sx/n,sz/n]; }); return P; }
+/* west of Pristava along the parcel boundary in the official cadastre, east of it traced from the DGU aerial photo */ const CREEK_FIX=[[-1362,-9],[-1340,-3],[-1318,1],[-1270,0],[-1225,-2],[-1160,-7],[-1140,-4],[-1085,-9],[-1000,-16],[-945,-20],[-918,-21],[-887,-14],[-857,-10],[-838,-7],[-818,-3],[-772,1.5],[-735,1.5],[-695,0],[-652,-4],[-610,-17],[-575,-26],[-530,-40],[-500,-46.5],[-456,-54],[-414,-62.7],[-372,-72.4],[-330,-81],[-289,-88],[-266,-93],[-251,-95],[-234,-92.6],[-205,-91],[-159,-91],[-120,-90],[-80,-87],[-35,-85.5],[10,-80.5],[60,-77.5],[110,-75.5],[150,-73],[215,-65.5],[250,-62.5]]; // the bridge ~23 m south of the bus stop and the outdoor gym, then between the house and the barn // the bridge ~12 m past the bus stop, then between the white house with the balcony and the long barn (Street View)
 function chaikin(P,it){ for(let k=0;k<it;k++){ const Q=[P[0]]; for(let i=0;i<P.length-1;i++){ const a=P[i], b=P[i+1]; Q.push([a[0]*0.75+b[0]*0.25,a[1]*0.75+b[1]*0.25],[a[0]*0.25+b[0]*0.75,a[1]*0.25+b[1]*0.75]); } Q.push(P[P.length-1]); P=Q; } return P; }
 function creekBuild(){ if(CREEK.on) return; for(let i=WATER.length-1;i>=0;i--) if(/Pristav/.test(WATER[i].n||'')) WATER.splice(i,1);
-  const west=creekDP(-1260,-806,null,CREEK_FIX[0][1]);
   const hv=WATER.find(w=>w.n==='Horvatska'); if(hv){ const n=nearOnPoly(hv.P,250,-62.5), e=CREEK_FIX[CREEK_FIX.length-1]; e[0]=n.x; e[1]=n.z; }
   
-  let P=west.slice(0,-1).concat(CREEK_FIX); P=chaikin(P,2); const S=resample(P,1.0).map(p=>[p[0],p[1]]);
+  let P=chaikin(CREEK_FIX,2); const S=resample(P,1.0).map(p=>[p[0],p[1]]);
   const N=S.length, h0=new Float32Array(N); for(let i=0;i<N;i++) h0[i]=getHeight(S[i][0],S[i][1]);
   // flow from the higher end; the bed only ever goes down the way the water runs
   const up0=h0[0]>=h0[N-1]; const bed=new Float32Array(N); { let prevB=1e9; for(let k=0;k<N;k++){ const i=up0?k:N-1-k; let b=Math.min(prevB,h0[i]-CREEK.Dp); b=Math.max(b,h0[i]-3.0); bed[i]=b; prevB=Math.min(prevB,b); } }
@@ -49,7 +38,7 @@ function creekMask(){ const [x0,x1,z0,z1]=CREEK.bb, PX=GAME.touch?1.0:0.5; const
   const path=()=>{ g.beginPath(); CREEK.S.forEach((p,i)=>{ const u=(p[0]-x0)/PX, v=(p[1]-z0)/PX; i?g.lineTo(u,v):g.moveTo(u,v); }); };
   g.strokeStyle='rgb(255,0,0)'; g.lineWidth=2*1.75/PX; path(); g.stroke(); g.globalCompositeOperation='lighter'; g.strokeStyle='rgb(0,255,0)'; g.lineWidth=2*(CREEK.Wc-0.3)/PX; path(); g.stroke(); g.globalCompositeOperation='source-over';
   const t=new THREE.CanvasTexture(c); t.flipY=false; t.minFilter=THREE.LinearFilter; t.magFilter=THREE.LinearFilter; t.generateMipmaps=false; t.colorSpace=THREE.NoColorSpace; CREEK.tex=t; CREEK.texB=new THREE.Vector4(x0,z0,x1-x0,z1-z0); }
-function creekTreeFilter(){ if(!CREEK.on) return; creekRiparian(); const keep=[]; const n=TREES.x.length; for(let i=0;i<n;i++){ const x=TREES.x[i], z=TREES.z[i]; if(creekDist(x,z)<=CREEK.Wc+0.9) continue; if(bigHit(x,z,Math.min(4,(TREES.w[i]||3)*0.42))) continue; /* no crown through a house, garage or wall */ keep.push(i); } for(const k of Object.keys(TREES)){ if(Array.isArray(TREES[k])||ArrayBuffer.isView(TREES[k])) TREES[k]=keep.map(i=>TREES[k][i]); } TREES.n=keep.length; }
+function creekTreeFilter(){ if(!CREEK.on) return; creekRiparian(); const keep=[]; const n=TREES.x.length; for(let i=0;i<n;i++){ const x=TREES.x[i], z=TREES.z[i]; if(creekDist(x,z)<=CREEK.Wc+0.9||LOTS.some(P=>pointInPoly(x,z,P))) continue; if(bigHit(x,z,Math.min(4,(TREES.w[i]||3)*0.42))) continue; /* no crown through a house, garage or wall */ keep.push(i); } for(const k of Object.keys(TREES)){ if(Array.isArray(TREES[k])||ArrayBuffer.isView(TREES[k])) TREES[k]=keep.map(i=>TREES[k][i]); } TREES.n=keep.length; }
 // meshes: fine channel ground, flowing water, bridges with the blue railings
 function creekMeshes(scene){ if(!CREEK.on) return; const S=CREEK.S, N=CREEK.N, T=CREEK.T, Wc=CREEK.Wc;
   const ks=[-3.5,-3.1,-2.75,-2.45,-2.15,-1.85,-1.55,-1.25,-0.95,-0.7,-0.45,-0.2,0,0.2,0.45,0.7,0.95,1.25,1.55,1.85,2.15,2.45,2.75,3.1,3.5]; const nk=ks.length;

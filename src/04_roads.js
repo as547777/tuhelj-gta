@@ -115,7 +115,7 @@ function buildRoads(scene){
     SIDEWALKS.push(pts); for(let k=0;k<pts.length-1;k++){ const A=pts[k], B=pts[k+1]; const seg={ax:A.it[0],az:A.it[2],bx:B.it[0],bz:B.it[2],ya:A.it[1],yb:B.it[1],nx:A.n[0],nz:A.n[1],W}; const key=Math.floor(A.it[0]/8)+'|'+Math.floor(A.it[2]/8); for(let u=-1;u<=1;u++) for(let v=-1;v<=1;v++){ const kk=(Math.floor(A.it[0]/8)+u)+'|'+(Math.floor(A.it[2]/8)+v); let L=SWHASH.get(kk); if(!L){ L=[]; SWHASH.set(kk,L); } L.push(seg); } }
   }
   // crosswalks
-  const zebra=[[-214,-31],[-249,-56],[-292,-58],[-372,-1],[-257,-104]];
+  const zebra=[[-255,-65],[-357.5,-9.5],[-107.5,-5],[-243,-252.5]]; /* read off the DGU aerial photo 2024 */
   const pg0=cs.get('paint',CENTER[0],CENTER[1]);
   for(const [x,z] of zebra){ const n=nearestRoad(x,z,15,s=>s.t==='secondary'||s.t==='primary'); if(!n) continue; const s=n.s; const hw=s.w/2-0.4; const nx=-s.tz, nz=s.tx;
     for(let k=-hw;k<hw-0.3;k+=1.0){ const q=(o,a)=>{ const X=s.x+nx*o+s.tx*a, Z=s.z+nz*o+s.tz*a; return [X,getHeight(X,Z)+LIFT+0.02,Z]; }; pg0.quad(q(k,-1.6),q(k+0.5,-1.6),q(k+0.5,1.6),q(k,1.6),[0,0],[1,0],[1,1],[0,1],white,[0,1,0]); }

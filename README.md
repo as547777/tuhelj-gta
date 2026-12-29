@@ -37,6 +37,7 @@ The story *Povratak u Tuhelj* has 7 chapters: follow the orange ★ on the map. 
 
 ## Credits and licenses
 - Buildings in the cadastral municipality of Tuhelj: State Geodetic Administration of Croatia (DGU), cadastral data of 28 Dec 2026 and orthophotos 2022/23 and 2024, [Open Licence](https://data.gov.hr/otvorena-dozvola), modified; no endorsement implied
+- Light, tone curve and shadow approach learned from [Projet Obélisque](https://github.com/guillim/projet-obelisque) (MIT, © 2026 Guillim and the Projet Obélisque contributors)
 - Map: © OpenStreetMap contributors (ODbL); reference images: Mapillary (CC BY-SA 4.0)
 - People and mocap animations: Microsoft Rocketbox (MIT), see `assets/LICENSES/Rocketbox_MIT_LICENSE.md`
 - Cars and weapons: Quaternius (CC0); tractor: Kenney Car Kit (CC0)
