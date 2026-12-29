@@ -41,7 +41,7 @@ function groundLine(scene,M,x0,z0,x1,z1,w=0.12){ const L=Math.hypot(x1-x0,z1-z0)
   for(let k=0;k<=n;k++){ const t=k/n, x=x0+(x1-x0)*t, z=z0+(z1-z0)*t; for(const sd of [-1,1]){ const px=x+nx*sd, pz=z+nz*sd; pos.push(px,getHeight(px,pz)+0.07,pz); } if(k){ const b=(k-1)*2; idx.push(b,b+1,b+3,b,b+3,b+2); } }
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setIndex(idx); g.computeVertexNormals(); const m=new THREE.Mesh(g,M); m.receiveShadow=true; scene.add(m); }
 
-function photoPaving(cs,scene){ try{ lotsBuild(cs,scene); streetGreen(cs); }catch(e){ console.warn('dvorišta',e); }
+function photoPaving(cs,scene){ try{ lotsBuild(cs,scene); streetGreen(cs); streetRest(cs,scene); }catch(e){ console.warn('dvorišta',e); }
   try{ laneFlares(scene); }catch(e){ console.warn('spojevi',e); }
   if(PHOTO.forecourt) paveArea(scene,PHOTO.forecourt,'concrete',{tile:2.5,roads:true,lift:0.05,mat:PHOTO.foreMat||null});
   // 1) church: red clay pavers right round it, a wider square on the entrance side

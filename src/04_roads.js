@@ -101,7 +101,7 @@ function buildRoads(scene){
       for(let i=0;i<r.S.length;i++){ const p=r.S[i]; const inR=Math.hypot(p[0]-CENTER[0],p[1]-CENTER[1])<sideR;
         const nx=-r.T[i][1]*side, nz=r.T[i][0]*side; const ox=p[0]+nx*(r.w/2+0.9), oz=p[1]+nz*(r.w/2+0.9);
         const other=nearestRoad(ox,oz,12,s=>s.rid!==r.rid);
-        const blocked=(other && other.d<2.2) || BHASH.hit(ox,oz,1.2);
+        const blocked=(other && other.d<2.2) || BHASH.hit(ox,oz,1.2) || NOWALK.some(P=>pointInPoly(ox,oz,P));
         if(inR && !blocked) run.push(i); else flush(); }
       flush();
     }

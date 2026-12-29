@@ -49,9 +49,9 @@ function townhall(cs,scene,b){
   { const pq=wallPoint(f,si,4.4,0.06); signMesh(scene,signTex(['Pošta'],{w:384,h:160,bg:'#f4f1e8',fg:'#1a3f8f',border:'#1a3f8f',bw:6,size:76}),0.9,0.38,pq[0],y0+2.75,pq[2],sideAngle(ang,si)); const mb=wallPoint(f,si,4.4,0.12); const Tm=cs.get('trim',cx,cz); Tm.box(frame(mb[0],mb[2],sideAngle(ang,si)),-0.2,0.2,y0+1.1,y0+1.55,-0.12,0.12,lin('#f2c318')); }
   // three flags on tall poles and a row of thujas along the front (as on the street photos)
   { const M=cs.get('metal',cx,cz), Hd=cs.get('hedge',cx,cz); const fl=[flagTex(),countyFlagTex(),muniFlagTex()];
-    for(let k=0;k<3;k++){ const p=wallPoint(f,si,-2.2+k*1.3,3.2); const y=getHeight(p[0],p[2]); const pf=frame(p[0],p[2],ang,y); M.cyl(pf,0.04,0.03,0,7.2,6,lin('#d8dadc'),1,true); M.box(pf,-0.03,0.03,6.95,7.0,-0.5,0.5,lin('#d8dadc'));
-      const m=new THREE.Mesh(new THREE.PlaneGeometry(0.95,2.3),new THREE.MeshStandardMaterial({map:fl[k],side:THREE.DoubleSide,roughness:0.9})); const q=wallPoint(f,si,-2.2+k*1.3,3.23); m.position.set(q[0],y+5.8,q[2]); m.rotation.y=sideAngle(ang,si); m.castShadow=true; scene.add(m); addCollider(p[0],p[2],ang,0.2,0.2,y-1,y+7); }
-    for(let t=-si.e+0.6;t<si.e-0.4;t+=0.75){ if(Math.abs(t-0)<1.6) continue; const p=wallPoint(f,si,t,1.1); const y=getHeight(p[0],p[2]); lathe(Hd,frame(p[0],p[2],ang,y),[[0.3,0],[0.34,0.35],[0.24,1.1],[0.1,1.6],[0,1.75]],8,colJ(lin('#2f5a2a'),0.08)); } }
+    for(let k=0;k<3;k++){ const p=[-316.6+k*1.25,0,-50.9-k*1.15]; const y=getHeight(p[0],p[2]); /* beside the hall, by the thuja row */ const pf=frame(p[0],p[2],ang,y); M.cyl(pf,0.04,0.03,0,7.2,6,lin('#d8dadc'),1,true); M.box(pf,-0.03,0.03,6.95,7.0,-0.5,0.5,lin('#d8dadc'));
+      const m=new THREE.Mesh(new THREE.PlaneGeometry(0.95,2.3),new THREE.MeshStandardMaterial({map:fl[k],side:THREE.DoubleSide,roughness:0.9})); const q=[p[0],0,p[2]+0.05]; m.position.set(q[0],y+5.8,q[2]); m.rotation.y=sideAngle(ang,si); m.castShadow=true; scene.add(m); addCollider(p[0],p[2],ang,0.2,0.2,y-1,y+7); }
+    for(let t=0;t<16;t+=0.8){ const p=[-326.4+t*0.81,0,-40.6-t*0.585]; const y=getHeight(p[0],p[2]); lathe(Hd,frame(p[0],p[2],ang,y),[[0.3,0],[0.34,0.35],[0.24,1.1],[0.1,1.6],[0,1.75]],8,colJ(lin('#2f5a2a'),0.08)); } }
   // annex kiosk at the end nearest the junction
   const endSk=(()=>{ const p0=f(hl,0,0), p1=f(-hl,0,0); const d0=Math.hypot(p0[0]-CENTER[0],p0[2]-CENTER[1]), d1=Math.hypot(p1[0]-CENTER[0],p1[2]-CENTER[1]); return d0<d1?0:1; })();
   const s0=sideInfo(endSk,hl,hw); const zOff=(front===2?1:-1)*(hw-2.6); const ap=f(s0.n[0]*(hl+2.4),0,zOff); const af=frame(ap[0],ap[2],ang);
@@ -72,7 +72,9 @@ function centreBuilding(cs,scene,b){
   if(st==='yellow'){ s.wall=lin('#efd68a'); s.roof=lin('#9d4a33'); s.roofType='gable'; s.pitch=36; s.win='roller_brown'; s.balcony=false; }
   if(st==='whiteGarage'){ s.wall=lin('#dccfb2'); s.roof=lin('#7a4a38'); s.roofType='hip'; s.pitch=34; s.garage=false; s.balcony=false; s.win='old4'; s.plinth=lin('#8f8a80'); } /* old beige house by the bridge (Mapillary 980021782752580) */
   if(st==='creamLong'){ s.wall=lin('#e9dfc3'); s.roof=lin('#6f4334'); s.roofType='gable'; s.pitch=43; s.garage=false; s.balcony=false; s.win='old4'; s.plinth=lin('#b9b2a2'); }
-  if(st!=='pristava82') s.wallMat='wall';
+  const STY={oldWhite:['#dcd7c9','#74463a','gable',44,'old4'],opcinaWhite:['#eceae4','#4d352b','gable',42,'modern'],roadWhite:['#dedad0','#a04a36','gable',33,'modern'],roadBrick:['#cfa08a','#8a5040','gable',33,'modern'],gableWhite:['#eceae6','#6b4538','gable',36,'modern'],rowRed:['#e8dcc4','#a4533c','gable',38,'modern']}[st];
+  if(STY){ s.wall=lin(STY[0]); s.roof=lin(STY[1]); s.roofType=STY[2]; s.pitch=STY[3]; s.win=STY[4]; s.garage=false; s.balcony=st==='roadWhite'; if(st==='roadBrick'){ s.wallMat='brick'; } else s.wallMat='wall'; } /* after the street photos, see 40b_ulica.js */
+  else s.wallMat='wall';
   if(st==='salmon'){ s.wall=lin('#e9b89e'); s.roofType='gable'; }
   if(st==='salmonPlaza'){ s.wall=lin('#b55c5c'); s.roof=lin('#8a5546'); s.roofType='hip'; s.pitch=27; s.floorH=2.55; s.balcony=false; s.garage=false; s.win='roller_white'; }
   const shop=(st==='shopPink'||st==='shopCream');

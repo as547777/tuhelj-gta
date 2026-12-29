@@ -61,7 +61,7 @@ function photoLand(){ const A=PHOTO.axis; if(!A) return;
   if(!D.bld.some(b=>b.st==='salmonPlaza')) D.bld.push({k:'house',st:'salmonPlaza',lv:2,f:1,r:[[-252.6,-14.9,Math.PI/2,12.2,9.2,15]]});
   { const c=D.bld.find(b=>b.k==='barn'&&Math.hypot(b.r[0][0]+229.8,b.r[0][1]+83.2)<2); if(c){ c.k='house'; c.st='creamLong'; c.lv=1; } } /* not a barn: cream house with two round attic openings (Mapillary 980021782752580) */
   try{ pristavaLand(); }catch(e){ console.warn('pristava',e); }
-  NOHEDGE.push([-247,-27,10],[-211,-42,10],[PUBYARD.apt[0]-1,PUBYARD.apt[1]+1,15],[-309.8,-22,11]);
+  NOHEDGE.push([-247,-27,10],[-211,-42,10],[PUBYARD.apt[0]-1,PUBYARD.apt[1]+1,15],[-309.8,-22,11],[-321,-42,12]);
   const inWide=(x,z)=>{ const dx=x-A.H[0], dz=z-A.H[1]; const t=(dx*A.ux+dz*A.uz)/A.L, d=Math.abs(-dx*A.uz+dz*A.ux); return t>0.02&&t<1.08&&d<110; };
   for(const l of LAND){ if(l.t!=='farmland') continue; const c=polyCentroid(l.P); const k=l.P.filter(p=>inWide(p[0],p[1])).length; if(inMeadow(c[0],c[1])||k>=l.P.length*0.4) l.t='meadow'; }
   for(const r of ROADS){ if(r.t!=='unclassified'&&r.t!=='track'&&r.t!=='service') continue; if(r.P.some(p=>Math.hypot(p[0]+434,p[1]+119)<12)||r.P.some(p=>Math.hypot(p[0]-A.H[0],p[1]-A.H[1])<30)){ r.gravel=true; r.w=Math.min(r.w,3.4); } } }
