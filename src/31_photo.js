@@ -40,11 +40,11 @@ function photoLand(){ const A=PHOTO.axis; if(!A) return;
       for(let i=D.bld.length-1;i>=0;i--){ const q=D.bld[i]; if(q.n) continue; const r0=q.r[0]; if(r0[0]<-445||r0[0]>-280) continue; const lz=laneZ(r0[0]); if(lz===null) continue; if(r0[1]>lz+4&&r0[1]<lz+70) D.bld.splice(i,1); } } }
   // Kafić Putniku
   { const c=D.bld.find(q=>q.k==='cafe'); if(c){ const r=c.r[0]; /* DGU aerial photo + cadastre 165: the pub stands on the very corner, long side at 60°, the arcade along the main road */
-      const best=[1.05,-234.6,-51.1];
+      const best=[1.063,-233.4,-49.9]; /* main block (local x -10.5..3.6) laid on the roof seen on the 2024 photo; the bend of the road is on its real line, ~4 m further out */
       const [A,cx,cz]=best; c.r=[[cx,cz,A,r[3],r[4],r[5]||15]]; const ca=Math.cos(A), sa=Math.sin(A); const L=(lx,lz)=>[cx+ca*lx-sa*lz, cz+sa*lx+ca*lz];
       if(c.dw) c.dw=L(14,-10); PHOTO.cafeFit={A,cx,cz};
       // the little yard right behind the pub: apartment balcony toward the gate, the grey-and-white T-Roc beside it
-      PUBYARD.apt=[-219.4,-62.6]; PUBYARD.aptA=Math.PI/2; /* cadastre 179: the house on the east side of the yard, gable to the gate */ PUBYARD.gate=L(-12,5.5); PUBYARD.troc=[[-229.5,-66.8],[-235,-66.8]]; } }
+      PUBYARD.apt=[-219.4,-62.6]; PUBYARD.aptA=Math.PI/2; /* cadastre 179: the house on the east side of the yard, gable to the gate */ PUBYARD.gate=L(-12,3); PUBYARD.troc=[[-229.5,-66.8],[-235,-66.8]]; } }
   // Street View (Oct 2026): the house beside the church does not exist — its plot is a car park
   for(let i=D.bld.length-1;i>=0;i--){ const r=D.bld[i].r[0]; if(D.bld[i].k==='house'&&Math.hypot(r[0]+309.8,r[1]+22)<3){ PHOTO.churchPark=r.slice(); D.bld.splice(i,1); } }
   // "Kod Ruže" stands inside the pub's walled yard, just behind the café (Street View "38 Tuhelj"); the gate opens to the road from Lovrečan

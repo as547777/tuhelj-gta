@@ -336,7 +336,6 @@ Istraživanje sličnih igara, mjerenja i plan dalje: `ISTRAZIVANJE.md`.
 - Potok zapadno od Pristave ide granicom čestica iz katastra (`CREEK_FIX`), pogađanje toka (`creekDP`) izbačeno.
 - Zebre samo tamo gdje se vide na snimci. `40a_dvorista.js`: klesarsko dvorište i dva šljunčana platoa.
 - Pristava 82 nestala je pri zamjeni kuća katastrom (tražila se po staroj koordinati); vraćena na pravo mjesto, zakrenuta prema cesti.
-- Istok (Lipnica, Terme) još nema katastar; ceste su tamo stare.
 - Ulica između trga i škole po slikama s Mapillaryja (`40b_ulica.js`; slavicek i mik007, 2018., CC BY-SA 4.0), uspoređeno sa snimkom iz 2024. (tirkizna ograda i mala zgrada kod brtije više ne postoje, zato ih nema). Slike: `mapillary.com/app/?pKey=` 980021782752580, 904597130097521, 1121030591697034, 809325326629876, 833010870649470, 757368098271579, 511164663395496.
 - `styleFor` sada ima stalno sjeme po kući: promjena jedne kuće više ne mijenja boje ostalih.
 - Isto za cestu kraj općine i kraj DVD-a (`streetRest`): stara bijela kuća, bijela kuća s tujama i zastavama, oglasna ploča, živice, pločnici samo gdje ih ima (`NOWALK`), rešetkasti stup, šljunčani plato, ploča Kumrovec/Desinić; groblja imaju živicu umjesto zida.
@@ -346,6 +345,11 @@ Istraživanje sličnih igara, mjerenja i plan dalje: `ISTRAZIVANJE.md`.
 - Točnost na 420 neovisnih točaka: ravno 0,3 m, strme padine 2–3 m.
 - `photoTerrain` više ne oblikuje tlo; škola ima dvije razine (`SCH_LV.old` uz cestu, `SCH_LV.top` dvorište); `carveStreams` spušta male potoke; `gradeRoads` jače gladi glavne ceste.
 - Zna se: bezimeni potok kod (435,-360) na istoku ide kroz brežuljak – tlocrt istoka još nije iz katastra.
+
+## Istok po katastru i snimci (30. 12. 2026.)
+- 380 nagađanih kuća izvan k.o. Tuhelj zamijenjeno je stvarnima: `tools/katastar_istok.py` (katastar k.o. Črešnjevec 313629 i Sveti Križ 313653, tlocrti iz OSM-a, krovovi sa snimke DGU 2024). Katastar tamo ima i zgrade kojih više nema i nema novijih, zato su KEEP/DROP/ADD pregledani okom na snimci. Ulaz mora biti `data.json` od prije (commit 5869e48).
+- Ceste izvan središnjeg dijela pomaknute na asfalt (`tools/ceste_snimka.py … x0,x1,z0,z1` čuva već sređeni dio).
+- Zavoj kod brtije bio je ~4 m preblizu kući; čvorovi ceste i brtija (`31_photo.js`, [1.063,-233.4,-49.9]) sad leže na snimci, između je pločnik (1,6 m).
 
 ## Lik i kabina (prosinac 2026.)
 - `68_cockpit.js`: nova unutrašnjost auta (`buildCockpit`), spojena po materijalima u desetak crtanja; mjesto volana daje `wheelSpot(v)`. Prva kabina gradi se iza naslova (`prewarmMake` u `69_body.js`).
