@@ -377,7 +377,7 @@ body:not(.touch) #hint{left:auto;right:22px;transform:none}
 '''
 MAN=sys.argv[2] if len(sys.argv)>2 else ''
 import hashlib, base64
-PACKS={'people':'assets/people','people_m':'assets/people_m','anims':'assets/anims','vehicles':'assets/vehicles','weapons':'assets/weapons','nature':'assets/nature'}
+PACKS={'people':'assets/people','people_m':'assets/people_m','anims':'assets/anims','vehicles':'assets/vehicles','cars':'assets/cars','weapons':'assets/weapons','nature':'assets/nature'}
 _h=hashlib.md5()
 for _d in PACKS.values():
     for _f in sorted(glob.glob(os.path.join(ROOT,_d,'*.glb'))+glob.glob(os.path.join(ROOT,_d,'*.webp'))): _h.update(open(_f,'rb').read())

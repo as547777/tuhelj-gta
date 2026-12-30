@@ -41,6 +41,7 @@ The story *Povratak u Tuhelj* has 7 chapters: follow the orange ★ on the map. 
 - Map: © OpenStreetMap contributors (ODbL); reference images: Mapillary (CC BY-SA 4.0)
 - People and mocap animations: Microsoft Rocketbox (MIT), see `assets/LICENSES/Rocketbox_MIT_LICENSE.md`
 - Terrain heights: Državna geodetska uprava, INSPIRE "Visine" (open licence)
-- Cars and weapons: Quaternius (CC0); tractor: Kenney Car Kit (CC0)
+- Real cars (CC BY 4.0, Sketchfab): Fiat Punto by Karol Miklas / Lionsharp Studios, Skoda Octavia by tonielpro520 (after Mihai Candrea), Audi A4 by Tomaso, Yugo Koral 45 by Tomislav Tomljenovic, Dacia Duster by razor24; simplified and recoloured, links in `assets/LICENSES/Sketchfab_CC-BY.txt`
+- Other cars and weapons: Quaternius (CC0); tractor: Kenney Car Kit (CC0)
 - three.js (MIT), MQTT.js (MIT), PeerJS (MIT), licenses in `web/`
 - "Realistic soldier" character: Soldier.glb from the three.js examples (character and animations: Adobe Mixamo)

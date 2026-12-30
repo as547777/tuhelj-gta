@@ -1,0 +1,8 @@
+Car models used under Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Changes: simplified, recoloured, textures merged into one, number plates replaced.
+
+- "(FREE) 1995 Fiat Punto GT" by Karol Miklas / Lionsharp Studios - https://sketchfab.com/3d-models/48db6facb4b64e99b60f36b8c01185e1
+- "2000 Skoda Octavia" by tonielpro520 (after Mihai Candrea) - https://sketchfab.com/3d-models/892e152237fa4e8bbeb6afb20169f0c2
+- "Audi A4 B5.5 Avant" by Tomaso - https://sketchfab.com/3d-models/2f6aea1435bd4ad093146c019c8e0fb6
+- "Yugo Koral 45" by Tomislav Tomljenovic - https://sketchfab.com/3d-models/f5d14e34c9064b49b943e0c4a3add6ca
+- "2011 Dacia (Renault) Duster" by razor24 - https://sketchfab.com/3d-models/30bc2e09de66426bb67be72c95fa2476

@@ -83,7 +83,7 @@ function storyTick(dt){ if(!GAME.started) return;
   if(!STORY.prolog&&STORY.ch===0&&GAME.time>2.5&&!GTA.mission&&!GTA.dlg){ STORY.prolog=true; sayDialog([['Tuhelj','Deset godina u Njemačkoj. Sad si opet doma, u Hrvatskom zagorju.'],['Tuhelj','Stric Martin te čeka kraj ceste. Potraži narančastu zvjezdicu ★ na karti.']]); }
   // Kenka rides along
   const N=STORY.pax?npcByName(STORY.pax):null; if(STORY.paxN&&STORY.paxN!==N){ const d=STORY.paxN.d; STORY.paxN.A.group.position.set(d.x,d.y,d.z); STORY.paxN.A.group.rotation.set(0,d.face,0); STORY.paxN=null; }
-  if(N){ const v=PLAYER.driving; if(v&&!v.bike){ const p=new THREE.Vector3(-0.28,v.seatY!==undefined?v.seatY:-0.33,0.38); v.group.updateMatrixWorld(); v.group.localToWorld(p); N.A.group.position.copy(p); N.A.group.rotation.set(0,v.st.yaw,0); N.A.seatT=GAME.time; N.A.group.visible=true; STORY.paxN=N; } }
+  if(N){ const v=PLAYER.driving; if(v&&!v.bike){ const p=new THREE.Vector3(-0.28+(v.seatX||0),v.seatY!==undefined?v.seatY:-0.33,0.38*(v.seatK||1)); v.group.updateMatrixWorld(); v.group.localToWorld(p); N.A.group.position.copy(p); N.A.group.rotation.set(0,v.st.yaw,0); N.A.legCar=N.A.seatT=GAME.time; N.A.group.visible=true; STORY.paxN=N; } }
   // dialogue: bars + face the speaker
   const cine=!!GTA.dlg; if(document.body.classList.contains('cine')!==cine) document.body.classList.toggle('cine',cine);
   if(cine&&!PLAYER.driving&&!(typeof talkMoving==='function'&&talkMoving())){ const who=GTA.dlg.lines[GTA.dlg.i]&&GTA.dlg.lines[GTA.dlg.i][0]; const q=who&&npcPos(who); if(q){ const want=faceYaw(q[0]-PLAYER.pos.x,q[1]-PLAYER.pos.z); TPS.face=angLerp(TPS.face,want,Math.min(1,dt*5)); PLAYER.yaw=angLerp(PLAYER.yaw,want-0.45,Math.min(1,dt*2)); PLAYER.pitch+=(-0.12-PLAYER.pitch)*Math.min(1,dt*2); } }

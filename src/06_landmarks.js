@@ -72,7 +72,7 @@ function centreBuilding(cs,scene,b){
   if(st==='yellow'){ s.wall=lin('#efd68a'); s.roof=lin('#9d4a33'); s.roofType='gable'; s.pitch=36; s.win='roller_brown'; s.balcony=false; }
   if(st==='whiteGarage'){ s.wall=lin('#dccfb2'); s.roof=lin('#7a4a38'); s.roofType='hip'; s.pitch=34; s.garage=false; s.balcony=false; s.win='old4'; s.plinth=lin('#8f8a80'); } /* old beige house by the bridge (Mapillary 980021782752580) */
   if(st==='creamLong'){ s.wall=lin('#e9dfc3'); s.roof=lin('#6f4334'); s.roofType='gable'; s.pitch=43; s.garage=false; s.balcony=false; s.win='old4'; s.plinth=lin('#b9b2a2'); }
-  const STY={oldWhite:['#dcd7c9','#74463a','gable',44,'old4'],opcinaWhite:['#eceae4','#4d352b','gable',42,'modern'],roadWhite:['#dedad0','#a04a36','gable',33,'modern'],roadBrick:['#cfa08a','#8a5040','gable',33,'modern'],gableWhite:['#eceae6','#6b4538','gable',36,'modern'],rowRed:['#e8dcc4','#a4533c','gable',38,'modern']}[st];
+  const STY={oldWhite:['#dcd7c9','#74463a','gable',44,'old4'],opcinaWhite:['#eceae4','#4d352b','gable',42,'modern'],roadWhite:['#dedad0','#a04a36','gable',33,'modern'],roadBrick:['#e6dcd4','#8a5040','gable',33,'modern'],gableWhite:['#eceae6','#6b4538','gable',36,'modern'],rowRed:['#e8dcc4','#a4533c','gable',38,'modern']}[st];
   if(STY){ s.wall=lin(STY[0]); s.roof=lin(STY[1]); s.roofType=STY[2]; s.pitch=STY[3]; s.win=STY[4]; s.garage=false; s.balcony=st==='roadWhite'; if(st==='roadBrick'){ s.wallMat='brick'; } else s.wallMat='wall'; } /* after the street photos, see 40b_ulica.js */
   else s.wallMat='wall';
   if(st==='salmon'){ s.wall=lin('#e9b89e'); s.roofType='gable'; }

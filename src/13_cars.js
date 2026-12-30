@@ -180,8 +180,8 @@ function buildCars(scene){
   for(const [x,z,a,tag] of spots){ const type=wpick([['hatch',38],['sedan',25],['suv',21],['van',10],['sport2',6]]); const col=wpick(PAINTS);
     if(tag==='drive' && nd<8){ const v=makeCarGroup(type,col); placeVehicle(scene,v,x,z,Math.atan2(-Math.cos(a),-Math.sin(a))); nd++; continue; }
     const y=getHeight(x,z); q.setFromAxisAngle(up,-a); m4.compose(new THREE.Vector3(x,y,z),q,new THREE.Vector3(1,1,1)); const C=colJ(lin(col),0.12);
-    const rec={x,z,a,type,C,r:{}}; const mark=()=>{ for(const k in G) if(G[k]) rec.r[k]=[G[k].count]; }, done=()=>{ for(const k in G) if(G[k]){ if(!rec.r[k]) rec.r[k]=[0]; rec.r[k][1]=G[k].count; } }; mark(); PARKED.list.push(rec);
-    { const Q=(typeof appendQCarStatic==='function')?appendQCarStatic(G,type,m4,C):null; if(Q){ done(); rec.col=addCollider(x,z,a,Q.len,Q.wid,y-1,y+2); continue; } }
+    const rec={x,z,a,type:typeof rcPick==='function'?rcPick(type,x,z):type,C,r:{}}; const mark=()=>{ for(const k in G) if(G[k]) rec.r[k]=[G[k].count]; }, done=()=>{ for(const k in G) if(G[k]){ if(!rec.r[k]) rec.r[k]=[0]; rec.r[k][1]=G[k].count; } }; mark(); PARKED.list.push(rec);
+    { const Q=(typeof appendQCarStatic==='function')?appendQCarStatic(G,rec.type,m4,C):null; if(Q){ done(); rec.col=addCollider(x,z,a,Q.len,Q.wid,y-1,y+2); continue; } }
     const Gd=carGeos(CAR_SPECS[type]?type:'sedan');
     gbAppend(G.paint,Gd.body,m4,C); gbAppend(G.paint,Gd.roof,m4,C); gbAppend(G.glass,Gd.glass,m4,WHITE); for(const d of Gd.dark) gbAppend(G.dark,d,m4,WHITE); for(const h of Gd.head) gbAppend(G.head,h,m4,WHITE); for(const t of Gd.tail) gbAppend(G.tail,t,m4,WHITE);
     const S=Gd.S; for(const [wx,sz] of [[S.xf,-1],[S.xf,1],[S.xr,-1],[S.xr,1]]){ const wm=new THREE.Matrix4().makeTranslation(wx,S.r,sz*(S.W/2-0.12)); const mm=m4.clone().multiply(wm); gbAppend(G.dark,Gd.tire,mm,WHITE); gbAppend(G.chrome,Gd.rim,mm,WHITE); }

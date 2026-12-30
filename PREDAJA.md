@@ -358,4 +358,10 @@ Istraživanje sličnih igara, mjerenja i plan dalje: `ISTRAZIVANJE.md`.
 - Kukovi idu u smjeru kretanja, prsa ostaju na meti (`BD.hip`), trzaj je opruga (`BD.kick`).
 - Svi pomaci kostiju idu između `bzBase` (početak kadra) i `bzDone` (kraj): tako se ne mogu zbrojiti iz kadra u kadar.
 - Šake: `punch` ima četiri udarca (`BD.n`: direkt, križni, kroše, aperkat), poza je u `fistPose`, palac u `BD.th`.
-- Karta: u k.o. Tuhelj kuće odgovaraju zračnoj snimci; 472 kuće izvan nje (istok) još su nagađane.
+- Karta: i istok je sad po katastru i snimci (vidi odjeljak o karti).
+
+## Pravi auti, osjećaj i kuće (30. 12. 2026.)
+- `70_realcars.js` + `tools/auti/`: pet pravih modela (A4, Octavia, Duster, Punto, Yugo), dvije razine detalja i zajednička slika boje. `rcPick` bira model za tip; Golf je Punto, Passat A4, T-Roc Duster (nema slobodnih modela), policija Octavia. VW Passat sa Sketchfaba NE smije u repo (licenca zabranjuje dijeljenje).
+- `71_feel.js`: raskorak pri nišanjenju, dizanje nišana (`CLIMB`), bljesak, čahure, rupe u zidu, trzaj pogođenog (`hitPose`), okret i zakorak prije udarca (`fistTarget`).
+- `06g_kuce.js`: žljebovi i cijevi, sljemenjaci, zid tamniji uz tlo i pod strehom, prava cigla, stari crijep. Ne troši `RNG`, pa kuće ostaju iste.
+- Provjera gađanja je `gadj3` (traži čist pogled); stara gađa s fiksnog mjesta gdje je sad brežuljak.

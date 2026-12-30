@@ -9,7 +9,7 @@ function detectQuality(){ if(GAME.qPref!==undefined) return GAME.qPref; if(!GAME
 function setQuality(q){ GAME.q=q; const r=GAME.renderer; r.setPixelRatio(q===0?(GAME.touch?Math.min(devicePixelRatio,1.0):Math.min(devicePixelRatio,1)*0.85):q===1?Math.min(devicePixelRatio,1.25):Math.min(devicePixelRatio,GAME.touch?1.8:1.75)); r.setSize(VW(),VH());
   GAME.basePR=r.getPixelRatio(); SKY.setShadowQuality(q); { const mts=Math.min(r.capabilities.maxTextureSize||4096,GAME.ios?2048:8192); if(SKY.sun.shadow.mapSize.x>mts){ SKY.sun.shadow.mapSize.set(mts,mts); } } if(q>=1&&!GAME.touch) setupPost(r); else { disposePost(); POST.enabled=false; } /* phones: draw straight to the screen with hardware anti-aliasing (smooth edges, faster than the post chain) */ if(VEG.grass) VEG.grass.geometry.instanceCount=GRASSN[q]; for(const m of VEG.far){ m.count=Math.max(1,Math.floor(m.userData.full*(NAT.ok?[1,1,1]:GAME.touch?[0.35,0.5,0.6]:[0.55,0.75,0.85])[q])); } VEG.uniforms.uLodR.value=(NAT.ok?[50,65,95]:[80,110,145])[q]; VEG.lastRebuild.set(1e9,0,1e9); }
 async function main(){
-  setTimeout(()=>{ try{ startModelPacks(); }catch(e){ console.warn('modeli',e); } },0);
+  setTimeout(()=>{ try{ startModelPacks(); if(typeof loadRealCars==='function') loadRealCars(); }catch(e){ console.warn('modeli',e); } },0);
   const step=async(f,l)=>{ UI.progress(f,l); await yieldFrame(); await yieldFrame(); };
   try{ await Promise.race([Promise.all([document.fonts.load('800 64px Manrope'),document.fonts.load('600 32px Manrope'),document.fonts.load('400 64px "Instrument Serif"')]),new Promise(r=>setTimeout(r,2500))]); }catch(e){}
   if(GAME.touch) document.body.classList.add('touch');
@@ -40,7 +40,7 @@ async function main(){
   GAME.bm=bm; if(bm.hedge){ bm.hedge.color.setRGB(1.35,1.45,1.3); try{ foliageFill(bm.hedge); }catch(e){} } /* hedges were near-black in shade */ for(const m of cs.meshes(bm,{cast:k=>k!=='win'&&k!=='glassW'&&k!=='leaded'&&k!=='stain'&&k!=='glow'&&k!=='mural'&&k!=='floorT'})) scene.add(m);
   try{ glassFlush(scene); }catch(e){ console.warn('prozori',e); }
   await step(0.54,'Uređujem dvorišta…'); paintYards(BLD); paintAprons(BLD); 
-  await step(0.58,'Postavljam stupove i ograde…'); buildProps(scene,q); try{ await waitPack('vehicles',7000); prepVehicles(); }catch(e){ console.warn('vozila',e); } buildCars(scene); buildCourts(scene);
+  await step(0.58,'Postavljam stupove i ograde…'); buildProps(scene,q); try{ await waitPack('vehicles',7000); prepVehicles(); if(typeof loadRealCars==='function') await Promise.race([loadRealCars(),new Promise(r=>setTimeout(r,12000))]); }catch(e){ console.warn('vozila',e); } buildCars(scene); buildCourts(scene);
   finishGround();
   await step(0.66,'Oblikujem brežuljke…'); const tmat=makeTerrainMaterial({cut:true}); for(const m of buildTerrainMeshes(tmat)) scene.add(m); try{ creekMeshes(scene); }catch(e){ console.warn('potok-mesh',e); }
   await step(0.72,'Sadim šume i voćnjake…'); placeTrees(); try{ photoTrees(); photoHillWoods(); creekTreeFilter(); pristavaTrees(); }catch(e){ console.warn(e); }
