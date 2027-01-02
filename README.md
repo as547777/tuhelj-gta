@@ -53,6 +53,6 @@ The story *Povratak u Tuhelj* has 7 chapters: follow the orange ★ on the map. 
 - three.js (MIT), MQTT.js (MIT), PeerJS (MIT), licenses in `web/`
 - "Realistic soldier" character: Soldier.glb from the three.js examples (character and animations: Adobe Mixamo)
 
-## Javi grešku
+## Reporting a mistake
 
-Tipka **J** (na mobitelu zupčanik → „Javi grešku"): dodirni mjesto koje ne valja, napiši što treba drugačije i spremi sliku. Na slici piše točno mjesto. Igra ništa ne šalje sama.
+Press **J** (on a phone: the gear, then "Javi grešku"), touch the spot that is wrong, write what should be different and save the picture. The exact place is printed on it. The game itself sends nothing.
