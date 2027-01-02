@@ -124,13 +124,13 @@ function church(cs,scene,b){
       decal(Wn,tf,ang,si,0,yc-0.55,'clock',0.06,0.95);
     }
     // portal surround + steps + open door leaves
-    St.box(tf,3.6,5.2,y0-0.55,y0-0.02,-1.7,1.7,lin('#b5ae9f'),0.5); St.box(tf,5.2,6.0,y0-0.85,y0-0.3,-1.7,1.7,lin('#b5ae9f'),0.5);
+    churchSteps(cs,tf,ang,y0); /* 92_kor.js */
     for(const sz of [-1,1]){ const hx=3.6-TT+0.05, hz=sz*0.86; const phi=Math.atan2(sz,-0.02); const p=tf(hx,0,hz); const lf=frame(p[0],p[2],ang+phi,0); Wd.box(lf,0,0.8,y0,y0+3.2,-0.05,0.05,lin('#5a3822'),0.6); }
-    Cl.box(tf,-3.55,3.6,y0+0.004,y0+0.014,-0.55,0.55,lin('#8e1c22'),0.8); Cl.box(tf,3.6,5.15,y0-0.275,y0-0.265,-0.55,0.55,lin('#8e1c22'),0.8);
+    Cl.box(tf,-3.55,3.6,y0+0.004,y0+0.014,-0.55,0.55,lin('#8e1c22'),0.8);
     for(const sz of [-1,1]){ const q=tf(3.72,0,sz*1.35); const lf=frame(q[0],q[2],ang,0); Mt.box(lf,-0.06,0.06,y0+2.35,y0+2.75,-0.06,0.06,lin('#2a2a2a')); Gl.box(lf,-0.045,0.045,y0+2.4,y0+2.7,-0.045,0.045,lin('#ffd98a')); }
     { const q=tf(0.2,0,0); const lf=frame(q[0],q[2],ang,0); Gl.box(lf,-0.3,0.3,y0+4.85,y0+4.9,-0.3,0.3,lin('#fff1c8')); }
     { const q=tf(4.8,0,0), q2=tf(14,0,0); LANDMARKS.churchDoor={x:q[0],z:q[2],ox:q2[0],oz:q2[2]}; }
-    addFloor(tf,ang,3.6,5.2,-1.7,1.7,y0-0.28); addFloor(tf,ang,5.2,6.0,-1.7,1.7,y0-0.58);
+    
     // flag on a diagonal pole next to the portal
     { const d=[0.72,-0.69]; const base=[3.62,-1.5], yp=y0+4.35; const plen=1.35; const Dw=worldN(ang,d); const pa0=Math.atan2(Dw[2],Dw[0]);
       const b0=tf(base[0],0,base[1]); Mt.box(frame(b0[0],b0[2],pa0,0),0,plen,yp-0.03,yp+0.03,-0.03,0.03,lin('#d8d8d4'));
@@ -212,9 +212,9 @@ function church(cs,scene,b){
     for(const [a,c] of [[viA,viB],[viC,viD]]){ const mx=(a[0]+c[0])/2, mz=(a[1]+c[1])/2; const dx=c[0]-a[0], dz=c[1]-a[1], l=Math.hypot(dx,dz); const rx=dx/l, rz=dz/l; const nx=-rz, nz=rx; const w=1.15, h=3.2; const px=mx+nx*0.04, pz=mz+nz*0.04;
       Sg.quad(f(px-rx*w/2,y0+2.8,pz-rz*w/2),f(px+rx*w/2,y0+2.8,pz+rz*w/2),f(px+rx*w/2,y0+2.8+h,pz+rz*w/2),f(px-rx*w/2,y0+2.8+h,pz-rz*w/2),[0,0],[1,0],[1,1],[0,1],WHITE,worldN(ang,[nx,nz])); } }
   // choir loft (west gallery)
-  { const lx0=4.8, ly=y0+4.3; Iw.box(f,lx0,xin1,ly,ly+0.35,-ri,ri,INNER,0.5); Iw.box(f,lx0-0.05,lx0+0.2,ly+0.35,ly+1.35,-ri,ri,INNER,0.5); Gd.box(f,lx0-0.08,lx0+0.02,ly+1.1,ly+1.18,-ri,ri,lin('#c9a55a'));
+  { const lx0=4.8, ly=y0+4.3; churchExtra({cs,f,ang,y0,xc,ri,xin1,lx0,ly}); Iw.box(f,lx0-0.05,lx0+0.2,ly+0.35,ly+1.35,-ri,ri,INNER,0.5); Gd.box(f,lx0-0.08,lx0+0.02,ly+1.1,ly+1.18,-ri,ri,lin('#c9a55a'));
     for(const z of [-2.3,2.3]){ lathe(Iw,frame(...(()=>{ const p=f(lx0+0.3,0,z); return [p[0],p[2]]; })(),ang,0),[[0.34,y0],[0.3,y0+0.4],[0.26,y0+0.5],[0.26,ly-0.3],[0.34,ly]],10,INNER); localCollider(f,ang,lx0+0.02,lx0+0.58,z-0.28,z+0.28,y0-1,ly); }
-    for(let k=0;k<3;k++) Cl.box(f,lx0+0.9+k*0.95,lx0+1.3+k*0.95,ly+0.35,ly+0.8,-3.8,3.8,lin('#9a2b2b')); }
+  }
   // pews
   { const wood=lin('#7d5232'), red=lin('#8c1f24'); const px0=3.4, px1=xc+7.2; const rows=[]; for(let x=px0;x>px1;x-=0.95) rows.push(x);
     for(const zs of [-1,1]){ const z0=zs*0.85, z1=zs*4.2; const zA=Math.min(z0,z1), zB=Math.max(z0,z1);

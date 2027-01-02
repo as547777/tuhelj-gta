@@ -51,7 +51,7 @@ function heightTexture(){ const t=new THREE.DataTexture(HEI,NX,NZ,THREE.RedForma
 /* ===================== ground painting ===================== */
 const GROUND={};
 const LAND=D.land.map(l=>({t:l.t,P:unflat(l.p)}));
-const ROADS=D.roads.map(r=>({...r,P:unflat(r.p)}));
+kinderRoad(D.roads); const ROADS=D.roads.map(r=>({...r,P:unflat(r.p)}));
 const WATER=D.water.map(w=>({n:w.n,P:unflat(w.p)}));
 const CORN=[]; // corn strips for row geometry
 const FIELDS=[];

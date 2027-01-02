@@ -68,7 +68,7 @@ function photoHouse(cs,scene){ const b=BLD.find(q=>/Slavi/.test(q.n||'')); if(!b
   const [cx,cz,ang,L0,W0]=b.rect; const F=frame(cx,cz,ang); const y0=b.hmax+0.15, yb=b.hmin-0.5; b.y0=y0; PHOTO.F=F; PHOTO.ang=ang; PHOTO.y0=y0;
   const g=(k)=>cs.get(k,cx,cz); const G=g('wall'), T=g('trim'), Wd=g('wood'), Mt=g('metal'), Cl=g('cloth'), Hd=g('hedge'), St=g('stonem'), Gl=g('glow');
   const Hh={wall:G,trim:T,glass:g('glassW'),slats:g('slats')};
-  const YEL=lin('#e9c979'), RED=lin('#c4523d'), SAL=lin('#d98c70'), WHT=lin('#f4f3ef'), WOOD=lin('#6a3f27'), GUT=lin('#c9ccce');
+  const YEL=lin('#ecd59a'), RED=lin('#bf5640'), SAL=lin('#d98c70'), WHT=lin('#f4f3ef'), WOOD=lin('#6a3f27'), GUT=lin('#c9ccce');
   // photo 35: [yellow low wing 0-3.6][red cross gable 3.6-6.0][yellow two storeys + round balcony 6.0-10.0][red 10.0-12.0] + covered terrace
   const hl=6, hw=5, pitch=31, TP=Math.tan(pitch*Math.PI/180); const e=y0+5.7, eL=e; /* one continuous eave and ridge over the whole house (photo 4) */ const xM=-hl+3.6; // main body x from xM to +hl, low wing from -hl to xM
   const rt=e+hw*TP, rtL=eL+hw*TP;
@@ -76,9 +76,9 @@ function photoHouse(cs,scene){ const b=BLD.find(q=>/Slavi/.test(q.n||'')); if(!b
   const A=[-hl,hw], B=[hl,hw], Cc=[hl,-hw], Dd=[-hl,-hw];
   const mF=segMap(F,ang,A,B), mE=segMap(F,ang,B,Cc), mB=segMap(F,ang,Cc,Dd), mW=segMap(F,ang,Dd,A), mM=segMap(F,ang,[xM,-hw],[xM,hw]);
   const band=(m,s0,s1,yA,yB,C,holes)=>{ const hs=holes.filter(h=>h[0][0]>=s0-1e-3&&h[1][0]<=s1+1e-3&&h[0][1]>=yA-1e-3&&h[2][1]<=yB+1e-3); facadeSeg(G,m,[[s0,yA],[s1,yA],[s1,yB],[s0,yB]],hs,C); };
-  const hFront=[holeRect(1.15,2.05,y0+0.95,y0+2.05), /*big glass door*/holeRect(3.95,5.65,y0+0.12,y0+2.45), /*flower window*/holeRect(6.45,7.15,y0+1.0,y0+2.15), /*door*/holeRect(7.75,8.6,y0+0.5,y0+2.65),
-    holeRect(10.6,11.05,y0+1.25,y0+2.05), /*balcony door*/holeRect(7.7,8.6,y0+3.2,y0+5.3), holeRect(6.55,7.2,y0+3.5,y0+4.6), holeRect(10.6,11.05,y0+3.6,y0+4.5)];
-  band(mF,0,3.6,yb,eL,YEL,hFront); band(mF,6.0,10.0,yb,e,YEL,hFront); band(mF,10.0,12,yb,e,RED,hFront);
+  const hFront=[holeRect(1.15,2.05,y0+0.95,y0+2.05), /*big glass door*/holeRect(3.95,5.65,y0+0.12,y0+2.45), 
+    ];
+  band(mF,0,3.6,yb,eL,YEL,hFront); band(mF,6.0,7.7,yb,e,YEL,[]); band(mF,11.75,12,yb,e,RED,[]); const DR=photoNiche({cs,F,ang,y0,yb,e,hl,hw,G,T,Wd,Mt,St,Hh,YEL,WHT,win});
   // red cross gable with the big triangular window — a shallow projecting bay, so the main eave stops at it (photo)
   { const PR=0.72, x0=xM, x1=0, gpk=e+1.9; band(mF,3.6,6.0,yb,e,RED,[]);
     const mG=segMap(F,ang,[x0,hw+PR],[x1,hw+PR]), mS1=segMap(F,ang,[x0,hw],[x0,hw+PR]), mS2=segMap(F,ang,[x1,hw+PR],[x1,hw]);
@@ -97,23 +97,14 @@ function photoHouse(cs,scene){ const b=BLD.find(q=>/Slavi/.test(q.n||'')); if(!b
   band(mE,0,10,yb,e,RED,[holeRect(3.0,3.8,y0+1.1,y0+2.0),holeRect(6.0,6.8,y0+1.1,y0+2.0),holeRect(3.0,3.8,y0+3.6,y0+4.5)]); facadeSeg(G,mE,[[0,e],[10,e],[5,rt]],[holeRect(4.5,5.5,e+0.4,e+1.5)],RED);
   const hBack=[holeRect(1.8,3.0,y0+1.0,y0+2.1),holeRect(5.2,6.0,y0+1.3,y0+2.0),holeRect(1.8,3.0,y0+3.4,y0+4.5),holeRect(5.4,6.4,y0+3.4,y0+4.5),holeRect(9.4,10.6,y0+1.0,y0+2.1)];
   band(mB,0,8.4,yb,e,YEL,hBack); band(mB,8.4,12,yb,eL,YEL,hBack);
-  for(const i of [0,2,4,6,7]) win(mF,hFront[i],{wc:i>=4&&i!==6?RED:YEL}); win(mF,hFront[5],{cols:1,sill:false});
+  win(mF,hFront[0]);
   for(const h of [holeRect(3.0,3.8,y0+1.1,y0+2.0),holeRect(6.0,6.8,y0+1.1,y0+2.0),holeRect(3.0,3.8,y0+3.6,y0+4.5),holeRect(4.5,5.5,e+0.4,e+1.5)]) win(mE,h,{wc:RED});
   for(const h of hBack) win(mB,h,{cols:2}); win(mW,holeRect(4.3,5.1,y0+1.0,y0+2.0)); win(mW,holeRect(4.55,5.45,eL+0.35,eL+1.2)); 
-  // front door: white with four small windows; three concrete steps
-  { const d=hFront[3]; reveal(G,mF,d,0,0.2,lin('#f1ead6')); T.box(mF.T,d[0][0],d[1][0],d[0][1],d[2][1],-0.2,-0.14,WHT); for(let i=0;i<4;i++) Hh.glass.box(mF.T,8.08,8.27,y0+1.15+i*0.33,y0+1.38+i*0.33,-0.14,-0.13,WHITE); Mt.box(mF.T,8.45,8.52,y0+1.4,y0+1.46,-0.14,-0.08,lin('#bdbdbd'));
-    for(let k=0;k<3;k++) St.box(mF.T,7.35-k*0.12,9.05+k*0.12,yb,y0+0.5-k*0.16,0,0.35+k*0.35,lin('#c7c2b6')); addFloor(F,ang,-hl+7.2,-hl+9.2,hw,hw+1.1,y0+0.18); }
-  // round balcony over the door: yellow slab, dark turned wooden balusters, handrail
-  { const bc=F(-hl+8.15,0,hw); const bf=frame(bc[0],bc[2],ang,0); const R=1.45, n=30; for(let i=0;i<n;i++){ const a0=Math.PI*i/n, a1=Math.PI*(i+1)/n; const p=(a,r,y)=>bf(Math.cos(a)*r*1.2,y,Math.sin(a)*r);
-      G.quad(p(a0,R,y0+2.7),p(a1,R,y0+2.7),p(a1,R,y0+3.15),p(a0,R,y0+3.15),[0,0],[1,0],[1,1],[0,1],YEL,[Math.cos(a0),0,Math.sin(a0)]); G.quad(p(a0,R,y0+2.7),p(a0,R*0.55,y0+2.92),p(a1,R*0.55,y0+2.92),p(a1,R,y0+2.7),[0,0],[1,0],[1,1],[0,1],lin('#efe2b8'),[0,-1,0]); /* thick rounded slab with a curved soffit over the door */ G.tri(bf(0,y0+3.15,0),p(a1,R,y0+3.15),p(a0,R,y0+3.15),[0,0],[1,0],[0,1],lin('#cfc9bb'),[0,1,0]); G.tri(bf(0,y0+2.98,0),p(a0,R*0.55,y0+2.92),p(a1,R*0.55,y0+2.92),[0,0],[1,0],[0,1],lin('#efe2b8'),[0,-1,0]);
-      { const q=p(a0+0.05,R-0.07,0); Wd.box(frame(q[0],q[2],ang-a0,0),-0.04,0.04,y0+3.15,y0+4.1,-0.05,0.05,lin('#6e4128')); }
-      beam(Wd,p(a0,R-0.07,y0+4.12),p(a1,R-0.07,y0+4.12),0.065,lin('#6a3f27')); beam(Wd,p(a0,R-0.07,y0+3.28),p(a1,R-0.07,y0+3.28),0.035,lin('#6a3f27')); }
-    addFloor(bf,ang,-1.7,1.7,0,1.45,y0+3.15); }
   // downpipes and lamp
-  for(const [s,top] of [[0.2,eL],[3.55,eL],[6.05,e],[9.95,e]]){ const p=mF.P(s,0,-0.12); Mt.cyl(frame(p[0],p[2],ang,0),0.05,0.05,yb+0.2,top-0.1,8,GUT,1,false); }
-  { const p=mF.P(9.15,0,-0.06); const lf=frame(p[0],p[2],ang,0); Mt.box(lf,-0.07,0.07,y0+2.2,y0+2.5,-0.02,0.14,lin('#3a3a3a')); Gl.box(lf,-0.05,0.05,y0+2.24,y0+2.44,0.02,0.12,lin('#ffe3a0')); }
+  for(const [s,top] of [[0.2,eL],[3.55,eL],[7.5,e]]){ const p=mF.P(s,0,-0.12); Mt.cyl(frame(p[0],p[2],ang,0),0.05,0.05,yb+0.2,top-0.1,8,GUT,1,false); }
+  /* lamp by the door: photoNiche */
   // plinth band and roofs (main body + lower left wing), white gutters
-  for(const m of [mF,mE,mB,mW]) plinthSeg(g('plinth'),m,yb,y0+0.32,m===mF?[[7.2,9.2]]:[],SAL);
+  for(const m of [mF,mE,mB,mW]) plinthSeg(g('plinth'),m,yb,y0+0.32,m===mF?[[7.7,11.75]]:[],SAL);
   { emitRoof(cs,frame(cx,cz,ang),ang,hl,hw,e,'gable',pitch,0.65,0.6,lin('#cc6c3e'),lin('#7a4e30'));
     for(const sz of [-1,1]){ const ey=e-0.6*TP-0.12, eyL=eL-0.6*TP-0.12; Mt.box(F,sz>0?0:xM,hl+0.65,ey-0.12,ey,sz*(hw+0.62)-0.07,sz*(hw+0.62)+0.07,GUT); Mt.box(F,-hl-0.6,xM,eyL-0.12,eyL,sz*(hw+0.62)-0.07,sz*(hw+0.62)+0.07,GUT); } }
   // covered terrace on the right (photo 4): hipped roof on posts, lattice frieze, salmon parapet
@@ -132,11 +123,11 @@ function photoHouse(cs,scene){ const b=BLD.find(q=>/Slavi/.test(q.n||'')); if(!b
     emitRoof(cs,gf,ang,hx+0.15,hz+0.15,gy+2.36,'gable',16,0.4,0.45,lin('#9a5a3c'),lin('#7a5536'));
     localCollider(gf,ang,-hx,hx,-hz,-hz+0.12,gy-1,gy+3); for(const sx of [-1,1]) localCollider(gf,ang,sx*hx-0.08,sx*hx+0.08,-hz,-hz+2.6,gy-1,gy+3); PHOTO.garage=gf; }
   // flowers under the window, potted plants by the steps
-  for(let k=0;k<7;k++){ const q=mF.P(6.5+k*0.09,y0+1.0,-0.22); lathe(Hd,frame(q[0],q[2],ang,q[1]),[[0.06,0],[0.05,0.1],[0,0.12]],6,lin(k%2?'#d8344a':'#3f7a33')); }
+  /* flowers on the niche window: photoNiche */
   // the yard (photo 1 / 4): just a paved forecourt down to the lane — no outbuilding
-  { const Pv=cs.get('floorT',cx,cz); PHOTO.forecourt=[[-hl-1.5,hw+0.2],[hl+11.4,hw+0.2],[hl+11.4,hw+4.9],[-hl-1.5,hw+4.9]].map(q=>{ const p=F(q[0],0,q[1]); return [p[0],p[2]]; }); /* paved with paveArea in photoPaving: follows the ground, never floats */
+  { const Pv=cs.get('floorT',cx,cz); PHOTO.forecourt=[[hl+4.4,hw+0.2],[hl+11.2,hw+0.2],[hl+11.2,hw+4.9],[hl+4.4,hw+4.9]].map(q=>{ const p=F(q[0],0,q[1]); return [p[0],p[2]]; }); /* paved with paveArea in photoPaving: follows the ground, never floats */
 }
-  PHOTO.door=(()=>{ const p=F(-hl+8.2,0,hw+1.9); return [p[0],p[2]]; })();
+  PHOTO.door=(()=>{ const p=F(4.05,0,hw+1.3); return [p[0],p[2]]; })();
   photoYard(cs,scene,F,ang,y0); }
 // 4) the yard and the lane (photos 1, 5, 6): bins, basketball hoop on a vine-covered lamp post, asters, lattice fence
 function photoYard(cs,scene,F,ang,y0){ const g=(k)=>cs.get(k,F(0,0,0)[0],F(0,0,0)[2]); const Wd=g('wood'), Mt=g('metal'), Hd=g('hedge'), Gl=g('glow'), Cl=g('cloth');

@@ -394,3 +394,10 @@ Istraživanje sličnih igara, mjerenja i plan dalje: `ISTRAZIVANJE.md`.
 - Živice: svaka kutija u `hedge` ide kroz `hedgeBox` (zaobljeno, prati teren). `slopeRail` = ograda po kosini; školska staje na rubu ceste. Igralište i teren škole su ravni (`schoolTerrain`, zadnje dvije zone).
 - Stup oznake misije blijedi prema gore, kraj požara se ne crta.
 - Zamka: u istom testnom pregledniku znaju biti otvorene dvije stranice; prije slikanja ponovno učitati stranicu.
+
+## Mjesta po stvarnom Tuhlju (2. 1. 2027., noć)
+- `90_vrtic.js`: vrtić s ulazom i natpisom, cesta "Put do vrtića" (`kinderRoad`, zove se iz `03_terrain.js`), parking, ograda s otvorenim vratima, igralište; `goalFrame` = golovi.
+- `91_mjesta.js`: farof (`farof`), križni put (`krizniPut`, staza `KPUT`, 14 postaja), spremište iza DVD-a (`dvdStore`), groblja (`graveyard`, šest modela grobova, kvadrati od 45 m s tri razine detalja), ulaz obiteljske kuće u niši (`photoNiche`, `houseCut` otvara sudarač).
+- `92_kor.js`: stube crkve (`churchSteps`), zavojite stube i kor (`churchExtra`). `addHigh` su podovi iznad drugih podova: vrijede samo za igrača koji je već na toj visini. Obični `addFloor` uvijek uzima najviši pod, pa ga ne koristiti za katove.
+- Garaža u Pristavi stoji na najvišem kutu terena (prije na najnižem, pa je bila u zemlji).
+- Obrisi su s državnog ortofota 2024.; fotografije su samo gledane.

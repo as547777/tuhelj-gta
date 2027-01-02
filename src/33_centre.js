@@ -43,6 +43,7 @@ function groundLine(scene,M,x0,z0,x1,z1,w=0.12){ const L=Math.hypot(x1-x0,z1-z0)
 
 function photoPaving(cs,scene){ try{ lotsBuild(cs,scene); streetGreen(cs); streetRest(cs,scene); }catch(e){ console.warn('dvorišta',e); }
   try{ laneFlares(scene); }catch(e){ console.warn('spojevi',e); }
+  if(PHOTO.forecourt&&PHOTO.F){ const F=PHOTO.F, q=P=>P.map(v=>{ const p=F(v[0],0,v[1]); return [p[0],p[2]]; }); paveArea(scene,q([[2.9,6.3],[5.4,6.3],[10.6,7.4],[10.6,8.5],[5,7.4],[2.9,7.4]]),'setts',{tile:2.2,roads:true,lift:0.05}); /* slab path from the steps to the drive, lawn in front of the house (photo 7) */ }
   if(PHOTO.forecourt) paveArea(scene,PHOTO.forecourt,'concrete',{tile:2.5,roads:true,lift:0.05,mat:PHOTO.foreMat||null});
   // 1) church: red clay pavers right round it, a wider square on the entrance side
   const ch=BLD.find(b=>b.k==='church'); if(ch){ const [cx,cz,ang,L,W]=ch.rect; const f=frame(cx,cz,ang); const e=4.6;

@@ -20,7 +20,7 @@ The story *Povratak u Tuhelj* has 7 chapters: follow the orange ★ on the map. 
 
 **Tractor:** `G` lowers and raises the plough, `B` hitches and unhitches the plough or the hay trailer (buttons on the phone). Ploughed fields pay by the metre.
 
-**Start:** you begin on the village square without a house; the family house opposite the church is for sale (12 000 €).
+**Start:** you begin on the village square without a house; the family house opposite the church is for sale (12 000 €). In the parish church a spiral stair leads up to the choir loft, and the Way of the Cross climbs from the church to the parish house.
 
 **Helicopter:** `Space` up, `C` or `Ctrl` down, `E` lands and gets out (▲ ▼ on the phone). **Shop:** aim at a product and press `E` to put it in the basket, then pay at the till. Mouse and touch sensitivity are in the menu.
 
