@@ -380,3 +380,9 @@ Istraživanje sličnih igara, mjerenja i plan dalje: `ISTRAZIVANJE.md`.
 - `76_formula.js`: školjka kroz presjeke (`frmLoft`), halo, volan s ekranom, ruke; `frmTick`.
 - `77_djelitelj.js`: dealer za poker je pravi lik (ide kroz `humansTick`), ruka poseže za kartom.
 - Pod terase u Brtiji pokriva cijelu dogradnju (`06d_pub.js`).
+
+## Mirne sjene i pravi traktor (2. 1. 2027., popodne)
+- `66_shadow.js`: crtanje u dijelovima prvi put nije crtalo ništa (`shadowMap.needsUpdate` je bio false pa je three.js preskočio poziv), pa su se izmjenjivale dvije stare karte i sjene su skakale. Sad `shbSlice` sam pali zastavicu. Stvar koja stane zadržava pokretnu sjenu dok je ne dobije gotova mirna karta (`pend`). Sunce klizi (`sunDirFor` pri svakoj karti), rub karte se pretapa.
+- Provjera: kamera na trgu stoji, lik hoda; broj točaka promijenjenih pri zamjeni karte mora biti kao u običnoj sličici (bilo ~42.000, sad do ~230 od 230.400).
+- Mjerenja glatkoće s prve objave 2. 1. nisu vrijedila jer se karta nije crtala.
+- `78_traktor.js`: cijeli traktor nanovo (`trkTyre`, `trkMats`, `trkDust`), vozač u sredini (`seatZ`, `seatP`), ruke na volanu preko `wheelSpot`, dim iz auspuha. `makeTractor` iz `41_tractor.js` i omotač iz `75` se više ne koriste.
