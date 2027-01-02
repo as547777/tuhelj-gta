@@ -118,7 +118,7 @@ function rebuildNearTrees(px,pz){ if(!VEG.cells){ VEG.cells=new Map(); VEG.onCel
   const R=VEG.uniforms.uLodR.value+24, on=new Set(), a=Math.floor((px-R)/VCELL), b=Math.floor((px+R)/VCELL), c=Math.floor((pz-R)/VCELL), d=Math.floor((pz+R)/VCELL);
   for(let i=a;i<=b;i++) for(let j=c;j<=d;j++){ const dx=Math.max(i*VCELL-px,0,px-(i+1)*VCELL), dz=Math.max(j*VCELL-pz,0,pz-(j+1)*VCELL); if(dx*dx+dz*dz<R*R) on.add(i+'|'+j); }
   for(const k of VEG.onCells) if(!on.has(k)) for(const m of VEG.cells.get(k)) m.visible=false; for(const k of on) for(const m of treeCell(k)) m.visible=true; VEG.onCells=on;
-  VEG.trunks=[]; const cx=Math.floor(px/40), cz=Math.floor(pz/40); for(let i=-1;i<=1;i++) for(let j=-1;j<=1;j++) for(const k of VEG.grid.get((cx+i)+'|'+(cz+j))||[]){ const t=TREES.t[k], dx=TREES.x[k]-px, dz=TREES.z[k]-pz; if(t<2&&dx*dx+dz*dz<900) VEG.trunks.push([TREES.x[k],TREES.z[k],t?Math.max(0.2,TREES.h[k]*0.016):Math.max(0.25,TREES.h[k]*0.02)]); }
+  VEG.trunks=[]; const cx=Math.floor(px/40), cz=Math.floor(pz/40); for(let i=-1;i<=1;i++) for(let j=-1;j<=1;j++) for(const k of VEG.grid.get((cx+i)+'|'+(cz+j))||[]){ const t=TREES.t[k], dx=TREES.x[k]-px, dz=TREES.z[k]-pz; if(t<2&&dx*dx+dz*dz<900) VEG.trunks.push([TREES.x[k],TREES.z[k],t?Math.max(0.2,TREES.h[k]*0.016):Math.max(0.25,TREES.h[k]*0.02),t?clamp(TREES.h[k]*0.075,0.45,1.25):0]); /* 4th: how close a car gets — a cypress or a spruce is branches down to the grass */ }
   VEG.lastRebuild.set(px,0,pz); }
 const TREE_BARK=new THREE.Color('#8a7a6a');
 /* ---- corn rows ---- */

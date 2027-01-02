@@ -24,7 +24,7 @@ function inHome(){ const A=LANDMARKS.aptF; if(!A||INSIDE) return false; const dx
 function homeSpot(){ if(!inHome()||PLAYER.driving) return null; const S=homeSpots(); if(!S) return null; for(const s of S){ const p=homeLocal(s.x,s.z); if(Math.hypot(PLAYER.pos.x-p[0],PLAYER.pos.z-p[1])<s.r) return s; } return null; }
 { const _p=intPrompt, _u=intUse;
   intPrompt=function(){ const h=homeSpot(); if(h) return GTA.home?h.t:'🔒 Ovo je stan Kod Ruže — još nije tvoj'; return _p(); };
-  intUse=function(){ const h=homeSpot(); if(h){ if(GTA.home) h.fn(); else UI.toast('Stan još nije tvoj — nastavi priču ili ga kupi (800 €) na ulazu'); return true; } return _u(); }; }
+  intUse=function(){ const h=homeSpot(); if(h){ if(GTA.home) h.fn(); else UI.toast('Stan još nije tvoj — kupi ga (800 €) na ulazu'); return true; } return _u(); }; }
 /* ---- wardrobe ---- */
 const OUTFIT_LOCK={7:{need:()=>STORY&&STORY.ch>=5,hint:'policijska uniforma — poglavlje 5'},8:{need:()=>(GTA.done.pozar||0)>0||(STORY&&STORY.ch>=4),hint:'vatrogasna oprema — ugasi požar'},9:{need:()=>STORY&&STORY.ch>=3,hint:'hitna — poglavlje 3'}};
 function openWardrobe(){ if(!HOME.showcase){ const w=(INSIDE&&INSIDE.id==='kuca'&&HOME.wardPos)?HOME.wardPos:homeLocal(-1.55,-2.6); if(w) TPS.face=faceYaw(PLAYER.pos.x-w[0],PLAYER.pos.z-w[1]); } HOME.showcase=true; HOME.wardSkin=OW.skin|0; if(typeof COMBAT!=='undefined'&&COMBAT.armed) holster();
@@ -60,5 +60,5 @@ function buildDecor(){ if(!HOME.room) return; const M=(c,r=0.7,m=0,e)=>new THREE
     if(k==='trofej'){ g=decorAt('trofej'); box(g,0.3,1.6,0.9,M(0x3a2a1a,0.5),0,0.8,0); const gold=M(0xd4a63a,0.3,0.9); const n=Math.min(8,Object.values(GTA.done).reduce((a,b)=>a+b,0)+((typeof STORY!=='undefined')?STORY.ch:0)); for(let i=0;i<n;i++){ const c=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.03,0.14,10),gold); c.position.set(0,0.35+Math.floor(i/3)*0.45,-0.28+(i%3)*0.28); g.add(c); } }
     HOME.built[k]=g; } }
 /* ---- per frame ---- */
-function homeTick(dt){ if(typeof homeIntInit==='function') homeIntInit(); if(HOME.photo&&!HOME.photoSet&&typeof homePhoto==='function') homePhoto();
+function homeTick(dt){ if(typeof homeIntInit==='function') homeIntInit(); 
   if(HOME.aquarium){ for(const F of HOME.aquarium.userData.fish){ F.ph+=dt*0.6; F.m.position.set(Math.sin(F.ph)*0.35,0.9+Math.sin(F.ph*1.7)*0.12,Math.cos(F.ph*1.3)*0.12); F.m.rotation.y=Math.cos(F.ph)>0?0:Math.PI; } } }

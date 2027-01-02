@@ -386,3 +386,11 @@ Istraživanje sličnih igara, mjerenja i plan dalje: `ISTRAZIVANJE.md`.
 - Provjera: kamera na trgu stoji, lik hoda; broj točaka promijenjenih pri zamjeni karte mora biti kao u običnoj sličici (bilo ~42.000, sad do ~230 od 230.400).
 - Mjerenja glatkoće s prve objave 2. 1. nisu vrijedila jer se karta nije crtala.
 - `78_traktor.js`: cijeli traktor nanovo (`trkTyre`, `trkMats`, `trkDust`), vozač u sredini (`seatZ`, `seatP`), ruke na volanu preko `wheelSpot`, dim iz auspuha. `makeTractor` iz `41_tractor.js` i omotač iz `75` se više ne koriste.
+
+## Andrijina lista grešaka i crkva po fotografijama (2. 1. 2027., navečer)
+- Početak na trgu (`squareSpot` u 12_main), kuće nema dok se ne kupi (`OWN.props.kuca`, 57_property); slike po zidovima maknute.
+- `79_ljudi.js`: hodanje oko zidova (A*), bježanje, padanje tijela (`rag…`), gosti brtije ustanu prije hoda, dvoje na istom cilju staju jedno kraj drugog. `80_heli.js` helikopter, `81_dvd.js` kamion DVD-a, `82_vatra.js` vatra i dim (shaderi), `83_steta.js` udubljenja na autu i popravak, `84_ducan.js` roba na policama, košara, čaše i boce u ruci.
+- `85_crkva.js`: unutrašnjost crkve (`churchFurnish`) i cijela Kapela sv. Josipa (18×9,8 m, `chapel=…`, ulaz kroz bočna vrata) po fotografijama župne stranice (samo gledane, ništa nije preuzeto). Kipovi `carvedSaint`, glatka koža `skinRows`/`skinTube`. Unutarnji zidovi imaju svoj materijal `inwall`.
+- Živice: svaka kutija u `hedge` ide kroz `hedgeBox` (zaobljeno, prati teren). `slopeRail` = ograda po kosini; školska staje na rubu ceste. Igralište i teren škole su ravni (`schoolTerrain`, zadnje dvije zone).
+- Stup oznake misije blijedi prema gore, kraj požara se ne crta.
+- Zamka: u istom testnom pregledniku znaju biti otvorene dvije stranice; prije slikanja ponovno učitati stranicu.

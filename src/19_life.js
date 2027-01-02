@@ -32,7 +32,6 @@ function startFire(){ const c=CENTER; const cand=BLD.filter(b=>!b.custom&&b.rect
 function fireTick(dt){ const F=LIFE.fire; const ind=document.getElementById('fireind');
   if(!F){ LIFE.nextFire-=dt; if(LIFE.nextFire<=0) startFire(); if(ind) ind.style.display='none'; return; }
   F.t+=dt; const k=F.hp/100; for(const s of F.fl){ const ph=F.t*6+s.userData.ph; const sc=s.userData.base*(0.75+0.25*Math.sin(ph))*(0.25+0.75*k); s.scale.set(sc*0.6,sc,1); s.material.opacity=0.5+0.5*k; }
-  if(Math.random()<dt*14*k) puff(new THREE.Vector3(F.x+(Math.random()-0.5)*4,F.y+3.5,F.z+(Math.random()-0.5)*4),3.4,0x2e2d2b);
   if(ind){ const d=Math.hypot(F.x-PLAYER.pos.x,F.z-PLAYER.pos.z); const bear=Math.atan2(F.x-PLAYER.pos.x,-(F.z-PLAYER.pos.z)); const rel=bear-(-PLAYER.yaw); ind.style.display='block'; ind.textContent='🔥 Požar '+Math.round(d)+' m  '+['⬆️','↗️','➡️','↘️','⬇️','↙️','⬅️','↖️'][((Math.round(rel/(Math.PI/4))%8)+8)%8]; }
   if(F.hp<=0){ GAME.scene.remove(F.g); for(const s of F.fl) s.material.dispose(); for(let i=0;i<10;i++) puff(new THREE.Vector3(F.x+(Math.random()-0.5)*4,F.y+1+Math.random()*2,F.z+(Math.random()-0.5)*4),2.5,0xdedbd4); LIFE.fire=null; LIFE.nextFire=90+Math.random()*90; UI.toast('💧 Požar ugašen! Bravo vatrogasci 🚒'); if(PLAYER.driving&&PLAYER.driving.truck&&!GTA.mission) money(150,'ugašen požar'); } }
 /* ---- water cannon on the fire truck ---- */

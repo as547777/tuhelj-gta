@@ -20,6 +20,10 @@ The story *Povratak u Tuhelj* has 7 chapters: follow the orange ★ on the map. 
 
 **Tractor:** `G` lowers and raises the plough, `B` hitches and unhitches the plough or the hay trailer (buttons on the phone). Ploughed fields pay by the metre.
 
+**Start:** you begin on the village square without a house; the family house opposite the church is for sale (12 000 €).
+
+**Helicopter:** `Space` up, `C` or `Ctrl` down, `E` lands and gets out (▲ ▼ on the phone). **Shop:** aim at a product and press `E` to put it in the basket, then pay at the till. Mouse and touch sensitivity are in the menu.
+
 ## Development
 - The game code is in `src/`: each module is a separate `.js` file, and all modules are described in `PREDAJA.md`.
 - Build for Netlify and GitHub Pages: `python3 build_netlify.py` → `dist/tuhelj-3d/` and `dist/tuhelj-3d.zip` (for Netlify) and `docs/` (for GitHub Pages).

@@ -7,7 +7,7 @@ function owLoad(){ try{ const s=JSON.parse(localStorage.getItem('tuhelj_save')||
 /* ---- inventory ---- */
 function invAdd(k,n){ OW.inv[k]=(OW.inv[k]||0)+(n||1); owSave(); }
 function invUse(k){ const it=ITEMS[k]; if(!it||!OW.inv[k]) return; if(it.hp){ if(COMBAT.hp>=100){ UI.toast('Zdravlje je već puno'); return; } COMBAT.hp=Math.min(100,COMBAT.hp+it.hp); OW.inv[k]--; UI.toast(it.ic+' '+it.n+' (+'+it.hp+' ❤)'); updateCombatHUD(); }
-  else if(k==='alat'){ const v=nearestVehicle(PLAYER.pos.x,PLAYER.pos.z,4,true)||PLAYER.driving; if(!v){ UI.toast('Priđi vozilu da ga popraviš'); return; } v.hp=100; v.dead=false; OW.inv[k]--; UI.toast('🔧 Vozilo popravljeno'); }
+  else if(k==='alat'){ const v=nearestVehicle(PLAYER.pos.x,PLAYER.pos.z,4,true)||PLAYER.driving; if(!v){ UI.toast('Priđi vozilu da ga popraviš'); return; } v.hp=100; v.dead=false; repairVehicle(v); OW.inv[k]--; UI.toast('🔧 Vozilo popravljeno'); }
   else { UI.toast(it.ic+' '+it.n); return; } if(OW.inv[k]<=0) delete OW.inv[k]; owSave(); renderPhone(); }
 /* shop now fills the inventory (pay at the till, get the item) */
 const SHOP2=[{k:'hrana',p:3},{k:'voda',p:1},{k:'sok',p:2},{k:'lijek',p:12},{k:'alat',p:15}];

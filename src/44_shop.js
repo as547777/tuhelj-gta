@@ -35,5 +35,5 @@ SHOP2.length=0; SHOP2.push({k:'kruh',p:2},{k:'mlijeko',p:1},{k:'burek',p:3},{k:'
 { const _use=invUse; invUse=function(k){ const it=ITEMS[k]; if(it&&it.beer&&OW.inv[k]){ OW.inv[k]--; COMBAT.bac=Math.min(2,(COMBAT.bac||0)+0.25); COMBAT.hp=Math.min(100,COMBAT.hp+(it.hp||0)); UI.toast('🍺 Živjeli!'); try{ updateCombatHUD(); }catch(e){} return; } if(it&&!it.hp&&k!=='alat'){ UI.toast(it.ic+' '+it.n+' — čuvaš za nekog posebnog'); return; } _use(k); }; }
 // every shelf is a buy spot (E near a shelf)
 { const add=(id,pts)=>{ const I=INTS&&INTS.find(q=>q.id===id); if(!I) return false; for(const [x,z,t] of pts) if(!I.spots.some(s=>s.t===t)) I.spots.push({x,z,r:1.4,t,fn:()=>openShop()}); return true; };
-  const tryAdd=()=>{ if(!INTS||!INTS.length) return false; const a=add('strah',[[-2.4,0.5,'🛒 Uzmi s police'],[-2.4,2.9,'🛒 Uzmi s police'],[1.9,-0.5,'🛒 Uzmi s police'],[4.9,-2.8,'🥛 Hladnjaci — uzmi']]); const b=add('pz',[[-1.5,0.8,'🛒 Uzmi s police'],[1.5,0.8,'🛒 Uzmi s police']]); return a||b; };
+  const tryAdd=()=>{ if(!INTS||!INTS.length) return false; return true; }; /* goods are taken straight off the shelf, see 84_ducan */
   const iv=setInterval(()=>{ try{ if(typeof intInit==='function') intInit(); if(tryAdd()) clearInterval(iv); }catch(e){} },2000); }

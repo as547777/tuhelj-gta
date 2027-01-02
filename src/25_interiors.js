@@ -53,12 +53,12 @@ function intFinish(cs){ for(const m of cs.meshes(GAME.bm,{cast:false})) GAME.sce
 function buildStrah(I){ const {x,z,y}=I.room; const cs=new ChunkSet(); const W=6.6, D=5.6, H=3.2; const f=intShell(cs,x,z,y,W,D,H,{floor:lin('#d5d8d4'),wall:lin('#f2f0ea'),ceil:lin('#f7f6f1'),stripe:lin('#1f4e9c')});
   intLights(cs,x,z,y,H,W,D); const G=cs.get('wall',x,z), Wd=cs.get('wood',x,z), Mt=cs.get('metal',x,z), Gl=cs.get('glow',x,z);
   intShelf(cs,x,z,y,-2.4,-0.6,4.2,0,1); intShelf(cs,x,z,y,-2.4,1.8,4.2,0,3); intShelf(cs,x,z,y,1.9,-1.6,3.2,0,5);
-  for(let k=0;k<4;k++){ const ff=frame(x+W-0.45,z-4.4+k*1.1,Math.PI/2,0); Mt.box(ff,-0.5,0.5,y,y+2.0,-0.35,0.35,lin('#f4f4f2')); Gl.box(ff,-0.44,0.44,y+0.15,y+1.9,0.34,0.36,lin('#e2f1ff')); for(let lv=0;lv<4;lv++) for(let j=0;j<5;j++) G.box(ff,-0.4+j*0.17,-0.3+j*0.17,y+0.25+lv*0.42,y+0.52+lv*0.42,0.1,0.25,lin(INT_COLS[(j+lv*2+k)%INT_COLS.length])); } addCollider(x+W-0.45,z-2.8,0,0.8,4.5,y-1,y+2.1);
+  for(let k=0;k<4;k++){ const ff=frame(x+W-0.45,z-4.4+k*1.1,Math.PI/2,0); shopFridge(cs,x,z,y,ff,k); } addCollider(x+W-0.45,z-2.8,0,0.8,4.5,y-1,y+2.1);
   // bakery counter "PEKARNICA"
-  { const bf=frame(x-4.0,z-4.6,0,0); Wd.box(bf,-1.6,1.6,y,y+0.95,-0.45,0.45,lin('#b07a4a')); Gl.box(bf,-1.55,1.55,y+0.95,y+1.4,0.38,0.42,lin('#fff3d6')); for(let i=0;i<9;i++){ const px=-1.4+i*0.35; G.box(bf,px-0.13,px+0.13,y+0.97,y+1.08,-0.3,0.25,lin(i%3===0?'#c98a3c':i%3===1?'#a86a2a':'#d9a45a')); } addCollider(x-4.0,z-4.6,0,3.3,1.0,y-1,y+1.4);
+  { const bf=frame(x-4.0,z-4.6,0,0); Wd.box(bf,-1.6,1.6,y,y+0.95,-0.45,0.45,lin('#b07a4a')); for(const q of [-1.55,-0.52,0.52,1.55]) Wd.box(bf,q-0.015,q+0.015,y+0.95,y+1.4,0.39,0.42,lin('#c9ccce')); Wd.box(bf,-1.57,1.57,y+1.4,y+1.43,0.10,0.44,lin('#c9ccce')); shopBakery(bf,y); addCollider(x-4.0,z-4.6,0,3.3,1.0,y-1,y+1.4);
     intSign('PEKARNICA',2.4,0.42,'#8a5a2a','#fff6e0',x-4.0,y+2.35,z-D+0.03,0); }
   // fruit & vegetable crates near the entrance
-  for(let i=0;i<4;i++){ const cf=frame(x-4.9+i*0.95,z+3.4,0,0); Wd.box(cf,-0.4,0.4,y,y+0.55,-0.3,0.3,lin('#9c6b3c')); const fc=['#d62f2f','#f28c1b','#e8d23a','#3f9a36'][i]; for(let a=0;a<4;a++) for(let b=0;b<3;b++) G.box(cf,-0.33+a*0.17,-0.2+a*0.17,y+0.55,y+0.66,-0.23+b*0.16,-0.11+b*0.16,lin(fc)); } addCollider(x-3.5,z+3.4,0,3.8,0.7,y-1,y+0.7);
+  for(let i=0;i<4;i++){ const cf=frame(x-4.9+i*0.95,z+3.4,0,0); Wd.box(cf,-0.4,0.4,y,y+0.55,-0.3,0.3,lin('#9c6b3c')); shopCrate(cf,y,i); } addCollider(x-3.5,z+3.4,0,3.8,0.7,y-1,y+0.7);
   // checkout
   { const cf=frame(x+3.1,z+1.4,0,0); Wd.box(cf,-1.3,1.3,y,y+0.92,-0.4,0.4,lin('#e8e4dc')); Mt.box(cf,-1.3,0.4,y+0.92,y+0.96,-0.35,0.35,lin('#2a2c30')); Mt.box(cf,0.6,0.95,y+0.96,y+1.26,-0.2,0.1,lin('#1c1f22')); Mt.box(cf,0.62,0.93,y+1.06,y+1.24,0.1,0.12,lin('#57c7ff')); addCollider(x+3.1,z+1.4,0,2.7,0.9,y-1,y+1.1); }
   intSign(['STRAHINJČICA'],3.4,0.62,'#1f4e9c','#ffffff',x+1.6,y+2.55,z-D+0.03,0); intSign(['Dobro došli!'],1.9,0.36,'#ffffff','#1f4e9c',x+3.1,y+2.2,z+D-0.03,Math.PI);

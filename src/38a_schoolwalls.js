@@ -8,7 +8,7 @@ function oldSchool(cs,r,y0){ const ang=r[2]+Math.PI/2, f=frame(r[0],r[1],ang), h
     if(!GAME.touch) g.forEach(o=>{ const h=o.hole, s0=h[0][0], s1=h[1][0], a=h[0][1], b=h[2][1]; for(let q=0;q<=6;q++) beam(H.metal,m.T(s0-0.08+(s1-s0+0.16)*q/6,a-0.05,0.13),m.T(s0-0.08+(s1-s0+0.16)*q/6,b+0.08,0.13),0.012,GR); for(const yy of [a+0.1,(a+b)/2,b-0.05]) beam(H.metal,m.T(s0-0.1,yy,0.13),m.T(s1+0.1,yy,0.13),0.014,GR); });
     beam(H.metal,m.T(m.L-0.75,y0+0.1,0.12),m.T(m.L-0.75,e-0.3,0.12),0.05,lin('#8f9498')); });
   emitRoof(cs,f,ang,hl,hw,e,'hip',33,0.65,0.65,lin('#9a6650'),lin('#e9e4da')); const rt=e+hw*Math.tan(33*Math.PI/180);
-  for(const [x,z,h] of [[-4.5,2.2,1.4],[1.5,-2.4,1.5],[5.2,1.6,1.2]]){ const p=f(x,0,z), c=frame(p[0],p[2],ang), y=roofYat(z,hw,e,33); H.wall.box(c,-0.32,0.32,y-0.4,rt+h-0.6,-0.32,0.32,lin('#d8d2c6'),0.5); H.trim.box(c,-0.38,0.38,rt+h-0.6,rt+h-0.5,-0.38,0.38,lin('#8a857c')); }
+  for(const [x,z,h] of [[-4.5,2.2,1.4],[1.5,-2.4,1.5],[5.2,1.6,1.2]]){ const p=f(x,0,z), c=frame(p[0],p[2],ang), y=roofYat(z,hw,e,33); const yt=rt+0.45+h*0.1; H.wall.box(c,-0.38,0.38,y-0.4,yt,-0.27,0.27,lin('#b98a74'),0.5); H.trim.box(c,-0.45,0.45,yt,yt+0.09,-0.34,0.34,lin('#a39d92')); for(const q of [-0.17,0.17]){ const s=c(q,0,0); H.trim.cyl(frame(s[0],s[2],0),0.09,0.08,yt+0.09,yt+0.34,10,lin('#8c4a34')); } }
   localCollider(f,ang,-hl,hl,-hw,hw,yb-1,e+4); return {f,ang,hl,hw,e}; }
 // modern wing: ribbon windows in dark frames with coloured panels under them, folded red roof
 function wingWalls(cs,r,y0,two){ const [cx,cz,ang,L,Wd]=r, f=frame(cx,cz,ang), hl=L/2, hw=Wd/2, e=y0+(two?7.4:3.8), yb=SCH_LV.low-2, pt=two?17:14; const W=lin('#f3f2ed'), RED='#b04c40', DK=lin('#34373b'), DP=lin('#9c4238');

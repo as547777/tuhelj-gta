@@ -71,17 +71,17 @@ function updateDriving(dt){ const v=PLAYER.driving; if(!v) return; const s=v.st;
   else { const d=(0.9+Math.abs(s.v)*0.03)*dt; s.v=Math.abs(s.v)<=d?0:s.v-Math.sign(s.v)*d; }
   if(hand){ const d=P.brake*1.2*dt; s.v=Math.abs(s.v)<=d?0:s.v-Math.sign(s.v)*d; }
   s.v-=9.81*Math.sin(s.pitch)*dt*0.55;
-  s.yaw+=s.v/v.wb*Math.tan(s.steer)*dt; const fx=-Math.sin(s.yaw), fz=-Math.cos(s.yaw); s.x+=fx*s.v*dt; s.z+=fz*s.v*dt;
+  { const dy=s.v/v.wb*Math.tan(s.steer)*dt, lr=v.bike?0:v.wb*0.44; s.yaw+=dy; s.x-=Math.cos(s.yaw)*lr*dy; s.z+=Math.sin(s.yaw)*lr*dy; } /* it turns about the rear axle like a real car, not about its middle */ const fx=-Math.sin(s.yaw), fz=-Math.cos(s.yaw); s.x+=fx*s.v*dt; s.z+=fz*s.v*dt;
   // collisions: push the body out of obstacles (slide along walls), damp only the speed going into them
   vehicleCollide(v,fx,fz,true);
   s.x=clamp(s.x,M.XMIN-140,M.XMAX+140); s.z=clamp(s.z,M.ZMIN-140,M.ZMAX+140);
   s.spin+=s.v*dt/v.r; poseVehicle(v); if(v.beacon) v.beacon.material.emissiveIntensity=0.4+0.6*(Math.sin(GAME.time*12)>0?1:0);
   PLAYER.pos.set(s.x,s.y,s.z); PLAYER.vel.set(fx*s.v,0,fz*s.v);
-  CARCAM.t+=dt; if(CARCAM.t>0.7) CARCAM.orbit*=Math.exp(-dt*4);
+  CARCAM.t+=dt; if(CARCAM.t>1.1){ const q=Math.exp(-dt*2.2*Math.min(1,0.15+Math.abs(s.v)/5)); CARCAM.orbit*=q; CARCAM.pitch=0.12+(CARCAM.pitch-0.12)*q; }
   const sp=document.getElementById('speedo'); if(sp) sp.textContent=Math.round(Math.abs(s.v)*3.6)+' km/h';
 }
 function carCamera(cam,dt){ const v=PLAYER.driving||PLAYER.riding; const s=v.st;
-  if(!CARCAM.init||CARCAM.sy===undefined) CARCAM.sy=s.yaw; let dyw=s.yaw-CARCAM.sy; while(dyw>Math.PI) dyw-=TAU; while(dyw<-Math.PI) dyw+=TAU; CARCAM.sy+=dyw*(1-Math.exp(-dt*3.2));
+  if(!CARCAM.init||CARCAM.sy===undefined) CARCAM.sy=s.yaw; let dyw=s.yaw-CARCAM.sy; while(dyw>Math.PI) dyw-=TAU; while(dyw<-Math.PI) dyw+=TAU; CARCAM.sy+=dyw*(1-Math.exp(-dt*(v.tractor?5:4.6)));
   // first person = hood camera (the old box cockpit looked dark and blocky); the car body stays visible
   const hood=false; /* V = view from the driver seat, inside the car (wheel, dash, mirrors) */
   if(!hood&&CARCAM.first&&!v.interior&&!v.formula&&!v.bike&&!v.tractor) buildCockpit(v); for(const o of DRIVE){ if(o.interior) o.interior.visible=(o===v&&CARCAM.first&&!hood); if(o.exterior){ const hide=(o===v&&CARCAM.first&&!hood); for(const m of o.exterior) if(m!==o.interior) m.visible=!hide; } }
@@ -91,7 +91,7 @@ function carCamera(cam,dt){ const v=PLAYER.driving||PLAYER.riding; const s=v.st;
     cam.position.set(s.x+cfx*fo+rx*side, s.y+eh, s.z+cfz*fo+rz*side); cam.rotation.set(-0.06+s.pitch*0.85+CARCAM.pitchFP, s.yaw+CARCAM.orbit, -s.roll*0.6, 'YXZ'); if(cam.fov!==82){ cam.fov=82; cam.updateProjectionMatrix(); } CARCAM.init=true; if(CARCAM.t>0.7) CARCAM.pitchFP*=Math.exp(-dt*3); return; }
   { const f=62+Math.min(14,Math.abs(s.v||0)*0.4); if(Math.abs(cam.fov-f)>0.3){ cam.fov=f; cam.updateProjectionMatrix(); } }
   const yaw=CARCAM.sy+CARCAM.orbit; const fx=-Math.sin(yaw), fz=-Math.cos(yaw);
-  const big=v.truck?2:1, back=v.truck?9.5:v.bike?3.4:4.7+Math.min(0.6,Math.abs(s.v||0)*0.02), up=v.truck?3.8:v.bike?1.8:1.62; /* GTA V close chase cam */ let tx=s.x-fx*back, tz=s.z-fz*back; let ty=s.y+up+CARCAM.pitch*back; ty=Math.max(ty,getHeight(tx,tz)+0.7);
+  const big=v.truck?2:v.tractor?1.6:1, back=v.truck?10.5:v.bike?3.4:v.tractor?7.2:4.7+Math.min(0.6,Math.abs(s.v||0)*0.02), up=v.truck?4.0:v.bike?1.8:v.tractor?3.1:1.62; /* GTA V close chase cam */ let tx=s.x-fx*back, tz=s.z-fz*back; let ty=s.y+up+CARCAM.pitch*back; ty=Math.max(ty,getHeight(tx,tz)+0.7);
   // don't let walls and houses get between the camera and the car
   if(typeof tpsFree==='function'){ const a=new THREE.Vector3(s.x,s.y+1.4*big,s.z), b=new THREE.Vector3(tx,ty,tz); const fr=tpsFree(a,b); if(fr<1){ const q=a.lerp(b,Math.max(0.25,fr-0.05)); tx=q.x; ty=q.y; tz=q.z; } }
   const k=1-Math.exp(-dt*7); if(!CARCAM.init||cam.position.distanceTo(new THREE.Vector3(tx,ty,tz))>40){ cam.position.set(tx,ty,tz); CARCAM.init=true; } else { const kx=1-Math.exp(-dt*22); cam.position.x+=(tx-cam.position.x)*kx; cam.position.y+=(ty-cam.position.y)*k; cam.position.z+=(tz-cam.position.z)*kx; } /* horizontal follow is tight (no lag at speed), height stays soft */
@@ -206,7 +206,7 @@ function vehicleCollide(v,fx,fz,damp){ const s=v.st; const rr=v.wid*0.46; let sx
   const others=(q,o,w,l)=>{ const ox=-Math.sin(o.yaw||0), oz=-Math.cos(o.yaw||0), m=(w+v.wid)*0.47; let hit=false; for(const u of l>2.5?[-0.32,0,0.32]:[0]){ const cx=o.x+ox*l*u, cz=o.z+oz*l*u, dx=q.x-cx, dz=q.z-cz, d=Math.hypot(dx,dz); if(d<m&&d>1e-4){ q.x=cx+dx/d*m; q.z=cz+dz/d*m; hit=true; } } return hit; }; /* the whole length of the other car, not just its middle */
   for(let it=0;it<3;it++){ let mx=0, mz=0, hits=0;
     for(const t of [-0.36,0,0.36]){ const p={x:s.x+fx*v.len*t, z:s.z+fz*v.len*t}; const q={x:p.x,z:p.z}; carCollide(q,rr,s.y+0.6);
-      for(const [tx,tz,tr] of TR){ const ddx=q.x-tx, ddz=q.z-tz, dd=Math.hypot(ddx,ddz), m=tr+rr*0.8; if(dd<m&&dd>1e-4){ q.x=tx+ddx/dd*m; q.z=tz+ddz/dd*m; } }
+      for(const [tx,tz,tr,tc] of TR){ const ddx=q.x-tx, ddz=q.z-tz, dd=Math.hypot(ddx,ddz), m=(tc||tr)+rr*0.8; if(dd<m&&dd>1e-4){ q.x=tx+ddx/dd*m; q.z=tz+ddz/dd*m; } }
       for(const o of DRIVE){ if(o===v) continue; if(Math.abs(q.x-o.st.x)<9&&Math.abs(q.z-o.st.z)<9) others(q,o.st,o.wid,o.len||4); }
       for(const P of PE){ const c=P.A.group.position, dx=q.x-c.x, dz=q.z-c.z, d=Math.hypot(dx,dz), m=rr+0.25; if(d<m&&d>1e-4){ q.x=c.x+dx/d*m; q.z=c.z+dz/d*m; if(V0>1.5&&GAME.time>(v._hey||0)){ v._hey=GAME.time+4; try{ bubble(P.A,['Pazi kud voziš!','Hej, polako!','Jesi normalan?!'][Math.floor(Math.random()*3)],2.2); }catch(e){} } } }
       for(const T of aiCars()){ if(T.v===v) continue; const o=T.st; if(Math.abs(q.x-o.x)<9&&Math.abs(q.z-o.z)<9&&others(q,o,T.v.wid,T.v.len||4)) carBump(v,T); }

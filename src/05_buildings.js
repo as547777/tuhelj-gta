@@ -29,7 +29,7 @@ function prepBuildings(){
     let hmin=1e9,hmax=-1e9; for(const r of rects){ const g=frame(r[0],r[1],r[2]); for(const [sx,sz] of [[1,1],[-1,1],[-1,-1],[1,-1],[0,0],[1,0],[-1,0],[0,1],[0,-1]]){ const p=g(sx*r[3]/2,0,sz*r[4]/2); const h=getHeight(p[0],p[2]); hmin=Math.min(hmin,h); hmax=Math.max(hmax,h); } }
     R.hmin=hmin; R.hmax=hmax;
     BLD.push(R);
-    if(b.k==='church'||b.k==='cafe'||b.k==='fire'||b.k==='apt'){ R.custom=true; continue; }
+    if(b.k==='church'||b.k==='chapel'||b.k==='cafe'||b.k==='fire'||b.k==='apt'){ R.custom=true; continue; }
     for(const r of rects){ if(b.k==='shrine') addCollider(r[0],r[1],r[2],r[3]*0.7,r[4]*0.7,hmin-2,hmax+6); else addCollider(r[0],r[1],r[2],r[3],r[4],hmin-3,hmax+40); }
   }
 }

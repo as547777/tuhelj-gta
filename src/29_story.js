@@ -1,5 +1,5 @@
 /* ===================== priča: "Povratak u Tuhelj" (7 poglavlja) =====================
-   Nakon deset godina u Njemačkoj vraćaš se u Tuhelj. Baka Ruža ti je ostavila stan, Kenka je dužan Crnim
+   Nakon deset godina u Njemačkoj vraćaš se u Tuhelj. Krov nad glavom moraš sam zaraditi, Kenka je dužan Crnim
    Vukovima, a netko u općini im drži leđa. Poglavlja se otključavaju redom (★ na karti), sporedne misije (!) uvijek. */
 const STORY_LAST=10; // chapters 8–10 live in 58_story2.js
 const STORY={ch:0,ward:false,pax:null,deskT:0,tags:new Set()};
@@ -12,9 +12,8 @@ function npcA(n){ const N=npcByName(n); if(N) return N.A; const V=LIFE.villagers
 function storyGangCar(x,z){ const C=spawnChaser('banda'); C.st.x=x; C.st.z=z; C.st.yaw=Math.random()*TAU; C.wait=true; C.story=true; C.v.st=C.st; poseVehicle(C.v); return C; }
 const STORY_M=[
  {id:'s1',story:1,giver:'Poljanec Martin',title:'1 · Povratak u Tuhelj',reward:150,
-  intro:[['Poljanec Martin','Joj, pa to si ti! Deset let te nije bilo, a sad si došel iz Njemačke kak pravi gospon.'],['Poljanec Martin','Tvoja kuća nasuprot crkve te čeka — žuta, s balkonom. Sve sam ti pospremil dok te nije bilo.'],['Poljanec Martin','Presvuci se, odmori, a navečer svrati u brtiju. Kenka te traži, nekaj je zabrljal.']],
-  steps:[{t:'Dođi do svoje kuće nasuprot crkve',at:()=>houseDoor()||HOME_POS(),r:3.5,onDone:()=>{ UI.toast('🏡 Doma si — ormar, krevet, tuš, TV'); }},
-    {t:'Uđi u kuću i presvuci se u ormaru',ok:()=>STORY.ward},
+  intro:[['Poljanec Martin','Joj, pa to si ti! Deset let te nije bilo, a sad si došel iz Njemačke kak pravi gospon.'],['Poljanec Martin','Kuće više nemaš, baka je sve prodala. Al nije kraj svijeta — zaradi, pa si kupi svoj krov.'],['Poljanec Martin','Prošeći malo selom do crkve, pa svrati u brtiju. Kenka te traži, nekaj je zabrljal.']],
+  steps:[{t:'Prošeći do crkve',at:()=>LANDMARKS.churchDoor?[LANDMARKS.churchDoor.x,LANDMARKS.churchDoor.z]:null,r:9,onDone:()=>{ UI.toast('⛪ Crkva Uznesenja Blažene Djevice Marije — vrata su otvorena'); }},
     {t:'Idi u brtiju (Kafić Putniku) do Kenke',at:()=>npcPos('Kenka'),r:3.4}],
   outro:[['Kenka','E, pa evo našeg Nijemca! Sjedi, sjedi… Lidija, daj mu gemišt!'],['Kenka','Slušaj… dužan sam pet stotina eura Crnim Vukovima. Rekli su da mi zapale kuću ak ne platim do petka.'],['Kenka','Imam skrivene novce kod kapelice, al ja ne smijem voziti. Dođi sutra, molim te.']],
   done:()=>storyDone(1)},
@@ -22,7 +21,7 @@ const STORY_M=[
   intro:[['Kenka','Ajmo, dok nas Vukovi ne vide. Uzmi neki auto i pokupi me pred brtijom.'],['Kenka','Novce sam zakopal kod kapelice na brijegu. Samo brzo!']],
   steps:[{t:'Uđi u bilo koji auto',ok:()=>!!PLAYER.driving&&!PLAYER.driving.bike},
     {t:'Pokupi Kenku pred brtijom',at:CAFE_POS,r:8,car:true,onDone:()=>{ STORY.pax='Kenka'; UI.toast('Kenka je sjeo u auto'); }},
-    {t:'Odvezi Kenku do kapelice',at:()=>LANDMARKS.chapel?[LANDMARKS.chapel.x,LANDMARKS.chapel.z]:[56,127],r:12,car:true,onDone:()=>{ sayDialog([['Kenka','Evo ih, sve je tu! Petsto eura…'],['Kenka','Joooj, eno crnog auta! Vukovi! Bježi, bježi!']]); }},
+    {t:'Odvezi Kenku do kapelice',at:()=>LANDMARKS.chapel?[LANDMARKS.chapel.x,LANDMARKS.chapel.z]:[56,127],r:24,car:true,onDone:()=>{ sayDialog([['Kenka','Evo ih, sve je tu! Petsto eura…'],['Kenka','Joooj, eno crnog auta! Vukovi! Bježi, bježi!']]); }},
     {t:'Pobjegni Crnim Vukovima',escape:true,time:180,onStart:()=>{ spawnChaser('banda'); spawnChaser('banda'); }},
     {t:'Vrati Kenku u brtiju',at:CAFE_POS,r:8,car:true,onDone:()=>{ STORY.pax=null; }}],
   outro:[['Kenka','Uf… živ sam. Hvala ti, dečko. Ovo ti je od mene.'],['Jovo','A ovo od mene — moja stara sačmarica. S Vukovima ti bu trebala.']],

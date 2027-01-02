@@ -188,16 +188,14 @@ function buildFamilyHome(I){ const {x,z,y}=I.room; const cs=new ChunkSet(); cons
   box(G,-3.7,-3.25,0,0.42,-4.1,-3.6,'#fbfbfa'); box(G,-3.55,-3.1,0.8,0.95,-2.5,-1.7,'#fbfbfa'); box(Ch,-3.05,-3.02,1.2,1.8,-2.5,-1.7,'#d9e2e6');
   // stairs to the attic (decorative) and the hall
   for(let k=0;k<9;k++) box(Wd,-2.6,-1.4,k*0.28,k*0.28+0.06,-1.1-k*0.32,-0.82-k*0.32,'#7a5638'); col(-2.6,-1.4,-4.0,-0.8,2.6);
-  // window panels: the view to the church (your photo if you have one), and daylight
-  const view=intSign([''],1.6,1.1,'#9cc4e8','#fff',x+3.0,y+1.55,z-D+0.03,0); const view2=intSign([''],1.8,1.2,'#9cc4e8','#fff',x+W-0.03,y+1.5,z+2.6,-Math.PI/2);
-  try{ const P=window.TUHELJ_PHOTOS||[]; if(P.length){ const ld=new THREE.TextureLoader(); ld.load(P[0],t=>{ t.colorSpace=THREE.SRGBColorSpace; view2.material.map=t; view2.material.needsUpdate=true; }); if(P[1]) ld.load(P[1],t=>{ t.colorSpace=THREE.SRGBColorSpace; view.material.map=t; view.material.needsUpdate=true; }); } }catch(e){}
-  for(const [vx,vz,ry,w,h] of [[3.0,-D+0.04,0,1.7,1.2],[W-0.04,2.6,-Math.PI/2,1.9,1.3]]){ const fr=new THREE.Mesh(new THREE.PlaneGeometry(w+0.12,h+0.12),new THREE.MeshStandardMaterial({color:0xf4f3ef})); fr.position.set(x+vx+(ry?0.004:0),y+(ry?1.5:1.55),z+vz-(ry?0:0.004)); fr.rotation.y=ry; GAME.scene.add(fr); }
+  // two real windows: daylight behind white frames, sills and curtains (no photographs on the walls)
+  for(const [vx,vz,ry] of [[3.0,-D+0.02,0],[W-0.02,2.6,-Math.PI/2]]){ const wf=frame(x+vx,z+vz,-ry,y); const WH=lin('#f4f3ef'), LC=lin('#efe9dc'); Gl.box(wf,-0.72,0.72,1.02,2.12,0,0.01,lin('#b9d4ea')); for(const [a,b,c,d] of [[-0.8,0.8,0.95,1.03],[-0.8,0.8,2.1,2.18],[-0.8,-0.72,1.0,2.15],[0.72,0.8,1.0,2.15],[-0.03,0.03,1.0,2.12]]) Wd.box(wf,a,b,c,d,0,0.05,WH); Wd.box(wf,-0.88,0.88,0.90,0.95,0,0.2,WH); Mt.box(wf,-1.1,1.1,2.30,2.33,0.10,0.13,lin('#8a8378')); for(const s of [-1,1]) for(let k=0;k<5;k++) Cl.box(wf,s*(0.74+k*0.07)-0.034,s*(0.74+k*0.07)+0.034,0.75,2.31,0.08+(k%2)*0.03,0.13+(k%2)*0.03,LC); }
   intFinish(cs);
   HOME.room=I.room; HOME.slots={tepih:[4.3,2.2,0.012,0],biljka:[6.4,5.0,0,0],fotelja:[2.5,3.3,0,Math.PI*0.75],zastava:[-0.4,0.12,1.5,Math.PI],pc:[1.9,-D+0.55,0,0],akvarij:[-2.4,0.42,0,0],plakat:[1.8,0.1,1.45,0],trofej:[6.75,-0.5,0,0]};
   HOME.wardPos=[x+W-0.3,z-2.4]; buildDecor(); }
 function houseDoor(){ return PHOTO.door||null; }
 function homeIntInit(){ if(HOME.intDone||!INTS.length||!PHOTO.door) return; HOME.intDone=true;
-  INTS.push({id:'kuca',name:'Tvoja kuća',ico:'🏡',door:()=>houseDoor(),r:2.4,room:{x:-1210,z:-1450,y:260},spawn:[0,2.6],look:[0,-3],build:buildFamilyHome,
+  INTS.push({id:'kuca',name:'Obiteljska kuća',ico:'🏡',door:()=>houseDoor(),r:2.4,room:{x:-1210,z:-1450,y:260},spawn:[0,2.6],look:[0,-3],build:buildFamilyHome,
     spots:[{x:6.0,z:-2.4,r:1.1,t:'👕 Ormar — presvuci se',fn:openWardrobe},{x:4.6,z:-2.7,r:1.2,t:'🛏️ Krevet — odspavaj (spremi igru)',fn:sleepMenu},{x:-5.8,z:-4.3,r:1.1,t:'🚿 Tuš — istuširaj se',fn:shower},
       {x:4.3,z:1.4,r:1.0,t:'📺 Televizor — Zagorje TV vijesti',fn:watchTV},{x:-1.5,z:4.4,r:1.0,t:'🛋️ Uredi kuću — namještaj',fn:decorMenu},{x:0,z:5.0,r:1.2,t:'🚪 Izađi van',fn:()=>intExit()}],
     hello(){ UI.toast('🏡 Doma si'); }}); }
@@ -264,7 +262,7 @@ function photoHedges(cs){ const R=mulberry32(99); const Hd=cs.get('hedge',CENTER
     const span=Math.max(L,W)/2+3; const gapAt=b.dw?((b.dw[0]-s.x)*s.tx+(b.dw[1]-s.z)*s.tz):0;
     for(let t=-span;t<span;t+=1.5){ if(Math.abs(t-gapAt)<2.0) continue; const k=Math.round(s.i+t/1.5); if(k<1||k>=r.S.length-1) continue; const p=r.S[k], tg=r.T[k]; const x=p[0]+(-tg[1])*side*off, z=p[1]+tg[0]*side*off;
       if(noHedge(x,z)||BHASH.hit(x,z,0.6)||nearestRoad(x,z,4,q=>q.rid!==r.rid)&&nearestRoad(x,z,4,q=>q.rid!==r.rid).d<1.2) continue; const y=getHeight(x,z); const f=frame(x,z,Math.atan2(tg[1],tg[0]),y);
-      if(kind==='hedge'){ const h=1.25+R()*0.35; Hd.box(f,-0.8,0.8,0,h,-0.45,0.45,lin(R()<0.5?'#3f6a2c':'#4a7533')); }
+      if(kind==='hedge'){ R(); R(); const h=1.38; Hd.box(f,-0.8,0.8,0,h,-0.42,0.42,lin(b.rect[3]%1<0.5?'#456f30':'#4d7836')); }
       else { G.box(f,-0.76,0.76,0,0.45,-0.12,0.12,lin('#d9d4c8')); for(let q=-3;q<=3;q++) Mt.box(f,q*0.22-0.015,q*0.22+0.015,0.45,1.25,-0.015,0.015,lin('#2c2f33')); Mt.box(f,-0.76,0.76,1.2,1.25,-0.025,0.025,lin('#2c2f33')); }
       addCollider(x,z,Math.atan2(tg[1],tg[0]),1.6,kind==='hedge'?0.9:0.25,y-1,y+1.5); } } }
 

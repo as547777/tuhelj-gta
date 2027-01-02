@@ -31,7 +31,7 @@ function locoStep(R){ const C=locoMeasure(R); if(!C) return false; const dt=Math
     if((armed||FIST.stance>0)&&v>0.35&&!cov){ let d=faceYaw(P.vel.x,P.vel.z)-TPS.face; while(d>Math.PI) d-=TAU; while(d<-Math.PI) d+=TAU; back=Math.abs(d)>(BD.back?1.75:1.95); if(back) d-=Math.sign(d)*Math.PI; hip=clamp(d,-1.05,1.05); }
     BD.back=back; BD.hip+=(hip-BD.hip)*(1-Math.exp(-dt*9)); A.group.rotation.y=TPS.face+BD.hip;
     const k=1-Math.exp(-dt*7), ax=(P.vel.x-BD.vx)/Math.max(dt,1e-3), az=(P.vel.z-BD.vz)/Math.max(dt,1e-3); BD.vx=P.vel.x; BD.vz=P.vel.z; BD.ax+=(clamp(ax,-14,14)-BD.ax)*k; BD.az+=(clamp(az,-14,14)-BD.az)*k; const yaw=A.group.rotation.y, fx=-Math.sin(yaw), fz=-Math.cos(yaw), rx=-fz, rz=fx; const on=P.ground&&!COMBAT.dead&&!cov?1:0;
-    const fwd=((BD.ax*fx+BD.az*fz)*0.014+(P.vel.x*fx+P.vel.z*fz)*(v>3?0.017:0.006))*on, side=(BD.ax*rx+BD.az*rz)*0.022*on; BD.lx+=(clamp(fwd,-0.16,0.22)-BD.lx)*k; BD.lz+=(clamp(side,-0.2,0.2)-BD.lz)*k;
+    const fwd=((BD.ax*fx+BD.az*fz)*0.014+(P.vel.x*fx+P.vel.z*fz)*(v>3?0.017:0.006))*on, side=(v>3.4?(BD.ax*rx+BD.az*rz)*0.012:0)*on; BD.lx+=(clamp(fwd,-0.16,0.22)-BD.lx)*k; BD.lz+=(clamp(side,-0.1,0.1)-BD.lz)*k*0.6;
     if(A.real.loco||BD.lean){ m.rotation.set(-BD.lx,0,-BD.lz,'XYZ'); m.rotateY(Math.PI); BD.lean=true; } }; }
 /* after the animation: longer steps, chest on the target, recoil through the shoulders */
 function bodyLate(){ const A=ME_AV, R=A&&A.real; if(!R||!R.m.visible||COMBAT.dead) return; const B=bdBones(R), L=R.loco; const m=R.m;

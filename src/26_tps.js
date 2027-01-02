@@ -57,7 +57,7 @@ function tpsTick(dt){ TPS.dt=dt; const C=COMBAT, act=tpsActive(); TPS.ck=(TPS.ck
   if(TPS.ys===undefined||Math.abs(P.pos.y-TPS.ys)>1.2||!P.ground) TPS.ys=P.pos.y; else TPS.ys+=(P.pos.y-TPS.ys)*Math.min(1,dt*(P.pos.y>TPS.ys?11:20));
   A.group.position.set(P.pos.x,TPS.ys,P.pos.z); A.group.rotation.set(C.dead?-Math.PI/2*0.98:0,TPS.face,0);
   if(C.dead) A.group.position.y+=0.2; A.dead=C.dead;
-  A.forceClip=C.drink?'drink':null; A.spdOv=P.ground?hs:Math.min(hs,2);
+  A.forceClip=null; /* the drink is held and lifted by 84_ducan */ A.spdOv=P.ground?hs:Math.min(hs,2);
   // procedural fallback body: swing legs/arms from speed
   if(!A.real){ P._ph=(P._ph||0)+dt*hs*1.9; const s=Math.min(1,hs/4)*0.7; A.legL.rotation.x=Math.sin(P._ph)*s; A.legR.rotation.x=-Math.sin(P._ph)*s; A.armL.rotation.x=-Math.sin(P._ph)*s*0.7; A.armR.rotation.x=armed?-1.45:Math.sin(P._ph)*s*0.7; } }
 

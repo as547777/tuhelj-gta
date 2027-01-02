@@ -32,7 +32,7 @@ function church(cs,scene,b){
   let [cx,cz,ang,L,W]=b.rect; if(Math.cos(ang)>0) ang+=Math.PI; // local +x = west (tower end), +z = north
   const zc=-1.4; const P0=frame(cx,cz,ang); const pc=P0(0,0,zc); const f=frame(pc[0],pc[2],ang); // body frame centred on nave axis
   const y0=b.hmax+0.3, yb=b.hmin-0.9; b.y0=y0;
-  const WALL=lin('#f8f6f0'), TRIM=lin('#e2dac8'), STONE=lin('#d2ccbf'), ROOF=lin('#b8b3a4'), SOF=lin('#e9e3d5'), METAL=lin('#4d4942'), CAP=lin('#6a665f'), INNER=lin('#d3c8b2'), RIB=lin('#e8e3d8');
+  const WALL=lin('#f8f6f0'), TRIM=lin('#e2dac8'), STONE=lin('#d2ccbf'), ROOF=lin('#b8b3a4'), SOF=lin('#e9e3d5'), METAL=lin('#4d4942'), CAP=lin('#6a665f'), INNER=lin('#ece9e1'), RIB=lin('#f6f4ee');
   const hl=L/2, r=5.5, T=0.9, ri=r-T, s8=Math.tan(Math.PI/8);
   const xT0=hl-7.2, xT1=hl, TW=3.6, TT=1.0; const xW=xT0+0.3; // body west wall
   const xc=-11.0; const e=y0+10.5, pitch=50, tanP=Math.tan(pitch*Math.PI/180), rt=e+r*tanP;
@@ -104,13 +104,13 @@ function church(cs,scene,b){
   { // outer walls; west face (local +x) has the portal opening |z|<0.85, h 3.7
     const Wo=G; const pw=0.85, ph=y0+3.7;
     const tw=[segMap(tf,ang,[3.6,3.6],[3.6,-3.6]),segMap(tf,ang,[3.6,-3.6],[-3.6,-3.6]),segMap(tf,ang,[-3.6,3.6],[3.6,3.6]),segMap(tf,ang,[-3.6,-3.6],[-3.6,3.6])]; // west, south, north, east
-    const portal=holePointed(2.75,4.45,y0,y0+3.7,7); const sq=(y)=>holeRect(3.32,3.88,y,y+0.56);
-    tw.forEach((m,k)=>{ const holes=[holeArch(2.6,3.36,y0+19.5,y0+22.0,8),holeArch(3.84,4.6,y0+19.5,y0+22.0,8)]; if(k===0) holes.push(portal,sq(y0+9.8),sq(y0+15.2)); else if(k<3) holes.push(sq(y0+15.2));
+    const portal=holePointed(2.75,4.45,y0,y0+3.7,7), eastPass=holeRect(1.85,5.35,y0-0.02,y0+3.9); const sq=(y)=>holeRect(3.32,3.88,y,y+0.56);
+    tw.forEach((m,k)=>{ const holes=[holeArch(2.6,3.36,y0+19.5,y0+22.0,8),holeArch(3.84,4.6,y0+19.5,y0+22.0,8)]; if(k===0) holes.push(portal,sq(y0+9.8),sq(y0+15.2)); else if(k<3) holes.push(sq(y0+15.2)); else holes.push(eastPass);
       facadeSeg(Wo,m,[[0,yb],[7.2,yb],[7.2,tH],[0,tH]],holes,WALL);
       for(let j=0;j<2;j++){ const h=holes[j]; reveal(Wo,m,h,0,0.5,WALL); pane(Tr,m,h,0.5,lin('#1b1917')); for(let y=h[0][1]+0.22;y<h[0][1]+2.0;y+=0.24) Tr.box(m.T,h[0][0]+0.03,h[1][0]-0.03,y,y+0.07,-0.42,-0.3,lin('#5b4a3c')); }
       for(let j=0;j<2;j++){ surround(Tr,m,holes[j],0.13,0.05,TRIM); } Tr.box(m.T,2.4,4.8,y0+19.3,y0+19.44,-0.02,0.12,TRIM);
-      for(let j=2;j<holes.length;j++){ const h=holes[j]; if(h===portal) continue; rectWindow(H,m,h,{wc:WALL,rc:WALL,fc:lin('#ecebe5'),cols:1,dep:0.45,gv:'plain',surround:{w:0.1,p:0.03,c:TRIM}}); }
-      plinthSeg(Pl,m,yb,y0+0.55,k===0?[[2.62,4.58]]:[],STONE,0.06); });
+      for(let j=2;j<holes.length;j++){ const h=holes[j]; if(h===portal||h===eastPass) continue; rectWindow(H,m,h,{wc:WALL,rc:WALL,fc:lin('#ecebe5'),cols:1,dep:0.45,gv:'plain',surround:{w:0.1,p:0.03,c:TRIM}}); }
+      plinthSeg(Pl,m,yb,y0+0.55,k===0?[[2.62,4.58]]:k===3?[[1.85,5.35]]:[],STONE,0.06); });
     { const mW=tw[0]; reveal(H.stone,mW,portal,0,TT,lin('#d8d1c1')); surround(H.stone,mW,portal,0.17,0.1,lin('#e8e2d4')); surround(H.stone,mW,outsetPoly(portal,0.17),0.15,0.05,lin('#d2cbbb')); }
     // string courses
     for(const yy of [y0+7.5,y0+13.0,y0+18.5]) Tr.box(tf,-3.75,3.75,yy-0.3,yy,-3.75,3.75,TRIM,1,0x3f);
@@ -145,12 +145,12 @@ function church(cs,scene,b){
     lathe(Cl,tf,[[1.05,yh+7.0],[1.3,yh+7.6],[1.05,yh+8.3],[0.4,yh+8.9],[0.16,yh+9.6],[0.06,yh+10.9],[0,yh+11.1]],8,METAL,Math.PI/8);
     const gC=lin('#c9a55a'); lathe(Gd,tf,[[0,yh+10.5],[0.22,yh+10.65],[0.22,yh+10.85],[0,yh+11.0]],10,gC); Gd.box(tf,-0.055,0.055,yh+10.9,yh+12.7,-0.055,0.055,gC); Gd.box(tf,-0.055,0.055,yh+11.9,yh+12.06,-0.5,0.5,gC);
     // tower hall interior
-    const hy=y0+5.0; const IN=lin('#d9c7a2');
+    const hy=y0+5.0; const IN=lin('#ebe7dd');
     segWall(G,tf,ang,hx0,2.6,hx0,1.75,y0,hy,IN); segWall(G,tf,ang,hx0,-1.75,hx0,-2.6,y0,hy,IN); segWall(G,tf,ang,hx0,1.75,hx0,-1.75,y0+3.9,hy,IN);
     { const mI=segMap(tf,ang,[hx1,-2.6],[hx1,2.6]); facadeSeg(G,mI,[[0,y0-0.02],[5.2,y0-0.02],[5.2,hy],[0,hy]],[holePointed(1.75,3.45,y0,y0+3.7,7)],IN); }
     segWall(G,tf,ang,hx1,2.6,hx0,2.6,y0,hy,IN); segWall(G,tf,ang,hx0,-2.6,hx1,-2.6,y0,hy,IN);
     { const A=tf(hx0,hy,-2.6), B=tf(hx1,hy,-2.6), C=tf(hx1,hy,2.6), D=tf(hx0,hy,2.6); G.quad(A,B,C,D,[0,0],[1,0],[1,1],[0,1],IN,[0,-1,0]); }
-    { const A=tf(hx0,y0+0.005,-2.6), B=tf(hx1,y0+0.005,-2.6), C=tf(hx1,y0+0.005,2.6), D=tf(hx0,y0+0.005,2.6); G.quad(A,B,C,D,[0,0],[2,0],[2,2],[0,2],lin('#cdb58f'),[0,1,0]); }
+    { const A=tf(hx0,y0+0.005,-2.6), B=tf(hx1,y0+0.005,-2.6), C=tf(hx1,y0+0.005,2.6), D=tf(hx0,y0+0.005,2.6); G.quad(A,B,C,D,[0,0],[2,0],[2,2],[0,2],lin('#cfc9bd'),[0,1,0]); }
     addFloor(tf,ang,hx0-0.1,hx1+TT+0.1,-2.6,2.6,y0);
   }
   // ---- colliders (walls, openings kept free) ----
@@ -167,21 +167,22 @@ function church(cs,scene,b){
     // buttresses as solid blocks (approx)
   }
   // ---- interior ----
+  const Iw=cs.get('inwall',cx,cz);
   const ys=y0+6.0, R=1.35*ri, d=0.35*ri, pa=Math.acos(d/R), apexY=ys+R*Math.sin(pa); const xin1=xW-T-0.3; // inner face of the west wall
   const viA=[xc-ri*s8,ri], viB=[xc-ri,ri*s8], viC=[xc-ri,-ri*s8], viD=[xc-ri*s8,-ri];
   // inner walls (facing inward -> traverse reversed)
   const inner=[[xin1,ri],viA,viB,viC,viD,[xin1,-ri]];
-  for(let i=0;i<inner.length-1;i++){ const a=inner[i], c=inner[i+1]; segWall(G,f,ang,a[0],a[1],c[0],c[1],y0,ys,INNER); }
+  for(let i=0;i<inner.length-1;i++){ const a=inner[i], c=inner[i+1]; segWall(Iw,f,ang,a[0],a[1],c[0],c[1],y0,ys,INNER); }
   // west inner wall with passage |z|<1.1 (h 3.4) and loft above
-  segWall(G,f,ang,xin1,-ri,xin1,-1.75,y0,ys,INNER); segWall(G,f,ang,xin1,1.75,xin1,ri,y0,ys,INNER); segWall(G,f,ang,xin1,-1.75,xin1,1.75,y0+3.9,ys,INNER);
+  segWall(Iw,f,ang,xin1,-ri,xin1,-1.75,y0,ys,INNER); segWall(Iw,f,ang,xin1,1.75,xin1,ri,y0,ys,INNER); segWall(Iw,f,ang,xin1,-1.75,xin1,1.75,y0+3.9,ys,INNER);
   // passage reveals
-  segWall(G,f,ang,xT0+TT,1.75,xin1,1.75,y0,y0+3.9,lin('#d9c7a2')); segWall(G,f,ang,xin1,-1.75,xT0+TT,-1.75,y0,y0+3.9,lin('#d9c7a2'));
-  { const A=f(xin1,y0+3.9,-1.75), B=f(xT0+TT,y0+3.9,-1.75), C=f(xT0+TT,y0+3.9,1.75), D=f(xin1,y0+3.9,1.75); G.quad(A,B,C,D,[0,0],[1,0],[1,1],[0,1],lin('#d9c7a2'),[0,-1,0]); }
+  segWall(Iw,f,ang,xT0+TT,1.75,xin1,1.75,y0,y0+3.9,lin('#ebe7dd')); segWall(Iw,f,ang,xin1,-1.75,xT0+TT,-1.75,y0,y0+3.9,lin('#ebe7dd'));
+  { const A=f(xin1,y0+3.9,-1.75), B=f(xT0+TT,y0+3.9,-1.75), C=f(xT0+TT,y0+3.9,1.75), D=f(xin1,y0+3.9,1.75); Iw.quad(A,B,C,D,[0,0],[1,0],[1,1],[0,1],lin('#ebe7dd'),[0,-1,0]); }
   // interior west tympanum above springing
   { const N=12; const sec=[]; for(let k=0;k<=N;k++){ const p=pa*k/N; sec.push([d-R*Math.cos(p), ys+R*Math.sin(p)]); } // z<=0 side
-    for(let k=0;k<N;k++){ for(const sd of [-1,1]){ const [z0,y1]=sec[k], [z1,y2]=sec[k+1]; G.tri(f(xin1,ys,0),f(xin1,y1,sd*z0),f(xin1,y2,sd*z1),[0,0],[1,0],[0,1],INNER,worldN(ang,[-1,0])); } } }
+    for(let k=0;k<N;k++){ for(const sd of [-1,1]){ const [z0,y1]=sec[k], [z1,y2]=sec[k+1]; Iw.tri(f(xin1,ys,0),f(xin1,y1,sd*z0),f(xin1,y2,sd*z1),[0,0],[1,0],[0,1],INNER,worldN(ang,[-1,0])); } } }
   // floor
-  { const pts=[[xin1,-ri],[xin1,ri],viA,viB,viC,viD]; const yF=y0+0.005; for(let i=1;i<pts.length-1;i++){ G.tri(f(pts[0][0],yF,pts[0][1]),f(pts[i][0],yF,pts[i][1]),f(pts[i+1][0],yF,pts[i+1][1]),[pts[0][0]/1.6,pts[0][1]/1.6],[pts[i][0]/1.6,pts[i][1]/1.6],[pts[i+1][0]/1.6,pts[i+1][1]/1.6],lin('#cdb58f'),[0,1,0]); }
+  { const pts=[[xin1,-ri],[xin1,ri],viA,viB,viC,viD]; const yF=y0+0.005; for(let i=1;i<pts.length-1;i++){ Iw.tri(f(pts[0][0],yF,pts[0][1]),f(pts[i][0],yF,pts[i][1]),f(pts[i+1][0],yF,pts[i+1][1]),[pts[0][0]/1.6,pts[0][1]/1.6],[pts[i][0]/1.6,pts[i][1]/1.6],[pts[i+1][0]/1.6,pts[i+1][1]/1.6],lin('#b3aa9b'),[0,1,0]); }
     St.box(f,xin1+0.05,xT0+TT,y0-0.05,y0+0.005,-1.1,1.1,lin('#e2dacb'),0.5,4); }
   addFloor(f,ang,xc-ri,xin1+0.2,-ri,ri,y0); addFloor(f,ang,xin1-0.1,xT0+TT+0.15,-1.1,1.1,y0);
   // pointed barrel vault over nave + presbytery, with transverse ribs
@@ -190,7 +191,7 @@ function church(cs,scene,b){
     const hint=(z,y,sd,hx=0)=>{ const [nz,ny]=inw(z,y,sd); const H=worldN(ang,[hx,nz]); return [H[0],ny,H[2]]; };
     const x0=xc, x1=xin1;
     for(const sd of [-1,1]) for(let k=0;k<N;k++){ const [za,ya]=sec[k], [zb,yb2]=sec[k+1]; const zm=(za+zb)/2, ym=(ya+yb2)/2;
-      G.quad(f(x0,ya,sd*za),f(x1,ya,sd*za),f(x1,yb2,sd*zb),f(x0,yb2,sd*zb),[0,0],[1,0],[1,1],[0,1],INNER,hint(zm,ym,sd)); }
+      Iw.quad(f(x0,ya,sd*za),f(x1,ya,sd*za),f(x1,yb2,sd*zb),f(x0,yb2,sd*zb),[0,0],[1,0],[1,1],[0,1],INNER,hint(zm,ym,sd)); }
     const off=(z,y,sd,o)=>{ const [nz,ny]=inw(z,y,sd); return [sd*z+nz*o, y+ny*o]; };
     for(const xr of [xin1-0.15,4.6,0.4,-3.8,-7.6,xc+0.15]){ for(const sd of [-1,1]) for(let k=0;k<N;k++){ const [za,ya]=sec[k], [zb,yb2]=sec[k+1]; const pA=off(za,ya,sd,0.12), pB=off(zb,yb2,sd,0.12);
         Tr.quad(f(xr-0.14,pA[1],pA[0]),f(xr+0.14,pA[1],pA[0]),f(xr+0.14,pB[1],pB[0]),f(xr-0.14,pB[1],pB[0]),[0,0],[1,0],[1,1],[0,1],RIB,hint((za+zb)/2,(ya+yb2)/2,sd));
@@ -200,7 +201,7 @@ function church(cs,scene,b){
     const ribPts=ribs.map(v=>sec.map(([z,y])=>{ const rho=(-z)/ri; return [xc+(v[0]-xc)*rho, y, (v[1])*rho, z]; }));
     for(let i=0;i<ribPts.length-1;i++){ const A=ribPts[i], B=ribPts[i+1]; for(let k=0;k<N;k++){ const p=[A[k],B[k],B[k+1],A[k+1]].map(q=>f(q[0],q[1],q[2]));
         const mx=(A[k][0]+B[k][0])/2-xc, mz=(A[k][2]+B[k][2])/2; const ml=Math.hypot(mx,mz)||1; const zs=A[k][3]; const [nzr,ny]=[d-zs,ys-A[k][1]]; const Hw=worldN(ang,[-mx/ml*nzr,-mz/ml*nzr]);
-        G.quad(p[0],p[1],p[2],p[3],[0,0],[1,0],[1,1],[0,1],INNER,[Hw[0],ny-0.05,Hw[2]]); }
+        Iw.quad(p[0],p[1],p[2],p[3],[0,0],[1,0],[1,1],[0,1],INNER,[Hw[0],ny-0.05,Hw[2]]); }
       if(i>0){ for(let k=0;k<N;k++){ const a=A[k], c=A[k+1]; const rx=a[0]-xc, rz=a[2]; const rl=Math.hypot(rx,rz)||1; const px=-rz/rl*0.13, pz=rx/rl*0.13; const ix=-rx/rl*0.08, iz=-rz/rl*0.08;
           const rx2=c[0]-xc, rz2=c[2]; const rl2=Math.hypot(rx2,rz2)||1; const px2=-rz2/rl2*0.13, pz2=rx2/rl2*0.13; const ix2=-rx2/rl2*0.08, iz2=-rz2/rl2*0.08;
           const Hw=worldN(ang,[-rx/rl,-rz/rl]); Tr.quad(f(a[0]-px+ix,a[1]-0.08,a[2]-pz+iz),f(a[0]+px+ix,a[1]-0.08,a[2]+pz+iz),f(c[0]+px2+ix2,c[1]-0.08,c[2]+pz2+iz2),f(c[0]-px2+ix2,c[1]-0.08,c[2]-pz2+iz2),[0,0],[1,0],[1,1],[0,1],RIB,[Hw[0],-0.6,Hw[2]]); } } }
@@ -208,37 +209,21 @@ function church(cs,scene,b){
   // stained glass (inside)
   { const sq=(x,zside,yb2,w,h)=>{ const z=zside*(ri-0.04); const N=worldN(ang,[0,-zside]); const A=f(x-w/2,yb2,z), B=f(x+w/2,yb2,z), C=f(x+w/2,yb2+h,z), D=f(x-w/2,yb2+h,z); Sg.quad(A,B,C,D,[0,0],[1,0],[1,1],[0,1],WHITE,N); };
     for(const x of [-2.6,1.6,5.8]){ sq(x,-1,y0+3.2,0.95,2.95); sq(x,1,y0+3.2,0.95,2.95); } sq(xc+3.8,-1,y0+2.9,1.25,3.2);
-    for(const [a,c] of [[viA,viB],[viB,viC],[viC,viD]]){ const mx=(a[0]+c[0])/2, mz=(a[1]+c[1])/2; const dx=c[0]-a[0], dz=c[1]-a[1], l=Math.hypot(dx,dz); const rx=dx/l, rz=dz/l; const nx=-rz, nz=rx; const w=1.15, h=3.2; const px=mx+nx*0.04, pz=mz+nz*0.04;
+    for(const [a,c] of [[viA,viB],[viC,viD]]){ const mx=(a[0]+c[0])/2, mz=(a[1]+c[1])/2; const dx=c[0]-a[0], dz=c[1]-a[1], l=Math.hypot(dx,dz); const rx=dx/l, rz=dz/l; const nx=-rz, nz=rx; const w=1.15, h=3.2; const px=mx+nx*0.04, pz=mz+nz*0.04;
       Sg.quad(f(px-rx*w/2,y0+2.8,pz-rz*w/2),f(px+rx*w/2,y0+2.8,pz+rz*w/2),f(px+rx*w/2,y0+2.8+h,pz+rz*w/2),f(px-rx*w/2,y0+2.8+h,pz-rz*w/2),[0,0],[1,0],[1,1],[0,1],WHITE,worldN(ang,[nx,nz])); } }
   // choir loft (west gallery)
-  { const lx0=4.8, ly=y0+4.3; G.box(f,lx0,xin1,ly,ly+0.35,-ri,ri,INNER,0.5); G.box(f,lx0-0.05,lx0+0.2,ly+0.35,ly+1.35,-ri,ri,INNER,0.5); Gd.box(f,lx0-0.08,lx0+0.02,ly+1.1,ly+1.18,-ri,ri,lin('#c9a55a'));
-    for(const z of [-2.3,2.3]){ lathe(G,frame(...(()=>{ const p=f(lx0+0.3,0,z); return [p[0],p[2]]; })(),ang,0),[[0.34,y0],[0.3,y0+0.4],[0.26,y0+0.5],[0.26,ly-0.3],[0.34,ly]],10,INNER); localCollider(f,ang,lx0+0.02,lx0+0.58,z-0.28,z+0.28,y0-1,ly); }
+  { const lx0=4.8, ly=y0+4.3; Iw.box(f,lx0,xin1,ly,ly+0.35,-ri,ri,INNER,0.5); Iw.box(f,lx0-0.05,lx0+0.2,ly+0.35,ly+1.35,-ri,ri,INNER,0.5); Gd.box(f,lx0-0.08,lx0+0.02,ly+1.1,ly+1.18,-ri,ri,lin('#c9a55a'));
+    for(const z of [-2.3,2.3]){ lathe(Iw,frame(...(()=>{ const p=f(lx0+0.3,0,z); return [p[0],p[2]]; })(),ang,0),[[0.34,y0],[0.3,y0+0.4],[0.26,y0+0.5],[0.26,ly-0.3],[0.34,ly]],10,INNER); localCollider(f,ang,lx0+0.02,lx0+0.58,z-0.28,z+0.28,y0-1,ly); }
     for(let k=0;k<3;k++) Cl.box(f,lx0+0.9+k*0.95,lx0+1.3+k*0.95,ly+0.35,ly+0.8,-3.8,3.8,lin('#9a2b2b')); }
   // pews
-  { const wood=lin('#9a6a43'), red=lin('#a3262c'); const px0=3.4, px1=xc+7.2; const rows=[]; for(let x=px0;x>px1;x-=0.95) rows.push(x);
+  { const wood=lin('#7d5232'), red=lin('#8c1f24'); const px0=3.4, px1=xc+7.2; const rows=[]; for(let x=px0;x>px1;x-=0.95) rows.push(x);
     for(const zs of [-1,1]){ const z0=zs*0.85, z1=zs*4.2; const zA=Math.min(z0,z1), zB=Math.max(z0,z1);
-      for(const x of rows){ Wd.box(f,x-0.2,x+0.22,y0+0.42,y0+0.47,zA,zB,wood,0.6); Wd.box(f,x+0.18,x+0.24,y0+0.47,y0+0.98,zA,zB,wood,0.6); Wd.box(f,x-0.52,x-0.4,y0+0.12,y0+0.2,zA,zB,wood,0.6); Cl.box(f,x-0.19,x+0.17,y0+0.47,y0+0.52,zA+0.05,zB-0.05,red);
+      for(const x of rows){ Wd.box(f,x-0.2,x+0.22,y0+0.42,y0+0.47,zA,zB,wood,0.6); Wd.box(f,x+0.18,x+0.24,y0+0.47,y0+0.98,zA,zB,wood,0.6); Wd.box(f,x-0.52,x-0.4,y0+0.12,y0+0.2,zA,zB,wood,0.6); if(x===rows[0]||x===rows[1]) Cl.box(f,x-0.19,x+0.17,y0+0.47,y0+0.52,zA+0.05,zB-0.05,red);
         for(const zz of [zA,zB-0.06]) Wd.box(f,x-0.55,x+0.26,y0,y0+1.02,zz,zz+0.06,wood,0.6); }
       localCollider(f,ang,rows[rows.length-1]-0.58,rows[0]+0.28,zA,zB,y0-1,y0+1.1); }
-    Cl.box(f,xc+6.8,xin1-0.1,y0+0.005,y0+0.025,-0.62,0.62,lin('#8c1f24')); }
-  // sanctuary: platform, altar, retable, statues, candles
-  { const sx=xc+5.4, py=y0+0.3; const pts=[[sx,-ri],[sx,ri],viA,viB,viC,viD]; for(let i=1;i<pts.length-1;i++) St.tri(f(pts[0][0],py,pts[0][1]),f(pts[i][0],py,pts[i][1]),f(pts[i+1][0],py,pts[i+1][1]),[0,0],[2,0],[2,2],lin('#e9e2d4'),[0,1,0]);
-    St.box(f,sx-0.02,sx+0.02,y0,py,-ri,ri,lin('#d9d1c2'),0.5,1|2); addFloor(f,ang,xc-ri,sx,-ri,ri,py);
-    const ax=xc+2.4; St.box(f,ax-0.5,ax+0.5,py,py+1.0,-1.2,1.2,lin('#efebe3'),0.5); Cl.box(f,ax-0.55,ax+0.55,py+1.0,py+1.04,-1.3,1.3,lin('#f7f6f2')); Cl.box(f,ax+0.5,ax+0.53,py+0.55,py+1.0,-1.3,1.3,lin('#f7f6f2')); localCollider(f,ang,ax-0.55,ax+0.55,-1.3,1.3,y0-1,py+1.1);
-    for(const z of [-0.9,0.9]){ lathe(Gd,frame(...(()=>{ const p=f(ax,0,z); return [p[0],p[2]]; })(),ang,0),[[0.08,py+1.04],[0.03,py+1.1],[0.03,py+1.35],[0.06,py+1.38]],6,lin('#c9a55a')); Gl.box(f,ax-0.02,ax+0.02,py+1.38,py+1.55,z-0.02,z+0.02,lin('#fff2cf')); }
-    const rx=xc-ri+0.2; St.box(f,rx,rx+0.8,py,py+1.2,-1.7,1.7,lin('#f0ece2'),0.5); G.box(f,rx,rx+0.4,py+1.2,py+6.0,-1.55,1.55,lin('#f5f2ea'),0.5); Gd.box(f,rx+0.38,rx+0.45,py+1.2,py+6.0,-1.6,-1.45,lin('#c9a55a')); Gd.box(f,rx+0.38,rx+0.45,py+1.2,py+6.0,1.45,1.6,lin('#c9a55a'));
-    for(const z of [-1.1,1.1]) lathe(Gd,frame(...(()=>{ const p=f(rx+0.55,0,z); return [p[0],p[2]]; })(),ang,0),[[0.16,py+1.2],[0.13,py+1.5],[0.13,py+5.4],[0.2,py+5.6]],10,lin('#c9a55a'));
-    Gd.box(f,rx+0.38,rx+0.5,py+5.6,py+6.1,-1.6,1.6,lin('#c9a55a')); Tr.box(f,rx+0.4,rx+0.44,py+2.2,py+4.6,-0.65,0.65,lin('#46607e'));
-    const sf2=frame(...(()=>{ const p=f(rx+0.75,0,0); return [p[0],p[2]]; })(),ang,0); lathe(G,sf2,[[0.34,py+2.25],[0.36,py+2.9],[0.28,py+3.6],[0.2,py+3.95],[0.1,py+4.05]],12,lin('#f3f0e8')); lathe(Tr,sf2,[[0.3,py+2.6],[0.33,py+3.2],[0.26,py+3.6]],12,lin('#3a5c9a')); lathe(G,sf2,[[0,py+4.0],[0.11,py+4.05],[0.12,py+4.2],[0.08,py+4.32],[0,py+4.35]],10,lin('#f1e3cf')); lathe(Gd,sf2,[[0.13,py+4.36],[0.16,py+4.36],[0.16,py+4.46],[0.13,py+4.46]],12,lin('#e3c05a'));
-    localCollider(f,ang,xc-ri,rx+0.85,-1.8,1.8,y0-1,py+6);
-    for(const zs of [-1,1]){ const z=zs*(ri-0.2); const bx=xc+6.6; Tr.box(f,bx-0.25,bx+0.25,y0+2.0,y0+2.1,Math.min(z,z-0.2*zs),Math.max(z,z-0.2*zs),lin('#d9d2c2')); lathe(Gd,frame(...(()=>{ const p=f(bx,0,z-0.12*zs); return [p[0],p[2]]; })(),ang,0),[[0.16,y0+2.1],[0.18,y0+2.5],[0.13,y0+2.95],[0.09,y0+3.1],[0.1,y0+3.2],[0,y0+3.3]],10,lin('#c9a55a')); } }
-  // chandeliers
-  for(const x of [1.0,-4.6]){ const cf=frame(...(()=>{ const p=f(x,0,0); return [p[0],p[2]]; })(),ang,0); const cy=y0+7.1; Gd.box(cf,-0.02,0.02,cy+1.5,apexY,-0.02,0.02,lin('#b8954a'));
-    lathe(Gd,cf,[[0,cy-0.5],[0.12,cy-0.35],[0.06,cy],[0.16,cy+0.25],[0.05,cy+0.9],[0.12,cy+1.2],[0.03,cy+1.5]],10,lin('#c9a55a'));
-    for(let k=0;k<12;k++){ const a=k/12*TAU; const px=Math.cos(a)*0.95, pz=Math.sin(a)*0.95; Gd.box(cf,px*0.5-0.02,px*0.5+0.02,cy+0.02,cy+0.06,pz*0.5-0.02,pz*0.5+0.02,lin('#c9a55a')); Gd.box(frame(...(()=>{ const p=cf(px*0.5,0,pz*0.5); return [p[0],p[2]]; })(),ang+a,0),0,0.48,cy+0.02,cy+0.05,-0.015,0.015,lin('#c9a55a')); Gd.box(cf,px-0.05,px+0.05,cy+0.05,cy+0.1,pz-0.05,pz+0.05,lin('#c9a55a')); Gl.box(cf,px-0.018,px+0.018,cy+0.1,cy+0.3,pz-0.018,pz+0.018,lin('#fff4d6')); }
-    for(let k=0;k<6;k++){ const a=k/6*TAU+0.3; const px=Math.cos(a)*0.5, pz=Math.sin(a)*0.5; Gl.box(cf,px-0.016,px+0.016,cy+0.55,cy+0.72,pz-0.016,pz+0.016,lin('#fff4d6')); } }
-  // stations of the cross
-  for(const zs of [-1,1]) for(const x of [-0.5,3.7,7.6,-4.7]){ const z=zs*(ri-0.03); Gd.box(f,x-0.3,x+0.3,y0+2.1,y0+2.85,z-0.03,z+0.03,lin('#b8954a')); const N=worldN(ang,[0,-zs]); const zz=z-zs*0.035; Tr.quad(f(x-0.24,y0+2.16,zz),f(x+0.24,y0+2.16,zz),f(x+0.24,y0+2.79,zz),f(x-0.24,y0+2.79,zz),[0,0],[1,0],[1,1],[0,1],lin('#3a3028'),N); }
+    Cl.box(f,xc+6.8,xin1-0.1,y0+0.005,y0+0.025,-0.80,0.80,lin('#7c161c')); }
+  // sanctuary, statues, chandeliers, stations: 85_crkva.js
+  churchFurnish({cs,scene,f,ang,y0,xc,ri,s8,xin1,ys,R,d,pa,apexY,viA,viB,viC,viD,St,Cl});
   // holy water font
   for(const zs of [-1,1]){ const p=f(xin1-0.8,0,zs*1.6); const hf=frame(p[0],p[2],ang,0); lathe(St,hf,[[0.12,y0],[0.1,y0+0.8],[0.3,y0+0.95],[0.28,y0+1.05],[0,y0+1.0]],10,lin('#d6cfc0')); }
   const tp=f(xT1+9,0,0); LANDMARKS.church={x:tp[0],z:tp[2],look:[cx,cz]};
