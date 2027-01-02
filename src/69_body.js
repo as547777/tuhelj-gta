@@ -84,4 +84,4 @@ fistPose=function(){ const A=ME_AV, R=A&&A.real; if(!R||!R.m.visible||COMBAT.arm
  };
 /* the first cabin is built and drawn once behind the title, so getting into a car never stops the picture */
 TPS.dt=TPS.dt||0.016;
-{ const _pm=prewarmMake; prewarmMake=function(){ _pm(); try{ for(const T of [false,true]){ const v=DRIVE.find(q=>!!q.truck===T&&!q.bike&&!q.formula&&!q.tractor&&!q.interior&&!q.remote); if(v) buildCockpit(v); } }catch(e){ console.warn('priprema kabine',e); } }; }
+{ const _pm=prewarmMake; prewarmMake=function(){ _pm(); try{ for(const T of [false,true]){ const v=DRIVE.find(q=>!!q.truck===T&&!q.bike&&!q.formula&&!q.tractor&&!q.lift&&!q.interior&&!q.remote); if(v) buildCockpit(v); } }catch(e){ console.warn('priprema kabine',e); } }; }

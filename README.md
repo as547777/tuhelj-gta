@@ -56,3 +56,7 @@ The story *Povratak u Tuhelj* has 7 chapters: follow the orange ★ on the map. 
 ## Reporting a mistake
 
 Press **J** (on a phone: the gear, then "Javi grešku"), touch the spot that is wrong, write what should be different and save the picture. The exact place is printed on it. The game itself sends nothing.
+
+## Forklift
+
+In the yard of the hardware store. Hold **G** to raise the forks and **B** to lower them (on a phone: Digni / Spusti). Push the lowered forks under a pallet, raise, carry it, stack it or put it in the yellow frame for 10 €.

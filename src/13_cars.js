@@ -71,7 +71,7 @@ function updateDriving(dt){ const v=PLAYER.driving; if(!v) return; const s=v.st;
   else { const d=(0.9+Math.abs(s.v)*0.03)*dt; s.v=Math.abs(s.v)<=d?0:s.v-Math.sign(s.v)*d; }
   if(hand){ const d=P.brake*1.2*dt; s.v=Math.abs(s.v)<=d?0:s.v-Math.sign(s.v)*d; }
   s.v-=9.81*Math.sin(s.pitch)*dt*0.55;
-  { const dy=s.v/v.wb*Math.tan(s.steer)*dt, lr=v.bike?0:v.wb*0.44; s.yaw+=dy; s.x-=Math.cos(s.yaw)*lr*dy; s.z+=Math.sin(s.yaw)*lr*dy; } /* it turns about the rear axle like a real car, not about its middle */ const fx=-Math.sin(s.yaw), fz=-Math.cos(s.yaw); s.x+=fx*s.v*dt; s.z+=fz*s.v*dt;
+  { const dy=s.v/v.wb*Math.tan(s.steer)*dt, lr=v.bike?0:v.lift?-v.wb*0.40:v.wb*0.44; s.yaw+=dy; s.x-=Math.cos(s.yaw)*lr*dy; s.z+=Math.sin(s.yaw)*lr*dy; } /* it turns about the rear axle like a real car, not about its middle */ const fx=-Math.sin(s.yaw), fz=-Math.cos(s.yaw); s.x+=fx*s.v*dt; s.z+=fz*s.v*dt;
   // collisions: push the body out of obstacles (slide along walls), damp only the speed going into them
   vehicleCollide(v,fx,fz,true);
   s.x=clamp(s.x,M.XMIN-140,M.XMAX+140); s.z=clamp(s.z,M.ZMIN-140,M.ZMAX+140);
@@ -84,14 +84,14 @@ function carCamera(cam,dt){ const v=PLAYER.driving||PLAYER.riding; const s=v.st;
   if(!CARCAM.init||CARCAM.sy===undefined) CARCAM.sy=s.yaw; let dyw=s.yaw-CARCAM.sy; while(dyw>Math.PI) dyw-=TAU; while(dyw<-Math.PI) dyw+=TAU; CARCAM.sy+=dyw*(1-Math.exp(-dt*(v.tractor?5:4.6)));
   // first person = hood camera (the old box cockpit looked dark and blocky); the car body stays visible
   const hood=false; /* V = view from the driver seat, inside the car (wheel, dash, mirrors) */
-  if(!hood&&CARCAM.first&&!v.interior&&!v.formula&&!v.bike&&!v.tractor) buildCockpit(v); for(const o of DRIVE){ if(o.interior) o.interior.visible=(o===v&&CARCAM.first&&!hood); if(o.exterior){ const hide=(o===v&&CARCAM.first&&!hood); for(const m of o.exterior) if(m!==o.interior) m.visible=!hide; } }
+  if(!hood&&CARCAM.first&&!v.interior&&!v.formula&&!v.bike&&!v.tractor&&!v.lift) buildCockpit(v); for(const o of DRIVE){ if(o.interior) o.interior.visible=(o===v&&CARCAM.first&&!hood); if(o.exterior){ const hide=(o===v&&CARCAM.first&&!hood); for(const m of o.exterior) if(m!==o.interior) m.visible=!hide; } }
   if(hood){ const cfx=-Math.sin(s.yaw), cfz=-Math.cos(s.yaw); const fo=(v.halfL||2.2)*0.32, eh=(v.roofY||1.45)*0.86+0.05;
     cam.position.set(s.x+cfx*fo, s.y+eh, s.z+cfz*fo); cam.rotation.set(-0.05+s.pitch*0.85+CARCAM.pitchFP, s.yaw+CARCAM.orbit, -s.roll*0.5, 'YXZ'); const f=70+Math.min(12,Math.abs(s.v||0)*0.35); if(Math.abs(cam.fov-f)>0.3){ cam.fov=f; cam.updateProjectionMatrix(); } CARCAM.init=true; if(CARCAM.t>0.7) CARCAM.pitchFP*=Math.exp(-dt*3); if(ME_AV) ME_AV.group.visible=false; return; } if(v.wheelG) v.wheelG.rotation.x=-s.steer*4.5; if(v.speedNeedle){ const kmh=Math.abs(s.v||0)*3.6; v.speedNeedle.rotation.x=-2.36+Math.min(1,kmh/220)*4.71; v.rpmNeedle.rotation.x=-2.36+Math.min(1,0.12+(kmh%40)/40*0.5+kmh/400)*4.71; }
-  if(CARCAM.first){ const cfx=-Math.sin(s.yaw), cfz=-Math.cos(s.yaw), rx=Math.cos(s.yaw), rz=-Math.sin(s.yaw); const SS=(v.formula||v.bike)?[[0.05,0]]:v.truck?SEATS_TRUCK:v.tractor&&v.seatP?[[-0.34,0],[-0.34,v.seatP]]:SEATS_CAR; const sk=Math.min(SS.length-1,mySeat(v)); const fo=SS[sk][0]-(v.truck?0.03:0.06), side=SS[sk][1]; const eh=v.eyeH||(v.bike?1.66:v.formula?0.86:v.truck?2.4:1.24);
+  if(CARCAM.first){ const cfx=-Math.sin(s.yaw), cfz=-Math.cos(s.yaw), rx=Math.cos(s.yaw), rz=-Math.sin(s.yaw); const SS=(v.formula||v.bike)?[[0.05,0]]:v.truck?SEATS_TRUCK:(v.tractor||v.lift)&&v.seatP?[[-0.34,0],[-0.34,v.seatP]]:SEATS_CAR; const sk=Math.min(SS.length-1,mySeat(v)); const fo=SS[sk][0]-(v.truck?0.03:0.06), side=SS[sk][1]; const eh=v.eyeH||(v.bike?1.66:v.formula?0.86:v.truck?2.4:1.24);
     cam.position.set(s.x+cfx*fo+rx*side, s.y+eh, s.z+cfz*fo+rz*side); cam.rotation.set(-0.06+s.pitch*0.85+CARCAM.pitchFP, s.yaw+CARCAM.orbit, -s.roll*0.6, 'YXZ'); if(cam.fov!==82){ cam.fov=82; cam.updateProjectionMatrix(); } CARCAM.init=true; if(CARCAM.t>0.7) CARCAM.pitchFP*=Math.exp(-dt*3); return; }
   { const f=62+Math.min(14,Math.abs(s.v||0)*0.4); if(Math.abs(cam.fov-f)>0.3){ cam.fov=f; cam.updateProjectionMatrix(); } }
   const yaw=CARCAM.sy+CARCAM.orbit; const fx=-Math.sin(yaw), fz=-Math.cos(yaw);
-  const big=v.truck?2:v.tractor?1.6:1, back=v.truck?10.5:v.bike?3.4:v.tractor?7.2:4.7+Math.min(0.6,Math.abs(s.v||0)*0.02), up=v.truck?4.0:v.bike?1.8:v.tractor?3.1:1.62; /* GTA V close chase cam */ let tx=s.x-fx*back, tz=s.z-fz*back; let ty=s.y+up+CARCAM.pitch*back; ty=Math.max(ty,getHeight(tx,tz)+0.7);
+  const big=v.truck?2:v.tractor?1.6:1, back=v.truck?10.5:v.bike?3.4:v.tractor?7.2:v.lift?5.6:4.7+Math.min(0.6,Math.abs(s.v||0)*0.02), up=v.truck?4.0:v.bike?1.8:v.tractor?3.1:v.lift?2.7:1.62; /* GTA V close chase cam */ let tx=s.x-fx*back, tz=s.z-fz*back; let ty=s.y+up+CARCAM.pitch*back; ty=Math.max(ty,getHeight(tx,tz)+0.7);
   // don't let walls and houses get between the camera and the car
   if(typeof tpsFree==='function'){ const a=new THREE.Vector3(s.x,s.y+1.4*big,s.z), b=new THREE.Vector3(tx,ty,tz); const fr=tpsFree(a,b); if(fr<1){ const q=a.lerp(b,Math.max(0.25,fr-0.05)); tx=q.x; ty=q.y; tz=q.z; } }
   const k=1-Math.exp(-dt*7); if(!CARCAM.init||cam.position.distanceTo(new THREE.Vector3(tx,ty,tz))>40){ cam.position.set(tx,ty,tz); CARCAM.init=true; } else { const kx=1-Math.exp(-dt*22); cam.position.x+=(tx-cam.position.x)*kx; cam.position.y+=(ty-cam.position.y)*k; cam.position.z+=(tz-cam.position.z)*kx; } /* horizontal follow is tight (no lag at speed), height stays soft */
@@ -216,7 +216,7 @@ function vehicleCollide(v,fx,fz,damp){ const s=v.st; const rr=v.wid*0.46; let sx
   return n>0; }
 function freeSpot(v){ const s=v.st; const fx=-Math.sin(s.yaw), fz=-Math.cos(s.yaw); for(let k=0;k<8;k++){ if(!vehicleCollide(v,fx,fz,false)) break; } }
 
-function seatsOf(v){ return (v.formula||v.bike)?1:v.truck?6:5; }
+function seatsOf(v){ return (v.formula||v.bike||v.lift)?1:v.truck?6:5; }
 function riders(v){ let n=0; for(const R of NET.remotes.values()) if(R.pa===v.idx) n++; return n; }
 function enterAsPassenger(v){ if(!v) return; if(1+riders(v)>=seatsOf(v)){ UI.toast('Auto je puno'); return; } PLAYER.riding=v; CARCAM.orbit=CARCAM.ot=0; CARCAM.init=false; document.body.classList.add('driving'); UI.toast('Sjedio si kao suvozač — E ili Izađi za izlaz'); }
 function exitRide(){ const v=PLAYER.riding; if(!v) return; if(v.exterior) for(const m of v.exterior) m.visible=true; if(v.interior) v.interior.visible=false; if(GAME.camera.fov!==72){ GAME.camera.fov=72; GAME.camera.updateProjectionMatrix(); } const s=v.st; const rx=Math.cos(s.yaw), rz=-Math.sin(s.yaw); let px=s.x+rx*(v.wid/2+0.9), pz=s.z+rz*(v.wid/2+0.9); if(BHASH.hit(px,pz,0.4)){ px=s.x-rx*(v.wid/2+0.9); pz=s.z-rz*(v.wid/2+0.9); }

@@ -20,7 +20,7 @@ function engineTick(dt){ if(!sndOk()){ if(SND.eng){ SND.eng.out.gain.value=0; SN
   if(!car){ E.out.gain.setTargetAtTime(0,t,0.15); S.g.gain.setTargetAtTime(0,t,0.08); return; }
   const sp=Math.abs(v.st.v), acc=(sp-SND.last)/Math.max(dt,1e-3); SND.last=sp;
   let g=1; while(g<5&&sp>GEARS[g]) g++; if(g!==SND.gear){ SND.shiftT=0.18; SND.gear=g; } SND.shiftT=Math.max(0,SND.shiftT-dt);
-  const lo=GEARS[g-1], hi=Math.min(GEARS[g],lo+14); const k=clamp((sp-lo)/(hi-lo),0,1); const tractor=v.tractor; const formula=v.formula;
+  const lo=GEARS[g-1], hi=Math.min(GEARS[g],lo+14); const k=clamp((sp-lo)/(hi-lo),0,1); const tractor=v.tractor||v.lift; const formula=v.formula;
   let rpm=(sp<0.4?850:1100+k*(formula?7500:4200))*(SND.shiftT>0?0.82:1); if(tractor) rpm=700+sp*120; SND.rpm+=(rpm-SND.rpm)*Math.min(1,dt*9);
   const thr=clamp(acc/3,0,1); const cyl=tractor?3:4; const f=SND.rpm/60*cyl/2;
   E.o1.frequency.setTargetAtTime(f,t,0.03); E.o2.frequency.setTargetAtTime(f*0.5,t,0.03); E.o3.frequency.setTargetAtTime(f*2.01,t,0.03);

@@ -409,3 +409,8 @@ Istraživanje sličnih igara, mjerenja i plan dalje: `ISTRAZIVANJE.md`.
 - `95_javi.js`: "Javi grešku" (tipka J ili izbornik): označi se mjesto, upiše tekst i dobije slika s koordinatama. Igra ništa ne šalje. Slika javlja `mjesto x, z`, najbližu zgradu i položaj igrača.
 - Slova: Manrope je maknut, natpisi i sučelje su Arial/Helvetica; emoji su maknuti iz poruka i gumba (`NOEMO`, `ICO`).
 - `96_crkva2.js`: četiri različita vitraja (`stainTex`, atlas 4 u redu), 14 naslikanih postaja (`stationTex`), konzole pod rebrima, okviri prozora, sitnice.
+
+## Auti izdaleka, oštrina i viličar (2. 1. 2027., treća runda)
+- `70_realcars.js`: tri razine auta. Puni do 30 m (mobitel 17), srednji (`mid`, oko 8000 trokuta) do 75 m (mobitel 46), laki dalje. Laki model ima rupe na karoseriji i ne smije se vidjeti izbliza. Srednje modele radi `tools/auti/pretvori.py`.
+- Oštrina slike (`12_main.js`): na ekranu od 60 Hz se spuštena rezolucija prije nikad nije vratila (tražilo se ispod 15 ms). iPhone skriva broj jezgri pa je uvijek dobivao nisku kvalitetu; sad dobiva srednju. Mobitel: 1,7 piksela umjesto 1,25.
+- `97_vilicar.js`: viličar (`makeForklift`, oznaka `lift`) i pomične palete (`LFT.P`, `palAdd`). G diže, B spušta, na mobitelu gumbi `#lft`. Najviše dvije palete odjednom; žuti okvir `LFT.bay` plaća 10 € po paleti, nakon četiri ih odveze kamion. Položaj paleta se ne šalje drugim igračima.

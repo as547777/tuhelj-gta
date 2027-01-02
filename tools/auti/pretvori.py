@@ -1,4 +1,4 @@
-# blender -b -P pretvori.py -- <Sketchfab folder> <car> <out folder>: one quantised glb with body/glass/wheel in a near and a far version
+# blender -b -P pretvori.py -- <Sketchfab folder> <car> <out folder>: one quantised glb with body/glass/wheel in a near, a middle (body, wheel) and a far version
 import bpy,sys,os,re,math,json,struct,numpy as np
 from mathutils import Matrix,Vector
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from auti_cfg import *
@@ -51,6 +51,7 @@ def mk(name,T,target,ang=38):
             v=me.vertices[me.loops[l].vertex_index].co; nn=me.loops[l].normal; u=ul[l].uv; Pn.append((v.x,v.z,-v.y)); Nn.append((nn.x,nn.z,-nn.y)); Un.append((u[0],u[1]))
     return np.array(Pn,np.float32),np.array(Nn,np.float32),np.array(Un,np.float32)
 G={'body_hi':mk('b',V['body'],C.get('hi',15000)),'int_hi':mk('i',V['int'],2600),'glass_hi':mk('g',V['glass'],1100),'wheel_hi':mk('w',V['wheel'],1500,30),
+   'body_mid':mk('b3',V['body'],7600,42),'int_mid':mk('i3',V['int'],700,50),'wheel_mid':mk('w3',V['wheel'],640,34),
    'body_lo':mk('b2',V['body'],3400,50),'int_lo':mk('i2',V['int'],350,60),'glass_lo':mk('g2',V['glass'],260,60),'wheel_lo':mk('w2',V['wheel'],240,45)}
 # rays from outside for plates and the roof (game frame: x forward, y up, z right)
 def join(a,b):
@@ -68,7 +69,7 @@ def bv(b,st=None,tg=34962):
     global buf; buf+=b'\0'*(-len(buf)%4); d={'buffer':0,'byteOffset':len(buf),'byteLength':len(b),'target':tg}
     if st: d['byteStride']=st
     J['bufferViews'].append(d); buf+=b; return len(J['bufferViews'])-1
-for k,g in {'body_hi':join(G['body_hi'],G['int_hi']),'glass_hi':G['glass_hi'],'wheel_hi':G['wheel_hi'],'body_lo':join(G['body_lo'],G['int_lo']),'glass_lo':G['glass_lo'],'wheel_lo':G['wheel_lo']}.items():
+for k,g in {'body_hi':join(G['body_hi'],G['int_hi']),'glass_hi':G['glass_hi'],'wheel_hi':G['wheel_hi'],'body_mid':join(G['body_mid'],G['int_mid']),'wheel_mid':G['wheel_mid'],'body_lo':join(G['body_lo'],G['int_lo']),'glass_lo':G['glass_lo'],'wheel_lo':G['wheel_lo']}.items():
     P,Nr,U=g; lo=P.min(0); hi=P.max(0); ce=(lo+hi)/2; sc=float((hi-lo).max()/2); p16=np.round((P-ce)/sc*32767).astype('<i2'); n8=np.round(Nr*127).astype('i1'); u16=np.round(np.clip(U,0,1)*65535).astype('<u2')
     row=np.concatenate([p16.view('u1').reshape(-1,6),n8.view('u1').reshape(-1,3),u16.view('u1').reshape(-1,4)],1); un,ix=np.unique(row,axis=0,return_inverse=True); ix=ix.reshape(-1); n=len(un)
     tri=ix.reshape(-1,3); tri=tri[(tri[:,0]!=tri[:,1])&(tri[:,1]!=tri[:,2])&(tri[:,0]!=tri[:,2])]; pad=np.zeros((n,1),'u1')
