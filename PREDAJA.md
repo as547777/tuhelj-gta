@@ -370,3 +370,13 @@ Istraživanje sličnih igara, mjerenja i plan dalje: `ISTRAZIVANJE.md`.
 - `tools/boks/izvoz.py <mapa s 14_01.bvh>` piše `src/72a_boks_podaci.js`: direkt, križni, kroše, aperkat i gard (CMU, osoba 14), 252 sličice u 34 KB. Izvorne `.bvh` nisu u repou; 13_17 je skinut, ali se ne koristi.
 - `72b_boks.js` zamjenjuje ručnu pozu: trup, kukovi i glava po zakretu, ruke i noge po smjeru kostiju, niže stopalo na tlu. U hodu noge ostaju hodu. Trenutak pogotka je `FIST.hitAt`.
 - Provjera `link2` ovisi o opterećenju računala; uspoređivati uvijek s verzijom bez promjene, istog trena.
+
+## Križanja, razine detalja, oranje i formula (2. 1. 2027.)
+- `04_roads.js`: prvo se pripreme sve ceste, pa `findJunctions` nađe spojeve. Cesta s prednošću (`roadWins`) ide kroz križanje, druga staje na njezinu rubu: bez crta i nogostupa preko, zaobljeni kut (`junctionMesh`), isprekidana crta za davanje prednosti. Dvije ceste koje se nastavljaju jedna na drugu (`joins`) su jedna.
+- `roadY(x,z)` = visina nacrtanog asfalta; `groundAt` je koristi preko `walkLift`, pa auti i ljudi više nisu upali u cestu.
+- `66_shadow.js` (`SHB`): mirna karta sjena crta se u 8 dijelova kroz 8 sličica u drugu sliku, pa se zamijene. Prije se crtala odjednom i to je bilo štekanje u brzoj vožnji.
+- `74_detalji.js`: 6 razina detalja. `detBuild` pri učitavanju poreda dijelove svakog bloka po veličini; što je blok dalje, crta se kraći dio istog spremnika (`DET.D`, `DET.K`, `DET.far`). Stabla: puna krošnja, rjeđa krošnja, slika. `weld` spaja traktor, kamion, bicikl i formulu u jedan komad po materijalu. `DET.off=true` gasi radi usporedbe.
+- `75_oranje.js`: G spušta/diže plug, B kopča/otkopčava plug ili prikolicu (na telefonu gumbi `#trk`). Kukuruz padne (`cornFlat`), brazde su `soilAdd`, plaća se samo njiva.
+- `76_formula.js`: školjka kroz presjeke (`frmLoft`), halo, volan s ekranom, ruke; `frmTick`.
+- `77_djelitelj.js`: dealer za poker je pravi lik (ide kroz `humansTick`), ruka poseže za kartom.
+- Pod terase u Brtiji pokriva cijelu dogradnju (`06d_pub.js`).

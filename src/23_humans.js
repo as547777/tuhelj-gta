@@ -49,8 +49,8 @@ function humansTick(dt){ realInit(); rbInit(); if(!REAL.ready&&!REAL.rbReady){ i
   const cand=[]; const push=(A,kind,n)=>{ if(A&&A.group) cand.push({A,kind,n}); };
   for(const R of NET.remotes.values()) if(R.av){ R.av._sk=R.sk|0; push(R.av,'remote',R.name); } if(ME_AV) push(ME_AV,'me',NET.name);
   for(const N of NPCS) push(N.A,'npc',N.d.n); for(const V of LIFE.villagers) push(V.A,'npc',V.n); if(typeof INT_PEOPLE!=='undefined') for(const A of INT_PEOPLE) push(A,'npc',A.name); if(typeof SHOPIN!=='undefined'&&SHOPIN.cashier&&!(typeof INT_PEOPLE!=='undefined'&&INT_PEOPLE.includes(SHOPIN.cashier))) push(SHOPIN.cashier,'npc',SHOPIN.cashier.name); for(const Q of GTA.peds) push(Q.A,'npc',Q.A.name); for(const A of EXTRA_PEOPLE) push(A,'npc',A.name);
-  if(typeof PK3!=='undefined'&&PK3&&PK3.npc) for(const [n,A] of PK3.npc){ A.pk=true; push(A,'npc',n); }
-  const cam=GAME.camera.position; const MAXR=GAME.touch?12:40, RMAX=(GAME.touch?70:140)*clamp(57/GAME.camera.fov,1,2.6); /* look further through the scope */
+  if(typeof PK3!=='undefined'&&PK3&&PK3.npc) for(const [n,A] of PK3.npc){ A.pk=true; push(A,'npc',n); } if(typeof PK3!=='undefined'&&PK3&&PK3.dealer) push(PK3.dealer,'npc','Dealer');
+  const cam=GAME.camera.position; const MAXR=GAME.touch?12:30, RMAX=(GAME.touch?70:115)*clamp(57/GAME.camera.fov,1,2.6); /* look further through the scope */
   const FR=REAL.fr||(REAL.fr=new THREE.Frustum()), PM=REAL.pm||(REAL.pm=new THREE.Matrix4()), SPH=REAL.sph||(REAL.sph=new THREE.Sphere(new THREE.Vector3(),1.5)); GAME.camera.updateMatrixWorld(); PM.multiplyMatrices(GAME.camera.projectionMatrix,GAME.camera.matrixWorldInverse); FR.setFromProjectionMatrix(PM);
   REAL.sortT-=dt; if(REAL.sortT<=0){ REAL.sortT=0.3; const L=cand.filter(c=>c.A.group.visible).map(c=>({c,d:Math.hypot(c.A.group.position.x-cam.x,c.A.group.position.z-cam.z)})).filter(e=>e.d<RMAX||e.c.kind!=='npc').sort((a,b)=>a.d-b.d); REAL.chosen=new Set(L.slice(0,MAXR).map(e=>e.c.A)); }
   let attached=0;

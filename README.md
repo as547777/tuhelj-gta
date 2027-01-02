@@ -18,6 +18,8 @@ Basic controls: **WASD** + mouse (third-person camera, **V** switches to first p
 
 The story *Povratak u Tuhelj* has 7 chapters: follow the orange ★ on the map. Your flat Kod Ruže has a wardrobe, a bed that saves the game, and furniture you can buy. Put your own photos of Tuhelj in `photos/` and they play on the start screen and hang on the wall at home.
 
+**Tractor:** `G` lowers and raises the plough, `B` hitches and unhitches the plough or the hay trailer (buttons on the phone). Ploughed fields pay by the metre.
+
 ## Development
 - The game code is in `src/`: each module is a separate `.js` file, and all modules are described in `PREDAJA.md`.
 - Build for Netlify and GitHub Pages: `python3 build_netlify.py` → `dist/tuhelj-3d/` and `dist/tuhelj-3d.zip` (for Netlify) and `docs/` (for GitHub Pages).

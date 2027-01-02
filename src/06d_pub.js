@@ -82,7 +82,7 @@ function pubInterior(cs,scene,o){
     { const Wn=cs.get('win',cx,cz); segDecal(Wn,f,ang,3.6,4.0-th,3.6,-5.25,8.35,y0-0.02,'door_wood',0.025); } }
   // floor (grey tiles laid diagonally) + walkable zones
   { const fp=insetPoly(o.roofP,th); floorPoly(Fl,f,fp,y0+0.005,lin('#c9ccd0'),1.2,Math.PI/4); Fl.box(f,3.75,6.05,y0-0.05,y0+0.005,3.7,4.3,lin('#c9ccd0'),0.8,4);
-    addFloor(f,ang,3.6,10.4,-6.0,2.0,y0); addFloor(f,ang,3.6,8.4,2.0,4.3,y0); addFloor(f,ang,8.4,9.4,2.0,3.0,y0); }
+    addFloor(f,ang,3.6,10.4,-15.6,2.0,y0); addFloor(f,ang,3.6,8.4,2.0,4.3,y0); addFloor(f,ang,8.4,9.4,2.0,3.0,y0); }
   // wooden ceiling (tongue & groove) following the real hipped roof, with exposed trusses
   { const CE=hipCeiling(Pn,f,ang,o.roofP,ea,30,0.34,lin('#ffffff'),th); const BEAM2=lin('#9a5a2c'); const W3=(x,y,z)=>f(x,y,z);
     const yt=ea-0.1, xr=7.0, zr0=-2.6, zr1=0.6, yr=ea+3.4*Math.tan(30*Math.PI/180)-0.42;

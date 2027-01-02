@@ -137,7 +137,7 @@ function buildCorn(scene){
           if(!roadClear((x0+x1)/2,(z0+z1)/2,1.5)) continue; if(typeof creekDist==='function'&&(creekDist(x0,z0)<CREEK.Wc+3.5||creekDist(x1,z1)<CREEK.Wc+3.5)) continue; const y0=getHeight(x0,z0)-0.05, y1=getHeight(x1,z1)-0.05;
           gb.quad([x0,y0,z0],[x1,y1,z1],[x1,y1+h,z1],[x0,y0+h,z0],[t/2,0],[te/2,0],[te/2,1],[t/2,1],col,[v[0],0,v[1]]); } } } }
   const mat=new THREE.MeshStandardMaterial({map:cornTexture(),alphaTest:0.4,side:THREE.DoubleSide,roughness:0.9});
-  const m=new THREE.Mesh(gb.geometry(),mat); m.castShadow=true; m.receiveShadow=true; m.matrixAutoUpdate=false; scene.add(m);
+  const m=new THREE.Mesh(gb.geometry(),mat); m.name='kukuruz'; VEG.corn=m; m.castShadow=true; m.receiveShadow=true; m.matrixAutoUpdate=false; scene.add(m);
 }
 /* ---- GPU grass around the player ---- */
 function buildGrass(scene,count,R){
