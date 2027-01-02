@@ -86,9 +86,9 @@ function fireStation(cs,scene,b){
 /* ===================== Kafić Putniku ===================== */
 function beerSignTex(){ const c=cvs(256,256), g=c.getContext('2d'); g.clearRect(0,0,256,256); g.fillStyle='#6b3d1c'; g.beginPath(); g.arc(128,128,124,0,TAU); g.fill(); g.fillStyle='#f2c230'; g.beginPath(); g.arc(128,128,108,0,TAU); g.fill();
   g.fillStyle='#fff7e0'; g.fillRect(92,96,62,88); g.fillStyle='#e7a526'; g.fillRect(96,118,54,62); g.strokeStyle='#fff7e0'; g.lineWidth=10; g.beginPath(); g.arc(160,140,18,-Math.PI/2,Math.PI/2); g.stroke(); g.fillStyle='#fffdf5'; for(const [x,y,r] of [[98,92,14],[118,84,16],[140,90,14]]){ g.beginPath(); g.arc(x,y,r,0,TAU); g.fill(); }
-  g.fillStyle='#6b3d1c'; g.font='800 30px Manrope, Arial'; g.textAlign='center'; g.fillText('PIVO',128,222); return mkTex(c,{repeat:false}); }
+  g.fillStyle='#6b3d1c'; g.font='700 30px Arial'; g.textAlign='center'; g.fillText('PIVO',128,222); return mkTex(c,{repeat:false}); }
 function chalkTex(){ const c=cvs(256,320), g=c.getContext('2d'); g.fillStyle='#5a3a22'; g.fillRect(0,0,256,320); g.fillStyle='#262b27'; g.fillRect(14,14,228,292); g.fillStyle='rgba(255,255,255,0.9)'; g.textAlign='center';
-  g.font='700 34px Georgia, serif'; g.fillText('Kafić',128,70); g.fillText('Putniku',128,112); g.font='500 24px Manrope, Arial'; g.fillStyle='rgba(255,255,255,0.8)'; ['kava','pivo','sokovi','čaj'].forEach((t,i)=>g.fillText(t,128,165+i*34)); return mkTex(c,{repeat:false}); }
+  g.font='700 34px Georgia, serif'; g.fillText('Kafić',128,70); g.fillText('Putniku',128,112); g.font='500 24px Arial'; g.fillStyle='rgba(255,255,255,0.8)'; ['kava','pivo','sokovi','čaj'].forEach((t,i)=>g.fillText(t,128,165+i*34)); return mkTex(c,{repeat:false}); }
 let CAFE_CTX={};
 function cafe(cs,scene,b){ CAFE_CTX={};
   const [cx,cz,ang,L,W]=b.rect; const f=frame(cx,cz,ang); const y0=b.hmax+0.15, yb=b.hmin-0.6; b.y0=y0;
@@ -132,12 +132,12 @@ function cafe(cs,scene,b){ CAFE_CTX={};
   for(const x of [-5.5,-1.0]){ const p=mb(x,0,0); const af=frame(p[0],p[2],ang+0.4,0); Mt.cyl(af,0.03,0.025,rt-0.2,rt+2.6,5,lin('#9da2a6'),1,false); Mt.box(af,-0.9,0.9,rt+2.2,rt+2.24,-0.02,0.02,lin('#9da2a6')); for(let k=-4;k<=4;k++) Mt.box(af,k*0.2-0.012,k*0.2+0.012,rt+2.2,rt+2.24,-0.35+Math.abs(k)*0.03,0.35-Math.abs(k)*0.03,lin('#9da2a6')); Mt.box(af,-0.02,0.02,rt+1.4,rt+1.43,-0.45,0.45,lin('#9da2a6')); }
   // ---- covered terrace (the only entrance): long room along the main block, arched windows, chamfered corner ----
   { const ea=y0+3.3; const AWALL=lin('#7b8188'), AREV=lin('#9aa0a5'), FRM=lin('#8d9399');
-    const pts=[[3.6,4.0],[8.4,4.0],[10.4,2.0],[10.4,-15.6],[3.6,-15.6],[3.6,-5.25]]; /* the annex runs on east along the main road (photos) */ const annexHoles=[];
+    const pts=[[3.6,4.0],[8.4,4.0],[10.4,2.0],[10.4,-7.8],[3.6,-7.8],[3.6,-5.25]]; /* the annex runs on east along the main road (photos) */ const annexHoles=[];
     const arch=(s0,s1)=>holeArch(s0,s1,y0+0.45,y0+2.75,12);
     for(let i=0;i<pts.length-1;i++){ const m=segMap(f,ang,pts[i],pts[i+1]); const Ls=m.L; let holes=[], gaps=[];
       if(i===0){ holes=[holeRect(0.15,2.45,y0,y0+2.45)]; gaps=[[0.13,2.47]]; }
       else if(i===1){ holes=[arch(0.42,Ls-0.42)]; }
-      else if(i===2){ const n=Math.floor((Ls-1.2)/2.45); holes=Array.from({length:n},(_,k)=>0.6+(Ls-1.2)*(k+0.5)/n).map(c=>arch(c-0.75,c+0.75)); } else if(i===3){ holes=[arch(1.2,2.6),arch(4.2,5.6)]; }
+      else if(i===2){ const n=4; holes=Array.from({length:n},(_,k)=>0.6+(Ls-1.2)*(k+0.5)/n).map(c=>arch(c-0.86,c+0.86)); } else if(i===3){ holes=[arch(1.2,2.6),arch(4.2,5.6)]; }
       else if(i===3){ holes=[arch(0.6,1.9)]; }
       annexHoles.push(holes);
       facadeSeg(G,m,[[0,yb],[Ls,yb],[Ls,ea],[0,ea]],holes,AWALL);
@@ -145,16 +145,16 @@ function cafe(cs,scene,b){ CAFE_CTX={};
           const leaf=(s0,s1)=>{ T.box(Tt,s0,s0+0.08,y0,y0+2.37,-0.17,-0.09,W2); T.box(Tt,s1-0.08,s1,y0,y0+2.37,-0.17,-0.09,W2); T.box(Tt,s0,s1,y0,y0+0.34,-0.17,-0.09,W2); T.box(Tt,s0,s1,y0+1.17,y0+1.25,-0.17,-0.09,W2); T.box(Tt,s0,s1,y0+2.29,y0+2.37,-0.17,-0.09,W2); Gs.box(Tt,s0+0.08,s1-0.08,y0+0.34,y0+2.29,-0.14,-0.12,WHITE); };
           leaf(0.23,1.28); const hp=f(3.6+2.37,0,3.75); const dir=[-0.342,-0.94]; const lf=frame(hp[0],hp[2],ang+Math.atan2(dir[1],dir[0]),0);
           T.box(lf,0,0.08,y0,y0+2.37,-0.04,0.04,W2); T.box(lf,1.0,1.08,y0,y0+2.37,-0.04,0.04,W2); T.box(lf,0,1.08,y0,y0+0.34,-0.04,0.04,W2); T.box(lf,0,1.08,y0+1.17,y0+1.25,-0.04,0.04,W2); T.box(lf,0,1.08,y0+2.29,y0+2.37,-0.04,0.04,W2); Gs.box(lf,0.08,1.0,y0+0.34,y0+2.29,-0.012,0.012,WHITE); }
-        else { archWindow(H,m,h,{wc:AWALL,rc:AREV,fc:TRIMC,dep:0.25,fw:0.09}); surround(T,m,h,0.14,0.045,i===1?TRIMC:FRM); if(i>=1) T.box(m.T,h[0][0]+0.1,h[1][0]-0.1,h[0][1]+0.09,h[0][1]+0.72,-0.2,-0.15,TRIMC); } });
+        else if(i===2){ reveal(G,m,h,0,0.25,AREV); frameRing(T,m,h,0.07,0.1,0.2,lin('#565b60')); pane(H.glass,m,h,0.16,WHITE,GLASSV.plain); surround(T,m,h,0.14,0.045,FRM); T.box(m.T,h[0][0]+0.06,h[1][0]-0.06,h[0][1]+0.05,h[0][1]+0.62,-0.2,-0.13,TRIMC); } else { archWindow(H,m,h,{wc:AWALL,rc:AREV,fc:TRIMC,dep:0.25,fw:0.09}); surround(T,m,h,0.14,0.045,i===1?TRIMC:FRM); if(i>=1) T.box(m.T,h[0][0]+0.1,h[1][0]-0.1,h[0][1]+0.09,h[0][1]+0.72,-0.2,-0.15,TRIMC); } });
       if(i===0){ segCollider(f,ang,pts[0][0],pts[0][1],pts[0][0]+0.15,pts[0][1],0.3,y0-3,y0+6); segCollider(f,ang,pts[0][0]+2.45,pts[0][1],pts[1][0],pts[1][1],0.3,y0-3,y0+6); } else segCollider(f,ang,pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1],0.3,y0-3,y0+6);
       plinthSeg(H.plinth,m,yb,y0+0.35,gaps,lin('#8a8f94')); T.box(m.T,-0.02,Ls+0.02,ea-0.2,ea,-0.02,0.06,lin('#a3a8ad'),1,0x3f^8);
-      if(i===0) T.box(m.T,2.95,3.45,y0+0.35,ea-0.2,-0.02,0.08,FRM); if(i===2){ const n=Math.floor((Ls-1.2)/2.45); for(let k=0;k<=n;k++){ const c=0.6+(Ls-1.2)*k/n-(k===0?0.3:k===n?-0.3:0); T.box(m.T,c-0.2,c+0.2,y0+0.35,ea-0.2,-0.02,0.06,FRM); } } }
+      if(i===0) T.box(m.T,2.95,3.45,y0+0.35,ea-0.2,-0.02,0.08,FRM); if(i===2){ const n=4; for(let k=0;k<=n;k++){ const c=0.6+(Ls-1.2)*k/n-(k===0?0.3:k===n?-0.3:0); T.box(m.T,c-0.2,c+0.2,y0+0.35,ea-0.2,-0.02,0.06,FRM); } } }
     // hipped roof with barrel tiles over the real (chamfered) footprint, wooden soffit + fascia + grey gutter, rafter tails
-    const roofP=[[3.6,4.0],[8.4,4.0],[10.4,2.0],[10.4,-15.6],[3.6,-15.6]];
+    const roofP=[[3.6,4.0],[8.4,4.0],[10.4,2.0],[10.4,-7.8],[3.6,-7.8]];
     const RR=hipRoofOver(cs,f,ang,roofP,ea,30,0.55,{mat:'roofK',color:lin('#f6ece6'),soffit:lin('#8a5c3c'),fascia:lin('#6a4630'),skipEave:(a,b)=>Math.abs(a[0]-b[0])<0.01&&a[0]<3.6});
     { const Wd=cs.get('wood',cx,cz); const tn=Math.tan(30*Math.PI/180); for(let i=0;i<4;i++){ const a=roofP[i], b=roofP[i+1]; const L2=Math.hypot(b[0]-a[0],b[1]-a[1]); const ux=(b[0]-a[0])/L2, uz=(b[1]-a[1])/L2; const E=RR.E[i]; const ox=-E.nIn[0], oz=-E.nIn[1];
       for(let t=0.3;t<L2-0.1;t+=0.62){ const px=a[0]+ux*t, pz=a[1]+uz*t; beam(Wd,f(px,ea-0.2,pz),f(px+ox*0.46,ea-0.2-0.46*tn,pz+oz*0.46),0.045,lin('#6a4630')); } } }
-    { const dp=f(10.4+0.62,0,-15.6-0.62); Mt.box(frame(dp[0],dp[2],ang,0),-0.05,0.05,y0-0.3,ea-0.5,-0.05,0.05,lin('#5d6166')); }
+    { const dp=f(10.4+0.62,0,-7.8-0.62); Mt.box(frame(dp[0],dp[2],ang,0),-0.05,0.05,y0-0.3,ea-0.5,-0.05,0.05,lin('#5d6166')); }
     Object.assign(CAFE_CTX,{pts,annexHoles,ea,roofP});
     { const p=f(11.2,0,-2.0); const y=getHeight(p[0],p[2]); const bf=frame(p[0],p[2],ang+Math.PI/2,y); const R=lin('#d9a916'); const Wd2=cs.get('wood',cx,cz); Wd2.box(bf,-0.9,0.9,0.42,0.47,-0.22,0.22,R); Wd2.box(bf,-0.9,0.9,0.55,0.85,0.2,0.24,R); for(const xx of [-0.75,0.75]) Mt.box(bf,xx-0.03,xx+0.03,0,0.45,-0.2,0.2,lin('#333333')); addCollider(p[0],p[2],ang+Math.PI/2,1.9,0.6,y-1,y+1); }
   }
@@ -164,7 +164,7 @@ function cafe(cs,scene,b){ CAFE_CTX={};
 }
 
 function putnikuTex(){ const c=cvs(768,320), g=c.getContext('2d'); g.fillStyle='#f7f7f4'; g.fillRect(0,0,768,320); g.strokeStyle='#c9c9c4'; g.lineWidth=10; g.strokeRect(5,5,758,310);
-  g.fillStyle='#8b1d18'; g.textAlign='center'; g.font='italic 700 56px Georgia, serif'; g.fillText('Caffe bar',384,86); g.font='800 92px Georgia, serif'; g.fillText('»PUTNIKU«',384,190); g.fillStyle='#2a2a2a'; g.font='700 44px Manrope, Arial'; g.fillText('TUHELJ 30',384,270); return mkTex(c,{repeat:false}); }
+  g.fillStyle='#8b1d18'; g.textAlign='center'; g.font='italic 700 56px Georgia, serif'; g.fillText('Caffe bar',384,86); g.font='800 92px Georgia, serif'; g.fillText('»PUTNIKU«',384,190); g.fillStyle='#2a2a2a'; g.font='700 44px Arial'; g.fillText('TUHELJ 30',384,270); return mkTex(c,{repeat:false}); }
 function bikeAt(G,W3,x,z,y,a,col,basket){ const d=[Math.cos(a),Math.sin(a)], n=[-Math.sin(a),Math.cos(a)]; const P=(u,v,h)=>W3(x+d[0]*u+n[0]*v,y+h,z+d[1]*u+n[1]*v); const R=0.34;
   const ring=(u)=>{ for(let k=0;k<20;k++){ const a0=k/20*TAU, a1=(k+1)/20*TAU; beam(G,P(u+Math.cos(a0)*R,0,R+Math.sin(a0)*R),P(u+Math.cos(a1)*R,0,R+Math.sin(a1)*R),0.018,col); } for(let k=0;k<8;k++){ const aa=k/8*TAU; beam(G,P(u,0,R),P(u+Math.cos(aa)*R,0,R+Math.sin(aa)*R),0.004,col); } };
   ring(-0.52); ring(0.52); const S=P(-0.12,0,0.95), H=P(0.42,0,1.02), B=P(-0.02,0,0.36);

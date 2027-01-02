@@ -200,7 +200,7 @@ function doorWalkTick(){ return; /* back to E at the door (player's wish) */ if(
   if(!near) return; if(nd>2.2) DOORW.away=true;
   if(DOORW.away&&nd<near.r&&sp>0.4&&((near.x-P.x)*v.x+(near.z-P.z)*v.z>-0.2||nd<0.6)){ DOORW.away=false; DOORW.cool=GAME.time+1.2; near.go(); } }
 /* ---- village centre from Street View: bus stops with BUS markings, outdoor gym, blue bridge railings over the Horvatska ---- */
-function busTex(){ const c=cvs(512,256), g=c.getContext('2d'); g.clearRect(0,0,512,256); g.fillStyle='rgba(240,190,40,0.92)'; g.font='900 150px Manrope, Arial'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('BUS',256,135); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
+function busTex(){ const c=cvs(512,256), g=c.getContext('2d'); g.clearRect(0,0,512,256); g.fillStyle='rgba(240,190,40,0.92)'; g.font='700 150px Arial'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('BUS',256,135); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
 function photoCentre(cs,scene){ const Mt=cs.get('metal',CENTER[0],CENTER[1]), G=cs.get('wall',CENTER[0],CENTER[1]), Wd=cs.get('wood',CENTER[0],CENTER[1]), Gs=cs.get('glassW',CENTER[0],CENTER[1]);
   const AL=lin('#c9ced2'), BLUE=lin('#2f63b8'), GRN=lin('#2e8b3a');
   const stops=(D.pois||[]).filter(p=>p.k==='bus_stop'&&Math.hypot(p.x-CENTER[0],p.z-CENTER[1])<500);

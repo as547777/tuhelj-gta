@@ -158,7 +158,7 @@ function buildWindowAtlas(){
   TEX.win.minFilter=THREE.LinearMipmapLinearFilter;
 }
 // small text sign textures
-function signTex(lines,{w=512,h=128,bg='#fff',fg='#111',border='#111',font='Manrope, Arial, sans-serif',bw=10,size=64,weight=800}={}){
+function signTex(lines,{w=512,h=128,bg='#fff',fg='#111',border='#111',font='Arial, sans-serif',bw=10,size=64,weight=700}={}){
   const c=cvs(w,h), g=c.getContext('2d'); g.fillStyle=bg; g.fillRect(0,0,w,h); if(border){ g.strokeStyle=border; g.lineWidth=bw; g.strokeRect(bw,bw,w-2*bw,h-2*bw); }
   g.fillStyle=fg; g.textAlign='center'; g.textBaseline='middle'; const L=Array.isArray(lines)?lines:[lines];
   L.forEach((t,i)=>{ const s=typeof size==='number'?size:size[i]; g.font=`${weight} ${s}px ${font}`; g.fillText(t,w/2,h*(i+0.5)/L.length+2); });

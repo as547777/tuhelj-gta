@@ -3,20 +3,20 @@
    big list of actions on the left and an info / settings panel on the right. The original buttons are re-used by id. */
 (function(){ const st=document.createElement('style'); st.textContent=`
 #pause{z-index:90!important;background:linear-gradient(180deg,rgba(6,8,10,.94),rgba(6,8,10,.82))!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-#pause .sheet{all:unset;position:absolute;inset:0;display:flex;flex-direction:column;padding:calc(26px + env(safe-area-inset-top,0px)) 5vw 26px;color:#fff;font-family:Manrope,sans-serif;box-sizing:border-box}
+#pause .sheet{all:unset;position:absolute;inset:0;display:flex;flex-direction:column;padding:calc(26px + env(safe-area-inset-top,0px)) 5vw 26px;color:#fff;font-family:Arial;box-sizing:border-box}
 #pause .sheet>*:not(.pm){display:none!important}
 .pm{display:flex;flex-direction:column;height:100%}
 .pm .hd{display:flex;align-items:flex-end;gap:24px;border-bottom:2px solid rgba(255,255,255,.18);padding-bottom:12px}
-.pm .hd b{font:400 54px Anton,Impact,sans-serif;letter-spacing:.02em;line-height:.9} .pm .hd i{font-style:normal;margin-left:auto;font:400 30px Anton,Impact,sans-serif;color:#8fe07a} .pm .hd em{font-style:normal;font:700 14px Manrope,sans-serif;color:rgba(255,255,255,.65);letter-spacing:.15em}
+.pm .hd b{font:400 54px Anton,Impact,sans-serif;letter-spacing:.02em;line-height:.9} .pm .hd i{font-style:normal;margin-left:auto;font:400 30px Anton,Impact,sans-serif;color:#8fe07a} .pm .hd em{font-style:normal;font:700 14px Arial;color:rgba(255,255,255,.65);letter-spacing:.15em}
 .pm .tabs{display:flex;gap:4px;margin:14px 0 22px;flex-wrap:wrap} .pm .tabs span{cursor:pointer;font:400 22px Anton,Impact,sans-serif;letter-spacing:.06em;padding:8px 22px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.7)} .pm .tabs span.on{background:#f4f1ea;color:#111}
 .pm .body{flex:1;display:flex;gap:4vw;min-height:0} .pm .list{display:flex;flex-direction:column;gap:6px;min-width:min(360px,46vw)}
 .pm .list button{all:unset;cursor:pointer;font:400 30px Anton,Impact,sans-serif;letter-spacing:.03em;padding:8px 20px;background:linear-gradient(90deg,rgba(255,255,255,.08),rgba(255,255,255,0));color:#fff}
 .pm .list button:hover,.pm .list button.sel{background:#f4f1ea;color:#111}
 .pm .panel{flex:1;background:rgba(255,255,255,.05);padding:22px 26px;overflow:auto;font-size:15px;line-height:1.9;color:rgba(255,255,255,.85)}
-.pm .panel h4{margin:0 0 10px;font:400 26px Anton,Impact,sans-serif;letter-spacing:.04em;color:#fff} .pm .panel kbd{background:#f4f1ea;color:#111;border-radius:3px;padding:1px 7px;font:800 12px Manrope,sans-serif}
-.pm .row{display:flex;align-items:center;gap:14px;margin:12px 0} .pm .row label{min-width:150px;font:800 12px Manrope,sans-serif;letter-spacing:.14em;color:rgba(255,255,255,.65)} .pm input[type=range]{flex:1;accent-color:#ffd24a}
-.pm .q span{cursor:pointer;font:800 12px Manrope,sans-serif;padding:8px 14px;background:rgba(255,255,255,.08);letter-spacing:.1em;margin-right:6px;display:inline-block} .pm .q span.on{background:#ffd24a;color:#111}
-.pm .ft{margin-top:16px;font:600 11px Manrope,sans-serif;color:rgba(255,255,255,.45)}
+.pm .panel h4{margin:0 0 10px;font:400 26px Anton,Impact,sans-serif;letter-spacing:.04em;color:#fff} .pm .panel kbd{background:#f4f1ea;color:#111;border-radius:3px;padding:1px 7px;font:700 12px Arial}
+.pm .row{display:flex;align-items:center;gap:14px;margin:12px 0} .pm .row label{min-width:150px;font:700 12px Arial;letter-spacing:.14em;color:rgba(255,255,255,.65)} .pm input[type=range]{flex:1;accent-color:#ffd24a}
+.pm .q span{cursor:pointer;font:700 12px Arial;padding:8px 14px;background:rgba(255,255,255,.08);letter-spacing:.1em;margin-right:6px;display:inline-block} .pm .q span.on{background:#ffd24a;color:#111}
+.pm .ft{margin-top:16px;font:600 11px Arial;color:rgba(255,255,255,.45)}
 @media (max-width:760px),(max-height:520px){ .pm .hd b{font-size:34px} .pm .tabs{margin:8px 0 10px} .pm .tabs span{font-size:15px;padding:6px 12px} .pm .list{min-width:40vw} .pm .list button{font-size:20px;padding:5px 12px} .pm .panel{font-size:12px;line-height:1.6;padding:12px} .pm .row label{min-width:90px} }`; document.head.appendChild(st); })();
 function pmSnd(k){ try{ uiSnd(k); }catch(e){} }
 function pmBuild(){ const sh=document.querySelector('#pause .sheet'); if(!sh||sh.querySelector('.pm')) return; const pm=document.createElement('div'); pm.className='pm';

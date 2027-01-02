@@ -52,3 +52,7 @@ The story *Povratak u Tuhelj* has 7 chapters: follow the orange ★ on the map. 
 - Other cars and weapons: Quaternius (CC0); tractor: Kenney Car Kit (CC0)
 - three.js (MIT), MQTT.js (MIT), PeerJS (MIT), licenses in `web/`
 - "Realistic soldier" character: Soldier.glb from the three.js examples (character and animations: Adobe Mixamo)
+
+## Javi grešku
+
+Tipka **J** (na mobitelu zupčanik → „Javi grešku"): dodirni mjesto koje ne valja, napiši što treba drugačije i spremi sliku. Na slici piše točno mjesto. Igra ništa ne šalje sama.

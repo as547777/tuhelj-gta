@@ -2,7 +2,7 @@
 const NET={mode:'off',name:'',color:'#e8412c',remotes:new Map(),sendT:0,last:null,pk:null,status:''};
 function cleanName(s){ s=String(s||'').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g,'').trim().slice(0,16); return s; }
 function nameColor(n){ let h=0; for(const ch of n) h=(h*31+ch.charCodeAt(0))>>>0; const hues=[0,24,48,120,165,200,220,265,300,330]; const c=new THREE.Color(); c.setHSL(hues[h%hues.length]/360,0.62,0.5); return '#'+c.getHexString(); }
-function tagTex(name,color){ const c=cvs(1024,128), g=c.getContext('2d'); g.clearRect(0,0,1024,128); g.font='800 54px Manrope, Arial'; const w=Math.min(1010,g.measureText(name).width+96);
+function tagTex(name,color){ const c=cvs(1024,128), g=c.getContext('2d'); g.clearRect(0,0,1024,128); g.font='700 54px Arial'; const w=Math.min(1010,g.measureText(name).width+96);
   g.fillStyle='rgba(15,17,15,0.72)'; const x0=(1024-w)/2; g.beginPath(); g.roundRect?g.roundRect(x0,20,w,88,44):g.rect(x0,20,w,88); g.fill(); g.fillStyle=color; g.beginPath(); g.arc(x0+40,64,14,0,TAU); g.fill();
   g.fillStyle='#fff'; g.textAlign='left'; g.textBaseline='middle'; g.fillText(name,x0+64,66); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
 function makeAvatar(name,color){ const g=new THREE.Group(); let h=0; for(const ch of String(name||'x')) h=(h*31+ch.charCodeAt(0))>>>0; const rnd=(k)=>((h>>>(k*3))%97)/97;
@@ -33,7 +33,7 @@ function makeAvatar(name,color){ const g=new THREE.Group(); let h=0; for(const c
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tagTex(name,color),depthTest:true,transparent:true})); sp.scale.set(3.4,0.42,1); sp.position.y=2.25; g.add(sp);
   const gun=new THREE.Group(); const gm=new THREE.MeshStandardMaterial({color:0x222528,metalness:0.5,roughness:0.5}); const gb=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.09,0.62),gm); gb.position.set(0,-0.5,-0.22); gun.add(gb); gun.visible=false; armR.add(gun);
   const body=g.children.filter(c=>c!==sp); return {group:g,legL,legR,armL,armR,head,sprite:sp,phase:0,body,gun,name,color}; }
-function setTagHP(R){ const c=cvs(1024,160), g=c.getContext('2d'); g.clearRect(0,0,1024,160); g.font='800 54px Manrope, Arial'; const w=Math.min(1010,g.measureText(R.name).width+96); const x0=(1024-w)/2;
+function setTagHP(R){ const c=cvs(1024,160), g=c.getContext('2d'); g.clearRect(0,0,1024,160); g.font='700 54px Arial'; const w=Math.min(1010,g.measureText(R.name).width+96); const x0=(1024-w)/2;
   g.fillStyle='rgba(15,17,15,0.72)'; g.beginPath(); g.roundRect?g.roundRect(x0,10,w,88,44):g.rect(x0,10,w,88); g.fill(); g.fillStyle=R.color; g.beginPath(); g.arc(x0+40,54,14,0,TAU); g.fill(); g.fillStyle='#fff'; g.textBaseline='middle'; g.fillText(R.name,x0+64,56);
   const hp=Math.max(0,Math.min(100,R.hp??100)); g.fillStyle='rgba(0,0,0,0.6)'; g.fillRect(412,112,200,18); g.fillStyle=hp>50?'#5fc46a':hp>25?'#f0b43a':'#e5483b'; g.fillRect(414,114,196*hp/100,14);
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; const old=R.av.sprite.material.map; R.av.sprite.material.map=t; R.av.sprite.material.needsUpdate=true; if(old) old.dispose(); R.av.sprite.scale.set(3.4,0.53,1); }

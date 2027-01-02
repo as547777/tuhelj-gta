@@ -7,10 +7,10 @@
 #deadscr{background:radial-gradient(ellipse at center,rgba(0,0,0,.15) 20%,rgba(0,0,0,.7))!important;gap:0}
 #deadscr .big{font:400 clamp(70px,13vw,170px)/1 Anton,Impact,sans-serif;color:#c3141f;-webkit-text-stroke:3px #0a0a0a;paint-order:stroke fill;letter-spacing:.04em;text-shadow:0 7px 0 rgba(0,0,0,.55);animation:wasted 1.1s ease-out}
 #deadscr.busted .big{color:#2f6cf0}
-#deadscr .who{font:700 clamp(18px,2.6vw,28px) Manrope,sans-serif!important;color:#fff!important;margin-top:14px!important;text-shadow:0 2px 6px #000}
-#deadscr .mis{display:none;margin-top:16px;padding:6px 18px;background:rgba(0,0,0,.65);border-left:4px solid #ffd24a;font:800 13px Manrope,sans-serif;letter-spacing:.22em;color:#ffd24a}
+#deadscr .who{font:700 clamp(18px,2.6vw,28px) Arial!important;color:#fff!important;margin-top:14px!important;text-shadow:0 2px 6px #000}
+#deadscr .mis{display:none;margin-top:16px;padding:6px 18px;background:rgba(0,0,0,.65);border-left:4px solid #ffd24a;font:700 13px Arial;letter-spacing:.22em;color:#ffd24a}
 #deadscr .mis.on{display:block}
-#deadscr .t{margin-top:18px!important;font:600 14px Manrope,sans-serif!important;color:rgba(255,255,255,.75)!important;letter-spacing:.08em}
+#deadscr .t{margin-top:18px!important;font:600 14px Arial!important;color:rgba(255,255,255,.75)!important;letter-spacing:.08em}
 body:has(#deadscr.on) #banner{display:none}`; document.head.appendChild(st); })();
 function wsEls(){ const el=document.getElementById('deadscr'); if(!el) return null; if(!el.querySelector('.big')){ const b=document.createElement('div'); b.className='big'; el.prepend(b); const m=document.createElement('div'); m.className='mis'; el.querySelector('.t').before(m); } return el; }
 function wsCause(id){ if(id==='policija') return 'Upucala te policija'; if(id==='Crni Vukovi'||id==='banda') return 'Sredili su te Crni Vukovi'; if(id==='eksplozija') return 'Raznijela te eksplozija'; if(id==='pad') return 'Pao si s visine';

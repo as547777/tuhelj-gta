@@ -23,7 +23,7 @@ function buildMapCanvas(){
   MAP.c=c; MAP.W=W; MAP.H=H;
   // labels canvas (separate so the minimap stays clean)
   const L=cvs(W,H), lg=L.getContext('2d'); lg.textAlign='center'; lg.textBaseline='middle';
-  const label=(t,x,z,size,wt=700,col='#2a2622')=>{ const q=P(x,z); lg.font=`${wt} ${size}px Manrope, Arial`; lg.lineWidth=4; lg.strokeStyle='rgba(255,255,255,0.85)'; lg.strokeText(t,q[0],q[1]); lg.fillStyle=col; lg.fillText(t,q[0],q[1]); };
+  const label=(t,x,z,size,wt=700,col='#2a2622')=>{ const q=P(x,z); lg.font=`${wt} ${size}px Arial`; lg.lineWidth=4; lg.strokeStyle='rgba(255,255,255,0.85)'; lg.strokeText(t,q[0],q[1]); lg.fillStyle=col; lg.fillText(t,q[0],q[1]); };
   for(const p of D.places){ label(p.n,p.x,p.z,p.n==='Tuhelj'?30:19,800); }
   for(const p of D.peaks){ label('▲ '+(p.n||'')+' '+Math.round(p.e||0)+' m',p.x,p.z,13,600,'#4a3a2a'); }
   const lm=[['Crkva Uznesenja BDM',LANDMARKS.church],['Općina · Pošta',LANDMARKS.townhall],['Vatrogasni dom',LANDMARKS.fire],['Osnovna škola',LANDMARKS.school],['Kapela sv. Josipa',LANDMARKS.chapel]];
@@ -42,7 +42,7 @@ UI.drawMini=()=>{ const c=$('mini'); const g=c.getContext('2d'); const S=c.width
   try{ miniOverlay(); }catch(e){}
   g.save(); g.translate(S/2,S/2); g.fillStyle='#e8412c'; g.strokeStyle='#fff'; g.lineWidth=2; g.beginPath(); g.moveTo(0,-9); g.lineTo(6.5,7); g.lineTo(0,3.5); g.lineTo(-6.5,7); g.closePath(); g.fill(); g.stroke(); g.restore();
   // north marker
-  g.save(); g.translate(S/2,S/2); g.rotate(PLAYER.yaw); g.fillStyle='#fff'; g.font='800 13px Manrope, Arial'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('S',0,-S/2+13); g.restore();
+  g.save(); g.translate(S/2,S/2); g.rotate(PLAYER.yaw); g.fillStyle='#fff'; g.font='700 13px Arial'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('S',0,-S/2+13); g.restore();
   g.beginPath(); g.arc(S/2,S/2,S/2-2,0,TAU); g.strokeStyle='rgba(255,255,255,0.9)'; g.lineWidth=3; g.stroke(); };
 /* ---- full map ---- */
 const MAPV={z:1,cx:0,cz:0,drag:null};
@@ -52,7 +52,7 @@ function drawMap(){ const c=$('mapc'); const dpr=Math.min(2,devicePixelRatio||1)
   const g=c.getContext('2d'); const t=mapXform(); g.fillStyle='#d9d4c2'; g.fillRect(0,0,t.W,t.H); g.imageSmoothingEnabled=true;
   g.drawImage(MAP.c,t.ox,t.oz,MAP.W*t.s/MAP.scale,MAP.H*t.s/MAP.scale); g.drawImage(MAP.labels,t.ox,t.oz,MAP.W*t.s/MAP.scale,MAP.H*t.s/MAP.scale);
   for(const v of DRIVE){ const X=t.ox+(v.st.x-X0)*t.s, Z=t.oz+(v.st.z-Z0)*t.s; g.fillStyle=v.truck?'#c0171a':'#ffffff'; g.strokeStyle='rgba(0,0,0,.7)'; g.lineWidth=1.5; g.beginPath(); g.rect(X-5,Z-5,10,10); g.fill(); g.stroke(); }
-  { const dpr2=Math.min(2,devicePixelRatio||1); for(const R of NET.remotes.values()){ if(!R.cur) continue; const X=t.ox+(R.cur.x-X0)*t.s, Z=t.oz+(R.cur.z-Z0)*t.s; g.fillStyle=R.color; g.strokeStyle='#fff'; g.lineWidth=2*dpr2; g.beginPath(); g.arc(X,Z,7*dpr2,0,TAU); g.fill(); g.stroke(); g.font=`800 ${13*dpr2}px Manrope, Arial`; g.textAlign='center'; g.lineWidth=4*dpr2; g.strokeStyle='rgba(0,0,0,.65)'; g.strokeText(R.name,X,Z-12*dpr2); g.fillStyle='#fff'; g.fillText(R.name,X,Z-12*dpr2); } }
+  { const dpr2=Math.min(2,devicePixelRatio||1); for(const R of NET.remotes.values()){ if(!R.cur) continue; const X=t.ox+(R.cur.x-X0)*t.s, Z=t.oz+(R.cur.z-Z0)*t.s; g.fillStyle=R.color; g.strokeStyle='#fff'; g.lineWidth=2*dpr2; g.beginPath(); g.arc(X,Z,7*dpr2,0,TAU); g.fill(); g.stroke(); g.font=`800 ${13*dpr2}px Arial`; g.textAlign='center'; g.lineWidth=4*dpr2; g.strokeStyle='rgba(0,0,0,.65)'; g.strokeText(R.name,X,Z-12*dpr2); g.fillStyle='#fff'; g.fillText(R.name,X,Z-12*dpr2); } }
   const px=t.ox+(PLAYER.pos.x-X0)*t.s, pz=t.oz+(PLAYER.pos.z-Z0)*t.s; g.save(); g.translate(px,pz); g.rotate(-(PLAYER.driving?PLAYER.driving.st.yaw:PLAYER.yaw)); const k=dpr; g.fillStyle='#e8412c'; g.strokeStyle='#fff'; g.lineWidth=2*k; g.beginPath(); g.moveTo(0,-11*k); g.lineTo(8*k,9*k); g.lineTo(0,4*k); g.lineTo(-8*k,9*k); g.closePath(); g.fill(); g.stroke(); g.restore(); }
 function setupMap(){
   const c=$('mapc');

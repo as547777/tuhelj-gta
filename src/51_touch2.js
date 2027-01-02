@@ -11,7 +11,7 @@ function mapBlank(){ try{ if(!MAP.c) return true; const g=MAP.c.getContext('2d')
 { const _bm=buildMapCanvas; buildMapCanvas=function(){ if(GAME.touch){ MAP.scale=0.4; MAP.c=null; } _bm(); if(GAME.touch&&mapBlank()){ MAP.scale=0.26; MAP.c=null; MAP.labels=null; try{ _bm(); }catch(e){} } MAP.retry=mapBlank(); };
   setInterval(()=>{ if(!MAP.retry||!GAME.started) return; try{ MAP.scale=0.26; buildMapCanvas(); }catch(e){} },6000); }
 (function(){ const st=document.createElement('style'); st.textContent=`
-#mapx{position:fixed;z-index:61;top:calc(10px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));width:48px;height:48px;border-radius:50%;border:3px solid #fff;background:#d1262e;color:#fff;font:700 26px/40px Manrope,sans-serif;text-align:center;display:none;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.45)}
+#mapx{position:fixed;z-index:61;top:calc(10px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));width:48px;height:48px;border-radius:50%;border:3px solid #fff;background:#d1262e;color:#fff;font:700 26px/40px Arial;text-align:center;display:none;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.45)}
 body.mapon #mapx{display:block}
 body.mapon #mini,body.mapon #hudpanel,body.mapon #touchui,body.mapon #tgear,body.mapon #gearpop,body.mapon #tphone,body.mapon #twpn,body.mapon #gtacash,body.mapon #gstars{visibility:hidden!important}
 body.touch #tbtns{display:none!important}
@@ -20,11 +20,11 @@ body.touch #mini{top:calc(6px + env(safe-area-inset-top,0px))!important;right:ca
 body.touch.ingame #tgear{display:block}
 body.touch #gtacash{left:calc(66px + env(safe-area-inset-left,0px))!important}
 #gearpop{position:fixed;z-index:31;left:calc(10px + env(safe-area-inset-left,0px));top:calc(58px + env(safe-area-inset-top,0px));display:none;flex-direction:column;gap:6px;background:rgba(16,18,20,.82);padding:8px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.4)}
-#gearpop.on{display:flex} #gearpop .tbtn{display:block!important;position:static!important;min-width:150px;text-align:left;font:700 15px Manrope,sans-serif;padding:10px 14px;border-radius:10px;background:rgba(255,255,255,.08);color:#fff;border:0}
+#gearpop.on{display:flex} #gearpop .tbtn{display:block!important;position:static!important;min-width:150px;text-align:left;font:700 15px Arial;padding:10px 14px;border-radius:10px;background:rgba(255,255,255,.08);color:#fff;border:0}
 body:not(.driving) #gearpop #tcam{display:none!important}
 body.touch #tphone{position:fixed!important;z-index:30;left:calc(12px + env(safe-area-inset-left,0px));top:calc(50% - 6px);width:48px;height:48px;border-radius:50%;padding:0;font-size:22px;display:block;border:2px solid rgba(255,255,255,.5);background:rgba(20,22,24,.55);color:#fff}
 body.touch #tphone #phonebadge{position:absolute;right:-2px;top:-2px}
-body.touch #twpn{position:fixed!important;z-index:30;width:64px;height:64px;border-radius:50%;padding:0;border:3px solid rgba(255,255,255,.42);background:rgba(20,22,24,.5);color:#fff;font:800 9px Manrope,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+body.touch #twpn{position:fixed!important;z-index:30;width:64px;height:64px;border-radius:50%;padding:0;border:3px solid rgba(255,255,255,.42);background:rgba(20,22,24,.5);color:#fff;font:700 9px Arial;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
 body.touch #twpn img{width:52px;height:22px;object-fit:contain;filter:drop-shadow(0 1px 1px #000)}
 body.touch.driving #twpn,body:not(.ingame) #twpn{display:none!important}
 body.touch.armed #carbtn,body.touch.armed #gtabtn,body.touch.armed #barbtn,body.touch.armed #pokerbtn{transform:translateX(-118px)}
@@ -34,14 +34,14 @@ function t2Setup(){ if(t2Setup.done||!GAME.touch) return; t2Setup.done=true;
   const x=document.createElement('button'); x.id='mapx'; x.textContent='✕'; x.setAttribute('aria-label','Zatvori kartu'); document.body.appendChild(x);
   x.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); openMap(false); try{ resumeGame(); }catch(er){} });
   // ⚙ with the old top-bar buttons inside
-  const gear=document.createElement('button'); gear.id='tgear'; gear.textContent='⚙'; gear.setAttribute('aria-label','Postavke'); document.body.appendChild(gear);
+  const gear=document.createElement('button'); gear.id='tgear'; gear.innerHTML=icoSvg('gear',24); gear.setAttribute('aria-label','Postavke'); document.body.appendChild(gear);
   const pop=document.createElement('div'); pop.id='gearpop'; document.body.appendChild(pop);
-  const lab={tmap:'🗺  Karta',tfly:'🕊  Let',tcam:'🎥  Kamera',tfs:'⛶  Cijeli zaslon',tmenu:'☰  Izbornik'};
-  for(const id of ['tmap','tfly','tcam','tfs','tmenu']){ const b=document.getElementById(id); if(!b) continue; if(id==='tfs'&&b.style.display==='none') continue; b.textContent=lab[id]; pop.appendChild(b); b.addEventListener('pointerdown',()=>setTimeout(()=>pop.classList.remove('on'),60)); }
+  const lab={tmap:'Karta',tfly:'Let',tcam:'Kamera',tfs:'Cijeli zaslon',tmenu:'Izbornik'};
+  for(const id of ['tmap','tfly','tcam','tfs','tmenu']){ const b=document.getElementById(id); if(!b) continue; if(id==='tfs'&&b.style.display==='none') continue; b.textContent=lab[id]; pop.appendChild(b); b.addEventListener('click',()=>pop.classList.remove('on')); }
   gear.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); pop.classList.toggle('on'); });
   document.addEventListener('pointerdown',e=>{ if(pop.classList.contains('on')&&!pop.contains(e.target)&&e.target!==gear) pop.classList.remove('on'); },true);
   // 📱 and the gun button out of the old bar
-  const ph=document.getElementById('tphone'); if(ph) document.body.appendChild(ph);
+  const ph=document.getElementById('tphone'); if(ph){ document.body.appendChild(ph); for(const t of [...ph.childNodes]) if(t.nodeType===3) t.remove(); ph.insertAdjacentHTML('afterbegin',icoSvg('phone',24)); }
   const gun=document.getElementById('tgun'); if(gun){ document.body.appendChild(gun); const fresh=gun.cloneNode(false); gun.replaceWith(fresh); fresh.id='twpn'; fresh.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); t2Wheel(true); }); }
   // radar → big map
   const mini=document.getElementById('mini'); if(mini) mini.addEventListener('pointerdown',e=>{ if(!GAME.started) return; e.preventDefault(); openMap(true); });
@@ -78,10 +78,10 @@ if(GAME.touch){ try{ const c=document.createElement('canvas'); c.width=Math.roun
 { const _cv=cvs; cvs=function(w,h){ if(MAP.reserve&&!MAP.c&&w===MAP.reserve.width&&h===MAP.reserve.height){ const c=MAP.reserve; MAP.reserve=null; c.getContext('2d').clearRect(0,0,w,h); return c; }
     if(MAP.noLabels&&MAP.c&&w===MAP.W&&h===MAP.H){ /* the labels canvas: tiny on phones */ return _cv(1,1); } return _cv(w,h); }; }
 { const _dm=drawMap; drawMap=function(){ _dm(); if(!GAME.touch) return; const c=$('mapc'), g=c.getContext('2d'), t=mapXform(); const dpr=Math.min(2,devicePixelRatio||1); g.textAlign='center'; g.textBaseline='middle';
-    const lab=(txt,x,z,size,col)=>{ const X=t.ox+(x-X0)*t.s, Z=t.oz+(z-Z0)*t.s; if(X<-80||Z<-40||X>t.W+80||Z>t.H+40) return; g.font=`800 ${size*dpr}px Manrope, Arial`; g.lineWidth=4*dpr; g.strokeStyle='rgba(255,255,255,.85)'; g.strokeText(txt,X,Z); g.fillStyle=col; g.fillText(txt,X,Z); };
+    const lab=(txt,x,z,size,col)=>{ const X=t.ox+(x-X0)*t.s, Z=t.oz+(z-Z0)*t.s; if(X<-80||Z<-40||X>t.W+80||Z>t.H+40) return; g.font=`800 ${size*dpr}px Arial`; g.lineWidth=4*dpr; g.strokeStyle='rgba(255,255,255,.85)'; g.strokeText(txt,X,Z); g.fillStyle=col; g.fillText(txt,X,Z); };
     for(const p of D.places) lab(p.n,p.x,p.z,p.n==='Tuhelj'?18:13,'#2a2622');
     for(const [tx,o] of [['Crkva',LANDMARKS.church],['Općina · Pošta',LANDMARKS.townhall],['Vatrogasni dom',LANDMARKS.fire],['Škola',LANDMARKS.school],['Kafić Putniku',LANDMARKS.cafe]]) if(o) lab(tx,o.x,o.z+12,11,'#5a2a1a'); }; }
 /* ---- one rifle: the SMG was the same automatic gun with another name, so the player only has the Puška ---- */
 { const _ow=owned; owned=function(){ return _ow().filter(i=>i!==1); }; const _sw=selectWeapon; selectWeapon=function(i){ _sw(i===1?0:i); }; if(COMBAT.wi===1) COMBAT.wi=0; }
 /* ---- ammo on the weapon button, not a second "SMG 36/40" label on the screen ---- */
-(function(){ const st=document.createElement('style'); st.textContent='body.touch #ammo{display:none!important} body.touch #twpn .am{font:800 11px Manrope,sans-serif;color:#ffd24a;margin-top:1px}'; document.head.appendChild(st); })();
+(function(){ const st=document.createElement('style'); st.textContent='body.touch #ammo{display:none!important} body.touch #twpn .am{font:700 11px Arial;color:#ffd24a;margin-top:1px}'; document.head.appendChild(st); })();

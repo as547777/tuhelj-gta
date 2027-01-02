@@ -207,10 +207,10 @@ function church(cs,scene,b){
           const Hw=worldN(ang,[-rx/rl,-rz/rl]); Tr.quad(f(a[0]-px+ix,a[1]-0.08,a[2]-pz+iz),f(a[0]+px+ix,a[1]-0.08,a[2]+pz+iz),f(c[0]+px2+ix2,c[1]-0.08,c[2]+pz2+iz2),f(c[0]-px2+ix2,c[1]-0.08,c[2]-pz2+iz2),[0,0],[1,0],[1,1],[0,1],RIB,[Hw[0],-0.6,Hw[2]]); } } }
   }
   // stained glass (inside)
-  { const sq=(x,zside,yb2,w,h)=>{ const z=zside*(ri-0.04); const N=worldN(ang,[0,-zside]); const A=f(x-w/2,yb2,z), B=f(x+w/2,yb2,z), C=f(x+w/2,yb2+h,z), D=f(x-w/2,yb2+h,z); Sg.quad(A,B,C,D,[0,0],[1,0],[1,1],[0,1],WHITE,N); };
-    for(const x of [-2.6,1.6,5.8]){ sq(x,-1,y0+3.2,0.95,2.95); sq(x,1,y0+3.2,0.95,2.95); } sq(xc+3.8,-1,y0+2.9,1.25,3.2);
+  { const UW=[[0,0],[1,0],[1,1],[0,1]], uw=k=>UW.map(q=>[(k+.002+q[0]*.996)/4,q[1]]); const sq=(x,zside,yb2,w,h,k=0)=>{ const z=zside*(ri-0.04); const N=worldN(ang,[0,-zside]); const A=f(x-w/2,yb2,z), B=f(x+w/2,yb2,z), C=f(x+w/2,yb2+h,z), D=f(x-w/2,yb2+h,z); Sg.quad(A,B,C,D,...uw(k),WHITE,N); };
+    [-2.6,1.6,5.8].forEach((x,i)=>{ sq(x,-1,y0+3.2,0.95,2.95,(i+1)%4); sq(x,1,y0+3.2,0.95,2.95,(i+3)%4); }); sq(xc+3.8,-1,y0+2.9,1.25,3.2,2);
     for(const [a,c] of [[viA,viB],[viC,viD]]){ const mx=(a[0]+c[0])/2, mz=(a[1]+c[1])/2; const dx=c[0]-a[0], dz=c[1]-a[1], l=Math.hypot(dx,dz); const rx=dx/l, rz=dz/l; const nx=-rz, nz=rx; const w=1.15, h=3.2; const px=mx+nx*0.04, pz=mz+nz*0.04;
-      Sg.quad(f(px-rx*w/2,y0+2.8,pz-rz*w/2),f(px+rx*w/2,y0+2.8,pz+rz*w/2),f(px+rx*w/2,y0+2.8+h,pz+rz*w/2),f(px-rx*w/2,y0+2.8+h,pz-rz*w/2),[0,0],[1,0],[1,1],[0,1],WHITE,worldN(ang,[nx,nz])); } }
+      Sg.quad(f(px-rx*w/2,y0+2.8,pz-rz*w/2),f(px+rx*w/2,y0+2.8,pz+rz*w/2),f(px+rx*w/2,y0+2.8+h,pz+rz*w/2),f(px-rx*w/2,y0+2.8+h,pz-rz*w/2),...uw(a===viA?1:3),WHITE,worldN(ang,[nx,nz])); } }
   // choir loft (west gallery)
   { const lx0=4.8, ly=y0+4.3; churchExtra({cs,f,ang,y0,xc,ri,xin1,lx0,ly}); Iw.box(f,lx0-0.05,lx0+0.2,ly+0.35,ly+1.35,-ri,ri,INNER,0.5); Gd.box(f,lx0-0.08,lx0+0.02,ly+1.1,ly+1.18,-ri,ri,lin('#c9a55a'));
     for(const z of [-2.3,2.3]){ lathe(Iw,frame(...(()=>{ const p=f(lx0+0.3,0,z); return [p[0],p[2]]; })(),ang,0),[[0.34,y0],[0.3,y0+0.4],[0.26,y0+0.5],[0.26,ly-0.3],[0.34,ly]],10,INNER); localCollider(f,ang,lx0+0.02,lx0+0.58,z-0.28,z+0.28,y0-1,ly); }

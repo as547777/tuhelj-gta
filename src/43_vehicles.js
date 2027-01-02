@@ -16,7 +16,7 @@ function vxPlane(g,tex,w,h,x,y,z,ry){ const m=new THREE.Mesh(new THREE.PlaneGeom
 function vxBar(g,x,y,z,len,blueOnly){ const base=vxBox(g,0.32,0.08,len,vxMat(0x2a2c30,0.4,0.5),x,y,z); const L=[]; for(const sd of [-1,1]){ const col=blueOnly||sd<0?0x1f5fff:0xff2a2a; const m=new THREE.Mesh(new THREE.BoxGeometry(0.28,0.12,len*0.44),new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:1.6,transparent:true,opacity:0.9,roughness:0.2})); m.position.set(x,y+0.09,z+sd*len*0.25); g.add(m); L.push(m); } return L; }
 // ---- police: realistic sedan + livery ----
 function makePolice(){ const v=VX.base('sedan','#f4f5f6'); const g=v.group; const L=v.len, W=v.wid, top=v.roofY||1.45;
-  const band=vxTex(1024,128,(c,w,h)=>{ c.clearRect(0,0,w,h); c.fillStyle='#1d3f99'; c.fillRect(0,22,w,62); c.fillStyle='#c9d3e0'; c.fillRect(0,84,w,10); c.fillStyle='#ffffff'; c.font='900 54px Manrope, Arial'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('POLICIJA',w/2,55); });
+  const band=vxTex(1024,128,(c,w,h)=>{ c.clearRect(0,0,w,h); c.fillStyle='#1d3f99'; c.fillRect(0,22,w,62); c.fillStyle='#c9d3e0'; c.fillRect(0,84,w,10); c.fillStyle='#ffffff'; c.font='700 54px Arial'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('POLICIJA',w/2,55); });
   // decals sit on the real body: ray-cast the car's own meshes so nothing hovers above the hood or beside the doors
   g.updateMatrixWorld(true); const body=[]; g.traverse(o=>{ if(o.isMesh) body.push(o); }); const RC=new THREE.Raycaster(), V3=THREE.Vector3;
   const gi=new THREE.Matrix4().copy(g.matrixWorld).invert();
@@ -27,7 +27,7 @@ function makePolice(){ const v=VX.base('sedan','#f4f5f6'); const g=v.group; cons
     for(const sd of [-1,1]){ const zs=[]; for(let i=0;i<=N;i++){ const x=-len/2+len*i/N; zs.push([x,(sideZ(x,by,sd)||W/2)+0.012]); }
       for(let i=0;i<N;i++){ const [x0,z0]=zs[i], [x1,z1]=zs[i+1]; const seg=new THREE.PlaneGeometry(Math.hypot(x1-x0,z1-z0),0.34); const uv=seg.attributes.uv; for(let k=0;k<uv.count;k++){ const u=uv.getX(k); uv.setX(k,sd>0?(i+u)/N:1-(i+1-u)/N); }
         const m=new THREE.Mesh(seg,mat); m.position.set((x0+x1)/2,by,sd*(z0+z1)/2); m.rotation.y=(sd>0?0:Math.PI)+sd*Math.atan2(z1-z0,x1-x0)*-1; g.add(m); } } }
-  const hood=vxTex(512,128,(c,w,h)=>{ c.clearRect(0,0,w,h); c.fillStyle='#1d3f99'; c.font='900 70px Manrope, Arial'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('POLICIJA',w/2,h/2); }); { const p=new THREE.Mesh(new THREE.PlaneGeometry(1.1,0.28),new THREE.MeshStandardMaterial({map:hood,transparent:true,polygonOffset:true,polygonOffsetFactor:-2})); p.rotation.set(-Math.PI/2,0,-Math.PI/2); const hx=L*0.33, y0=surfY(hx-0.45,0), y1=surfY(hx+0.45,0), yc=surfY(hx,0); const hg=new THREE.Group(); hg.position.set(hx,(yc!==null?yc:0.98)+0.015,0); if(y0!==null&&y1!==null) hg.rotation.z=Math.atan2(y1-y0,0.9); hg.add(p); g.add(hg); }
+  const hood=vxTex(512,128,(c,w,h)=>{ c.clearRect(0,0,w,h); c.fillStyle='#1d3f99'; c.font='700 70px Arial'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('POLICIJA',w/2,h/2); }); { const p=new THREE.Mesh(new THREE.PlaneGeometry(1.1,0.28),new THREE.MeshStandardMaterial({map:hood,transparent:true,polygonOffset:true,polygonOffsetFactor:-2})); p.rotation.set(-Math.PI/2,0,-Math.PI/2); const hx=L*0.33, y0=surfY(hx-0.45,0), y1=surfY(hx+0.45,0), yc=surfY(hx,0); const hg=new THREE.Group(); hg.position.set(hx,(yc!==null?yc:0.98)+0.015,0); if(y0!==null&&y1!==null) hg.rotation.z=Math.atan2(y1-y0,0.9); hg.add(p); g.add(hg); }
   { const ry=surfY(-0.2,0); v.lights=vxBar(g,-0.2,(ry!==null?ry:top)+0.03,0,1.2,false); } v.custom=true; v.label='Policija'; return v; }
 // ---- ambulance: high-roof van ----
 function makeAmbulance(){ const g=new THREE.Group(); const WH=vxMat(0xf6f6f2,0.4,0.15), GL=vxMat(0x22313d,0.08,0.3,{transparent:true,opacity:0.85}), DK=vxMat(0x26282b,0.7,0.2), RED=vxMat(0xd3151e,0.45,0.1), YEL=vxMat(0xf1d21b,0.45,0.1);
@@ -41,9 +41,9 @@ function makeAmbulance(){ const g=new THREE.Group(); const WH=vxMat(0xf6f6f2,0.4
   vxBox(g,0.02,1.85,W*0.9,DK,-2.91,1.4,0); vxBox(g,0.03,0.55,W*0.7,GL,-2.92,2.05,0); for(const sd of [-1,1]) vxBox(g,0.05,0.4,0.12,vxMat(0xc81818,0.3,0,{emissive:0x880000,emissiveIntensity:0.3}),-2.92,0.95,sd*0.9);
   // chequered red/yellow band, red stripe, HITNA POMOĆ 194
   const chk=vxTex(1024,128,(c,w,h)=>{ const n=24; for(let i=0;i<n;i++) for(let j=0;j<2;j++){ c.fillStyle=(i+j)%2?'#f1d21b':'#d3151e'; c.fillRect(i*w/n,j*h/2,w/n+1,h/2+1); } });
-  const txt=vxTex(1024,160,(c,w,h)=>{ c.clearRect(0,0,w,h); c.fillStyle='#d3151e'; c.font='900 84px Manrope, Arial'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('HITNA POMOĆ  194',w/2,h/2); });
+  const txt=vxTex(1024,160,(c,w,h)=>{ c.clearRect(0,0,w,h); c.fillStyle='#d3151e'; c.font='700 84px Arial'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('HITNA POMOĆ  194',w/2,h/2); });
   for(const sd of [-1,1]){ vxPlane(g,chk,5.7,0.3,0,1.05,sd*(W/2+0.012),sd>0?0:Math.PI); vxPlane(g,txt,3.4,0.5,-0.9,1.62,sd*(W/2+0.012),sd>0?0:Math.PI); }
-  const bk=vxTex(512,128,(c,w,h)=>{ c.fillStyle='#d3151e'; c.fillRect(0,0,w,h); c.fillStyle='#fff'; c.font='900 70px Manrope, Arial'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('194',w/2,h/2); }); vxPlane(g,bk,0.9,0.22,-2.94,1.75,0,-Math.PI/2);
+  const bk=vxTex(512,128,(c,w,h)=>{ c.fillStyle='#d3151e'; c.fillRect(0,0,w,h); c.fillStyle='#fff'; c.font='700 70px Arial'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('194',w/2,h/2); }); vxPlane(g,bk,0.9,0.22,-2.94,1.75,0,-Math.PI/2);
   const lights=vxBar(g,1.25,2.72,0,1.5,true); for(const sd of [-1,1]){ const m=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.1,0.12),new THREE.MeshStandardMaterial({color:0x1f5fff,emissive:0x1f5fff,emissiveIntensity:1.4})); m.position.set(-2.88,2.65,sd*0.85); g.add(m); }
   const wheels=vxWheels(g,[[1.75,-0.86,true],[1.75,0.86,true],[-1.75,-0.86,false],[-1.75,0.86,false]],0.38,0.24);
   return {group:g,wheels,wb:3.5,track:1.72,len:L,wid:W,r:0.38,paint:null,col:'#f6f6f2',halfL:L/2,roofY:2.7,seatY:0.1,eyeH:1.95,custom:true,lights,label:'Hitna'}; }
@@ -61,7 +61,7 @@ makeFireTruck=function(){ const g=new THREE.Group(); const RED=vxMat(0xc0171a,0.
   for(const sd of [-0.42,0.42]) vxBox(g,4.6,0.06,0.07,AL,-0.7,3.18,sd); for(let x=-2.9;x<1.6;x+=0.38) vxBox(g,0.05,0.05,0.84,AL,x,3.18,0); for(const x of [-2.6,1.2]) vxBox(g,0.08,0.22,0.9,DK,x,3.06,0);
   vxBox(g,0.9,0.35,2.2,RED2,1.2,3.15,0);
   // livery
-  const t=vxTex(1024,160,(c,w,h)=>{ c.clearRect(0,0,w,h); c.fillStyle='#ffffff'; c.font='900 74px Manrope, Arial'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('VATROGASCI',w/2,52); c.font='800 46px Manrope, Arial'; c.fillText('DVD TUHELJ  ·  193',w/2,118); });
+  const t=vxTex(1024,160,(c,w,h)=>{ c.clearRect(0,0,w,h); c.fillStyle='#ffffff'; c.font='700 74px Arial'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('VATROGASCI',w/2,52); c.font='700 46px Arial'; c.fillText('DVD TUHELJ  ·  193',w/2,118); });
   for(const sd of [-1,1]) vxPlane(g,t,2.2,0.34,2.45,1.15,sd*1.24,sd>0?0:Math.PI);
   // beacons
   const blue=new THREE.MeshStandardMaterial({color:0x1f5fff,emissive:0x1f5fff,emissiveIntensity:0.6,roughness:0.2}); const bar=new THREE.Mesh(new THREE.BoxGeometry(0.35,0.16,2.0),blue); bar.position.set(3.2,2.82,0); g.add(bar); for(const sd of [-1,1]){ const b=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.1,0.18,10),blue); b.position.set(-3.0,3.0,sd*1.0); g.add(b); }
@@ -82,7 +82,7 @@ makeHeli=function(){ const g=new THREE.Group(); const RED=vxMat(0xc8161d,0.3,0.3
     for(const x of [-0.65,0.75]){ const st=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,0.95,6),DK); st.position.set(x,0.5,sd*0.78); st.rotation.x=sd*0.35; g.add(st); } }
   const rot=new THREE.Group(); rot.position.set(-0.35,2.95,0); const hub=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.28,0.25,12),DK); rot.add(hub); for(let k=0;k<4;k++){ const b=new THREE.Mesh(new THREE.BoxGeometry(4.9,0.04,0.28),DK); b.position.x=2.45; const arm=new THREE.Group(); arm.rotation.y=k*Math.PI/2; arm.add(b); rot.add(arm); } g.add(rot);
   const mast=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.12,0.3,10),DK); mast.position.set(-0.35,2.8,0); g.add(mast);
-  const reg=vxTex(256,64,(c,w,h)=>{ c.clearRect(0,0,w,h); c.fillStyle='#fff'; c.font='900 44px Manrope, Arial'; c.textAlign='center'; c.fillText('9A-TUH',128,48); }); for(const sd of [-1,1]) vxPlane(g,reg,1.3,0.33,-2.6,1.95,sd*0.36,sd>0?0:Math.PI);
+  const reg=vxTex(256,64,(c,w,h)=>{ c.clearRect(0,0,w,h); c.fillStyle='#fff'; c.font='700 44px Arial'; c.textAlign='center'; c.fillText('9A-TUH',128,48); }); for(const sd of [-1,1]) vxPlane(g,reg,1.3,0.33,-2.6,1.95,sd*0.36,sd>0?0:Math.PI);
   return {g,rot,tr,st:{x:0,y:0,z:0,yaw:0,vx:0,vy:0,vz:0,pitch:0,roll:0,spin:0}}; };
 // hook into the car factory: police/ambulance kinds get the detailed vehicles
 VX.base=makeCarGroup;

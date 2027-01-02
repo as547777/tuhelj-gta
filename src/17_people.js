@@ -17,14 +17,14 @@ function npcTick(dt){ if(!NPCS.length) spawnNPCs(); for(const N of NPCS){ N.t+=d
     else { A.armR.rotation.x=-0.75+Math.max(0,Math.sin(N.t*0.7))*-0.6; A.seatT=GAME.time; } } }
 /* ---- people inside cars: driver and passengers visible, seat by seat ---- */
 function seatZ(v,z){ return v.seatP?(z<0?0:v.seatP):z*(v.seatK||1); } // a tractor has its driver in the middle
-const SEATS_CAR=[[-0.28,-0.38],[-0.28,0.38],[-1.08,-0.4],[-1.08,0.4],[-1.08,0]], SEATS_TRUCK=[[2.75,-0.55],[2.75,0.55],[2.0,-0.55],[2.0,0.55],[2.0,0],[1.4,0]];
+const SEATS_CAR=[[-0.28,-0.38],[-0.28,0.38],[-1.08,-0.4],[-1.08,0.4],[-1.08,0]], SEATS_TRUCK=[[2.66,-0.55],[2.66,0.55],[1.60,-0.7],[1.60,0.7],[1.60,0],[1.4,0]];
 function carOccupants(v){ if(!v) return {driver:null,pas:[]}; const me=NET.myId||'me'; let driver=null; if(PLAYER.driving===v) driver=me; else if(v.remote) driver=v.remote; const pas=[]; if(PLAYER.riding===v) pas.push(me); for(const R of NET.remotes.values()) if(R.pa===v.idx&&R.id!==driver) pas.push(R.id); pas.sort(); return {driver,pas}; }
 function mySeat(v){ const o=carOccupants(v); const me=NET.myId||'me'; if(o.driver===me) return 0; const i=o.pas.indexOf(me); return i<0?1:i+1; }
 function occupantTick(){ const me=NET.myId||'me'; const used=new Set();
   for(const v of DRIVE){ if(v.bike) continue; const o=carOccupants(v); if(v.formula&&v.helmet&&!o.driver) v.helmet.visible=false; if(!o.driver&&!o.pas.length) continue; const S=v.truck?SEATS_TRUCK:SEATS_CAR; const ids=[o.driver].concat(o.pas);
     if(v.formula){ if(v.helmet) v.helmet.visible=!!o.driver&&!(o.driver===me&&CARCAM.first); const id=o.driver; if(id&&id!==me){ const R=NET.remotes.get(id); if(R&&R.av){ R.av.group.visible=false; } } if(id===me&&ME_AV) ME_AV.group.visible=false; continue; }
     ids.forEach((id,k)=>{ if(!id||k>=S.length) return; let A=null; if(id===me){ if(!ME_AV){ ME_AV=makeAvatar(NET.name||'Ti',NET.color||'#e8412c'); GAME.scene.add(ME_AV.group); } A=ME_AV; } else { const R=NET.remotes.get(id); A=R&&R.av; } if(!A) return; used.add(A);
-      const p=new THREE.Vector3(S[k][0]+(v.seatX||0),v.truck?0.95:(v.seatY!==undefined?v.seatY:-0.33),seatZ(v,S[k][1])); v.group.updateMatrixWorld(); v.group.localToWorld(p); A.group.position.copy(p); A.legCar=A.seatT=GAME.time; A.group.rotation.set(0,v.st.yaw,0); A.legL.rotation.x=A.legR.rotation.x=-1.45; const drv=k===0; A.armL.rotation.x=A.armR.rotation.x=drv?-1.25:-0.6;
+      const p=new THREE.Vector3(S[k][0]+(v.seatX||0),v.truck?0.54:(v.seatY!==undefined?v.seatY:-0.33),seatZ(v,S[k][1])); v.group.updateMatrixWorld(); v.group.localToWorld(p); A.group.position.copy(p); A.legCar=A.seatT=GAME.time; A.group.rotation.set(0,v.st.yaw,0); A.legL.rotation.x=A.legR.rotation.x=-1.45; const drv=k===0; A.armL.rotation.x=A.armR.rotation.x=drv?-1.25:-0.6;
       const hideSelf=(id===me&&CARCAM.first); A.group.visible=!hideSelf; for(const bp of A.body) bp.visible=true; if(A.sprite) A.sprite.visible=id!==me; }); }
   if(ME_AV&&!used.has(ME_AV)) ME_AV.group.visible=false;
   for(const v of DRIVE) if(v.interior&&v.handsG) v.handsG.visible=(PLAYER.driving===v); }

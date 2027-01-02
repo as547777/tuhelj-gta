@@ -82,7 +82,7 @@ function pubInterior(cs,scene,o){
     { const Wn=cs.get('win',cx,cz); segDecal(Wn,f,ang,3.6,4.0-th,3.6,-5.25,8.35,y0-0.02,'door_wood',0.025); } }
   // floor (grey tiles laid diagonally) + walkable zones
   { const fp=insetPoly(o.roofP,th); floorPoly(Fl,f,fp,y0+0.005,lin('#c9ccd0'),1.2,Math.PI/4); Fl.box(f,3.75,6.05,y0-0.05,y0+0.005,3.7,4.3,lin('#c9ccd0'),0.8,4);
-    addFloor(f,ang,3.6,10.4,-15.6,2.0,y0); addFloor(f,ang,3.6,8.4,2.0,4.3,y0); addFloor(f,ang,8.4,9.4,2.0,3.0,y0); }
+    addFloor(f,ang,3.6,10.4,-7.8,2.0,y0); addFloor(f,ang,3.6,8.4,2.0,4.3,y0); addFloor(f,ang,8.4,9.4,2.0,3.0,y0); }
   // wooden ceiling (tongue & groove) following the real hipped roof, with exposed trusses
   { const CE=hipCeiling(Pn,f,ang,o.roofP,ea,30,0.34,lin('#ffffff'),th); const BEAM2=lin('#9a5a2c'); const W3=(x,y,z)=>f(x,y,z);
     const yt=ea-0.1, xr=7.0, zr0=-2.6, zr1=0.6, yr=ea+3.4*Math.tan(30*Math.PI/180)-0.42;
@@ -105,7 +105,7 @@ function pubInterior(cs,scene,o){
   // plaster pier where the house wall meets the long room: hides the outer corner trim and closes the gap (seen from inside)
   G.box(f,3.55,4.0,y0-0.02,ea,-5.75,-4.85,lin('#f2f2ef')); localCollider(f,ang,3.55,4.0,-5.75,-4.85,y0-1,ea);
   // round black tables with rattan bases and mesh chairs with wooden armrests; beer bucket
-  { const tables=[[5.7,1.0],[8.7,1.3],[5.6,-1.6],[8.7,-1.4],[5.6,-4.0],[8.6,-3.9],[5.6,-6.6],[8.6,-6.8],[5.6,-9.2],[8.6,-9.4],[5.6,-11.8],[8.6,-12.0],[5.6,-14.3],[8.6,-14.4]]; /* tables all the way to the end of the long room */
+  { const tables=[[5.7,1.0],[8.7,1.3],[5.6,-1.6],[8.7,-1.4],[5.6,-4.0],[8.6,-3.9],[5.6,-6.6],[8.6,-6.8]]; /* tables all the way to the end of the long room */
     tables.forEach(([x,z],i)=>{ const y=y0; const tf=frame(...(()=>{ const p=f(x,0,z); return [p[0],p[2]]; })(),ang,y);
       lathe(Cl,tf,[[0.32,0],[0.2,0.18],[0.13,0.4],[0.2,0.62],[0.42,0.7],[0,0.7]],14,lin('#3a2f26')); lathe(Cl,tf,[[0.47,0.7],[0.49,0.72],[0.47,0.74],[0,0.74]],20,lin('#2e251e')); lathe(BG,tf,[[0.455,0.745],[0.455,0.76],[0,0.762]],24,WHITE);
       const n=4; for(let k=0;k<n;k++){ const a=k/n*TAU+0.4+i*0.3; const px=x+Math.cos(a)*0.8, pz=z+Math.sin(a)*0.8; const p=f(px,0,pz); chairAt(Mt,Cl,Wd,p[0],p[2],y,ang+Math.atan2(-Math.cos(a),Math.sin(a))); }
@@ -176,4 +176,4 @@ function pubInterior(cs,scene,o){
 }
 
 function quizTex(){ const c=cvs(1024,640), g=c.getContext('2d'); const gr=g.createLinearGradient(0,0,0,640); gr.addColorStop(0,'#eef1f4'); gr.addColorStop(1,'#d9dee4'); g.fillStyle=gr; g.fillRect(0,0,1024,640);
-  g.fillStyle='#6d7b8c'; g.font='700 64px Manrope, Arial'; g.textAlign='left'; g.fillText('PUB QUIZ »PUTNIKU«',80,250); g.font='500 40px Manrope, Arial'; g.fillStyle='#8a97a6'; g.fillText('SUBOTA, 20:00',80,320); g.fillStyle='#7d8ea3'; g.fillRect(80,350,300,4); return mkTex(c,{repeat:false}); }
+  g.fillStyle='#6d7b8c'; g.font='700 64px Arial'; g.textAlign='left'; g.fillText('PUB QUIZ »PUTNIKU«',80,250); g.font='500 40px Arial'; g.fillStyle='#8a97a6'; g.fillText('SUBOTA, 20:00',80,320); g.fillStyle='#7d8ea3'; g.fillRect(80,350,300,4); return mkTex(c,{repeat:false}); }

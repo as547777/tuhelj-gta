@@ -86,7 +86,7 @@ function logTex(){ const S=512, c=cvs(S,S), g=c.getContext('2d'); g.fillStyle='#
     g.strokeStyle='rgba(90,60,35,0.6)'; g.lineWidth=1; for(let k=1;k<3;k++){ g.beginPath(); g.arc(cx,cy,r*k/3,0,TAU); g.stroke(); } g.strokeStyle='rgba(60,40,25,0.9)'; g.lineWidth=2.5; g.beginPath(); g.arc(cx,cy,r,0,TAU); g.stroke(); }
   return mkTex(c); }
 function arrowSignTex(txt){ const c=cvs(512,128), g=c.getContext('2d'); g.clearRect(0,0,512,128); g.fillStyle='#f2c22e'; g.strokeStyle='#2b2b2b'; g.lineWidth=5; g.beginPath(); g.moveTo(6,8); g.lineTo(440,8); g.lineTo(504,64); g.lineTo(440,120); g.lineTo(6,120); g.closePath(); g.fill(); g.stroke();
-  g.fillStyle='#262626'; g.font='800 78px "Arial Narrow", Arial, sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(txt,225,68); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
+  g.fillStyle='#262626'; g.font='700 78px "Arial Narrow", Arial, sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(txt,225,68); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
 function photoPubYard(cs,scene){ const cafeB=BLD.find(b=>b.k==='cafe'); if(!cafeB) return;
   const [cx,cz,ang]=cafeB.rect; const f=frame(cx,cz,ang); const L2=(x,z)=>{ const p=f(x,0,z); return [p[0],p[2]]; };
   const rd=ROADS.find(r=>r.t==='secondary'&&r.P.some(q=>Math.hypot(q[0]+245.9,q[1]+82.5)<6)); if(!rd) return; const RPs=smoothCorners(rd.P,8,2);
@@ -99,8 +99,8 @@ function photoPubYard(cs,scene){ const cafeB=BLD.find(b=>b.k==='cafe'); if(!cafe
     for(let k=0;k<n;k++){ const t0=k*L/n, t1=(k+1)*L/n; const mx=a[0]+dx*(t0+t1)/2/L, mz=a[1]+dz*(t0+t1)/2/L; const y=getHeight(mx,mz); const ff=frame(mx,mz,an,y); const hl=(t1-t0)/2;
       Mt.box(ff,-hl,-hl+0.06,0,h,-0.03,0.03,GRN); Mt.box(ff,-hl,hl,h-0.04,h,-0.02,0.02,GRN); Mt.box(ff,-hl,hl,0.05,0.09,-0.02,0.02,GRN); for(let x=-hl+0.1;x<hl;x+=0.1) Mt.box(ff,x-0.006,x+0.006,0.07,h-0.02,-0.006,0.006,GRN); addCollider(mx,mz,an,t1-t0,0.15,y-1,y+h); } };
   // the yard takes the whole free plot behind the pub (photo "38 Tuhelj": a long drive from the gate, the little house far back)
-  /* yard as on the aerial photo: the north wall runs along the long barn, the fence down the east side */ const NWc=L2(-10.5,4.25), R0=onWall(NWc), R1=onWall([-243,-69.6]), BW=[-208.3,-69.6], BE=[-208.3,-55], RE=L2(10.4,-15.6);
-  paveArea(scene,[NWc,R0,R1,BW,BE,RE,L2(3.6,-15.6),L2(3.6,-5.25),L2(-10.5,-5.25)],'asphalt',{tile:4,roads:false});
+  /* yard as on the aerial photo: the north wall runs along the long barn, the fence down the east side */ const NWc=L2(-10.5,4.25), R0=onWall(NWc), R1=onWall([-243,-69.6]), BW=[-204.6,-69.8], BE=[-204.6,-57], RE=L2(10.4,-7.8);
+  paveArea(scene,[NWc,R0,R1,BW,BE,RE,L2(3.6,-7.8),L2(3.6,-5.25),L2(-10.5,-5.25)],'asphalt',{tile:4,roads:false});
   NOHEDGE.push([...L2(-11,-15),26]);
   const LR=Math.hypot(R1[0]-R0[0],R1[1]-R0[1]); const gt=[1.2,5.0]; if(Math.hypot(R0[0]-NWc[0],R0[1]-NWc[1])>0.3) wall(NWc,R0,1.75); wall(R0,R1,1.75,[gt]); wall(R1,BW,1.75); fence(BW,BE,1.6); fence(BE,RE,1.6);
   { const an=Math.atan2(R1[1]-R0[1],R1[0]-R0[0]); const P=(t)=>[R0[0]+(R1[0]-R0[0])*t/LR,R0[1]+(R1[1]-R0[1])*t/LR];
@@ -109,7 +109,7 @@ function photoPubYard(cs,scene){ const cafeB=BLD.find(b=>b.k==='cafe'); if(!cafe
     for(const t of [7.5,9.0]){ const [x,z]=P(t); const y=getHeight(x,z); const tf=frame(x,z,an,y); Wd.box(tf,-0.45,0.45,0,0.38,-0.75,-0.4,lin('#c46a45')); if(NAT.ok) for(let k=0;k<7;k++){ const q=tf(-0.38+k*0.127,0,-0.58); plantAster(q[0],y+0.32,q[2],0.46,k*17+Math.round(t*3),new THREE.Color(0.8,0.78,1.25)); } else for(let k=0;k<4;k++) lathe(cs.get('hedge',x,z),frame(...(()=>{ const q=tf(-0.3+k*0.2,0,-0.58); return [q[0],q[2]]; })(),k,y+0.36),[[0.12,0],[0.09,0.22],[0,0.3]],6,lin(k%2?'#7a9a5a':'#9a7ac0')); }
     { const [x,z]=P(8.25); const y=getHeight(x,z); const bq=frame(x,z,an,y)(0,0,-0.65); wheelieBin(cs,bq[0],bq[2],an+Math.PI,y,'#2470cf'); } }
   // firewood in front of the little house at the back of the drive
-  { const p=[-211.2,-63.5], ang=Math.PI/2; const y=getHeight(p[0],p[1]); const lm=new THREE.MeshStandardMaterial({map:logTex(),roughness:0.95}); lm.map.repeat.set(4,1); const box=new THREE.Mesh(new THREE.BoxGeometry(5.2,1.25,0.9),lm); box.position.set(p[0],y+0.6,p[1]); box.rotation.y=-ang; box.castShadow=true; box.receiveShadow=true; scene.add(box); addCollider(p[0],p[1],ang,5.3,0.95,y-1,y+1.3); }
+  { const p=[-211.3,-60.5], ang=0; const y=getHeight(p[0],p[1]); const lm=new THREE.MeshStandardMaterial({map:logTex(),roughness:0.95}); lm.map.repeat.set(4,1); const box=new THREE.Mesh(new THREE.BoxGeometry(5.2,1.25,0.9),lm); box.position.set(p[0],y+0.6,p[1]); box.rotation.y=-ang; box.castShadow=true; box.receiveShadow=true; scene.add(box); addCollider(p[0],p[1],ang,5.3,0.95,y-1,y+1.3); }
   // Desinić / Zagreb signpost on the house corner
   { const q=onWall(L2(-9.6,4.25)); const sx=q[0], sz=q[1]; const y=getHeight(sx,sz); const look=-Math.PI/2+0.25; Mt.cyl(frame(sx,sz,0,y),0.04,0.04,0,3.2,8,lin('#9ba0a4'),1,false); addCollider(sx,sz,0,0.15,0.15,y-1,y+3);
     const plate=(tex,w,h,yy,o)=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:tex,transparent:true,alphaTest:0.3,side:THREE.DoubleSide,roughness:0.6})); m.position.set(sx+Math.cos(look)*o,y+yy,sz-Math.sin(look)*o); m.rotation.y=look; scene.add(m); };

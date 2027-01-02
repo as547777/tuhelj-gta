@@ -401,3 +401,11 @@ Istraživanje sličnih igara, mjerenja i plan dalje: `ISTRAZIVANJE.md`.
 - `92_kor.js`: stube crkve (`churchSteps`), zavojite stube i kor (`churchExtra`). `addHigh` su podovi iznad drugih podova: vrijede samo za igrača koji je već na toj visini. Obični `addFloor` uvijek uzima najviši pod, pa ga ne koristiti za katove.
 - Garaža u Pristavi stoji na najvišem kutu terena (prije na najnižem, pa je bila u zemlji).
 - Obrisi su s državnog ortofota 2024.; fotografije su samo gledane.
+
+## Ulazak u auto, željezara, Brtija, gumb za greške (2. 1. 2027., druga runda)
+- `93_pokret.js`: hod bez njihanja (`GAIT` oko `bodyLate`), ulazak i izlazak po koracima (`entKeys`, `entPose`): kuk, stopala i ruke idu po zadanim točkama, kraj je ista poza kao u vožnji. Vatrogasni kamion ima izrezana vrata (`truckDoor`). Dok je otvoren razgovor iz priče, E prvo zatvara njega pa tek onda vodi van iz auta.
+- `94_zeljezara.js`: željezara prije vrtića s halom i dvorištem (`hardware`, `hardwareHall`, `hardwareYard`), okolica farofa (stabla, oranica, bez staje koje nema), dulja kuća iza Brtije. Obrisi su s ortofota 2024.; pročelje željezare i natpis su pretpostavka dok ne stigne fotografija.
+- Terasa Brtije je kraća (dogradnja do z = -7,8 umjesto -15,6): `06c`, `06d`, `33`.
+- `95_javi.js`: "Javi grešku" (tipka J ili izbornik): označi se mjesto, upiše tekst i dobije slika s koordinatama. Igra ništa ne šalje. Slika javlja `mjesto x, z`, najbližu zgradu i položaj igrača.
+- Slova: Manrope je maknut, natpisi i sučelje su Arial/Helvetica; emoji su maknuti iz poruka i gumba (`NOEMO`, `ICO`).
+- `96_crkva2.js`: četiri različita vitraja (`stainTex`, atlas 4 u redu), 14 naslikanih postaja (`stationTex`), konzole pod rebrima, okviri prozora, sitnice.

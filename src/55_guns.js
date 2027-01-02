@@ -24,6 +24,6 @@ function gunRow(txt,price,fn,dim){ const b=document.createElement('button'); b.c
     const h=document.createElement('div'); h.className='gunhead'; h.textContent='🎯  LOVAČKI PULT'; list.appendChild(h);
     for(const G of GUNSHOP){ const W=WEAPONS[G.w]; if(!ARMORY.has(G.w)) list.appendChild(gunRow('🔫  '+G.lab+'  (+'+(W.mag*2)+' metaka)',G.gun,()=>{ armUnlock(G.w); UI.toast('Kupio si: '+G.lab); }));
       else list.appendChild(gunRow('📦  Meci — '+G.lab+'  ×'+G.box+'   (imaš '+ammoRes(G.w)+')',G.ammo,()=>{ ammoAdd(G.w,G.box); UI.toast('+'+G.box+' metaka za: '+G.lab); })); } }; }
-(function(){ const st=document.createElement('style'); st.textContent='#shoplist .gunhead{margin:14px 0 6px;padding:6px 10px;font:800 13px Manrope,sans-serif;letter-spacing:.18em;color:#ffd24a;border-top:1px solid rgba(255,255,255,.18)}'; document.head.appendChild(st); })();
+(function(){ const st=document.createElement('style'); st.textContent='#shoplist .gunhead{margin:14px 0 6px;padding:6px 10px;font:700 13px Arial;letter-spacing:.18em;color:#ffd24a;border-top:1px solid rgba(255,255,255,.18)}'; document.head.appendChild(st); })();
 // the weapon button and the desktop ammo line show magazine / reserve
 { const _uc=updateCombatHUD; updateCombatHUD=function(){ _uc(); const C=COMBAT, am=document.getElementById('ammo'); if(am&&C.armed&&C.reload<=0) am.textContent=WEAPONS[C.wi].n+'  '+C.mags[C.wi]+' / '+ammoRes(C.wi); }; }

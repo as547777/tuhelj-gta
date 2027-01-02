@@ -61,7 +61,7 @@ function townhall(cs,scene,b){
   addCollider(ap[0],ap[2],ang,5,5,ay0-2,ay0+5);
   LANDMARKS.townhall={x:wallPoint(f,si,0,9)[0],z:wallPoint(f,si,0,9)[2],look:[cx,cz]};
 }
-function postTex(){ const c=cvs(256,256), g=c.getContext('2d'); g.fillStyle='#ffd21a'; g.beginPath(); g.arc(128,128,124,0,TAU); g.fill(); g.strokeStyle='#1a3f8f'; g.lineWidth=18; g.beginPath(); g.arc(128,128,70,Math.PI*0.2,Math.PI*1.2); g.stroke(); g.fillStyle='#1a3f8f'; g.font='900 64px Manrope, Arial'; g.textAlign='center'; g.fillText('HP',128,150); return mkTex(c,{repeat:false}); }
+function postTex(){ const c=cvs(256,256), g=c.getContext('2d'); g.fillStyle='#ffd21a'; g.beginPath(); g.arc(128,128,124,0,TAU); g.fill(); g.strokeStyle='#1a3f8f'; g.lineWidth=18; g.beginPath(); g.arc(128,128,70,Math.PI*0.2,Math.PI*1.2); g.stroke(); g.fillStyle='#1a3f8f'; g.font='700 64px Arial'; g.textAlign='center'; g.fillText('HP',128,150); return mkTex(c,{repeat:false}); }
 /* ---------- hand-placed centre buildings ---------- */
 function centreBuilding(cs,scene,b){
   const st=b.st||b.k; if(st==='cafe'){ cafe(cs,scene,b); return; } if(st==='kinder') return; if(st==='pristava82'){ pristavaHouse(cs,scene,b); return; } /* built with the school (38_school.js) */ const s=styleFor(b);
@@ -122,7 +122,7 @@ function ultraExtras(cs,scene,b,f,ang,hl,hw,y0,e,fsi){ const [cx,cz]=b.rect; con
     for(const a of [0.4,2.0,3.6,5.2]){ const q=uf(Math.cos(a)*0.75,0,Math.sin(a)*0.75); const chf=frame(q[0],q[2],-a,y); Mt.box(chf,-0.2,0.2,0.44,0.48,-0.2,0.2,lin('#e8e6df')); Mt.box(chf,0.17,0.21,0.44,0.86,-0.2,0.2,lin('#e8e6df')); } } }
 function posterTex(){ const c=cvs(1024,384), g=c.getContext('2d'); const gr=g.createLinearGradient(0,0,1024,384); gr.addColorStop(0,'#f6d34a'); gr.addColorStop(1,'#f39a2b'); g.fillStyle=gr; g.fillRect(0,0,1024,384);
   for(let i=0;i<26;i++){ g.fillStyle=pick(['#d62828','#3a9d23','#f77f00','#7b2cbf','#e63946','#90be6d']); g.beginPath(); g.arc(560+rnd(0,440),rnd(60,340),rnd(22,46),0,TAU); g.fill(); }
-  g.fillStyle='#ffffff'; g.font='800 78px Manrope, Arial'; g.fillText('Svježe',40,150); g.fillText('svaki dan',40,245); g.font='600 34px Manrope, Arial'; g.fillText('voće · povrće · kruh',44,320); return mkTex(c,{repeat:false}); }
+  g.fillStyle='#ffffff'; g.font='700 78px Arial'; g.fillText('Svježe',40,150); g.fillText('svaki dan',40,245); g.font='600 34px Arial'; g.fillText('voće · povrće · kruh',44,320); return mkTex(c,{repeat:false}); }
 /* ---------- Kapela sv. Josipa ---------- */
 function chapel(cs,scene,b){
   let [cx,cz,ang,L,W]=b.rect; if(Math.cos(ang)<0) ang+=Math.PI; // +x east (apse)

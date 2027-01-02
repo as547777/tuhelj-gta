@@ -9,9 +9,9 @@ const PROD=[ // [name, bg, fg, kind]
 let PROD_MAT=null;
 function prodAtlas(){ if(PROD_MAT) return PROD_MAT; const S=1024, c=cvs(S,S), g=c.getContext('2d'); const n=4, w=S/n;
   PROD.forEach(([nm,bg,fg,k],i)=>{ const x=(i%n)*w, y=Math.floor(i/n)*w; g.fillStyle=bg; g.fillRect(x,y,w,w); const gr=g.createLinearGradient(x,y,x+w,y); gr.addColorStop(0,'rgba(0,0,0,0.18)'); gr.addColorStop(0.3,'rgba(255,255,255,0.12)'); gr.addColorStop(1,'rgba(0,0,0,0.2)'); g.fillStyle=gr; g.fillRect(x,y,w,w);
-    g.fillStyle=fg; g.beginPath(); g.ellipse(x+w/2,y+w*0.42,w*0.36,w*0.2,0,0,TAU); g.globalAlpha=0.25; g.fill(); g.globalAlpha=1; g.font='900 '+Math.round(w*(nm.length>8?0.13:0.17))+'px Manrope, Arial'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(nm,x+w/2,y+w*0.42);
-    g.fillStyle=fg; g.fillRect(x+w*0.12,y+w*0.66,w*0.76,w*0.05); g.font='700 '+Math.round(w*0.08)+'px Manrope, Arial'; g.fillText(['1 L','500 g','250 g','1 kg','400 g','150 g','100 g','1 L','0,5 L','1,5 L','0,33 L','300 g','1 L','1 kg','10 kom','2 kg'][i],x+w/2,y+w*0.82);
-    g.fillStyle='rgba(255,255,255,0.85)'; g.fillRect(x+w*0.7,y+w*0.06,w*0.24,w*0.12); g.fillStyle='#d32f2f'; g.font='800 '+Math.round(w*0.07)+'px Manrope'; g.fillText((1+i%5)+',99',x+w*0.82,y+w*0.125); });
+    g.fillStyle=fg; g.beginPath(); g.ellipse(x+w/2,y+w*0.42,w*0.36,w*0.2,0,0,TAU); g.globalAlpha=0.25; g.fill(); g.globalAlpha=1; g.font='700 '+Math.round(w*(nm.length>8?0.13:0.17))+'px Arial'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(nm,x+w/2,y+w*0.42);
+    g.fillStyle=fg; g.fillRect(x+w*0.12,y+w*0.66,w*0.76,w*0.05); g.font='700 '+Math.round(w*0.08)+'px Arial'; g.fillText(['1 L','500 g','250 g','1 kg','400 g','150 g','100 g','1 L','0,5 L','1,5 L','0,33 L','300 g','1 L','1 kg','10 kom','2 kg'][i],x+w/2,y+w*0.82);
+    g.fillStyle='rgba(255,255,255,0.85)'; g.fillRect(x+w*0.7,y+w*0.06,w*0.24,w*0.12); g.fillStyle='#d32f2f'; g.font='700 '+Math.round(w*0.07)+'px Arial'; g.fillText((1+i%5)+',99',x+w*0.82,y+w*0.125); });
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=ANISO; PROD_MAT=new THREE.MeshStandardMaterial({map:t,roughness:0.55,metalness:0.02}); return PROD_MAT; }
 // shelf with packaged goods (replaces the coloured blocks)
 intShelf=function(cs,x,z,y,sx,sz,len,rot,seed){ const Mt=cs.get('metal',x,z); const sf=frame(x+sx,z+sz,rot,0);

@@ -11,7 +11,7 @@ function setQuality(q){ GAME.q=q; const r=GAME.renderer; r.setPixelRatio(q===0?(
 async function main(){
   setTimeout(()=>{ try{ startModelPacks(); if(typeof loadRealCars==='function') loadRealCars(); }catch(e){ console.warn('modeli',e); } },0);
   const step=async(f,l)=>{ UI.progress(f,l); await yieldFrame(); await yieldFrame(); };
-  try{ await Promise.race([Promise.all([document.fonts.load('800 64px Manrope'),document.fonts.load('600 32px Manrope'),document.fonts.load('400 64px "Instrument Serif"')]),new Promise(r=>setTimeout(r,2500))]); }catch(e){}
+  try{ await Promise.race([Promise.all([document.fonts.load('700 64px Arial'),document.fonts.load('600 32px Arial'),document.fonts.load('400 64px "Instrument Serif"')]),new Promise(r=>setTimeout(r,2500))]); }catch(e){}
   if(GAME.touch) document.body.classList.add('touch');
   GAME.ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false}); document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});

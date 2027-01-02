@@ -51,11 +51,11 @@ const KICKW=[1,0.7,2.4,2.6,1.3,2.2];
 /* ---- driving ---- */
 const DRH={v:null,L:null,R:null};
 function wheelPt(sp,a,out){ const c=Math.cos(a)*sp.R, s=Math.sin(a)*sp.R; return out.set(sp.x-Math.sin(sp.tilt)*c,sp.y+Math.cos(sp.tilt)*c,sp.z+s); }
-function driveBody(){ const v=PLAYER.driving, A=ME_AV; if(!v||v.bike||v.formula||(v.tractor&&!v.SW)||!A||!A.real||!A.real.m.visible||!A.group.visible) return; const R=A.real, B=bdBones(R), HR=handRig(R); if(HR.none) return; const fp=CARCAM.first, sp=wheelSpot(v), dt=Math.min(TPS.dt||0.016,0.05), st=v.st; if(!TPS.dt) TPS.dt=0.016; if(!fp&&v.seatX){ sp.x+=v.wheelDX; sp.y+=v.wheelDY||0; sp.z=-0.31; } /* the real car's own steering wheel */
+function driveBody(){ const v=PLAYER.driving, A=ME_AV; if(!v||v.bike||v.formula||(v.tractor&&!v.SW)||!A||!A.real||!A.real.m.visible||!A.group.visible) return; const R=A.real, B=bdBones(R), HR=handRig(R); if(HR.none) return; const fp=CARCAM.first, sp=wheelSpot(v), dt=Math.min(TPS.dt||0.016,0.05), st=v.st; if(!TPS.dt) TPS.dt=0.016; if(!fp&&v.seatX){ sp.x+=v.wheelDX; sp.y+=v.wheelDY||0; sp.z=-0.31; } else if(!fp&&v.truck){ sp.x=3.10; sp.y=1.86; sp.z=-0.55; } /* the real car's own steering wheel */
   A.group.updateMatrixWorld(true); v.group.updateMatrixWorld(true);
   if(fp){ // eyes of the body where the camera is, head itself hidden
     const cam=GAME.camera, e=HR.head?HR.head.re.getWorldPosition(_bv).clone():B.hd.getWorldPosition(_bv).clone(); const f=new THREE.Vector3(-Math.sin(st.yaw),0,-Math.cos(st.yaw)), r=new THREE.Vector3(-f.z,0,f.x); const d=cam.position.clone().addScaledVector(f,0.20).addScaledVector(r,0.032).sub(e); d.y-=0.05; A.group.position.add(d); B.hd.scale.setScalar(0.001); A.group.updateMatrixWorld(true); BD.noHead=B.hd; }
-  else { if(v.real) carLegs(R); else A.group.position.add(new THREE.Vector3(-Math.sin(st.yaw)*0.15,0,-Math.cos(st.yaw)*0.15)); A.group.updateMatrixWorld(true); }
+  else { if(v.real||v.truck) carLegs(R); else A.group.position.add(new THREE.Vector3(-Math.sin(st.yaw)*0.15,0,-Math.cos(st.yaw)*0.15)); A.group.updateMatrixWorld(true); }
   const th=-st.steer*4.5, home={L:-1.12,R:1.12}; if(DRH.v!==v){ DRH.v=v; for(const k of ['L','R']) DRH[k]={a:home[k]-th,t:1,w0:home[k],w1:home[k]}; }
   for(const k of ['L','R']){ const H=DRH[k], O=DRH[k==='L'?'R':'L']; if(H.t>=1){ const o=H.a+th-home[k]; if(Math.abs(o)>0.92&&O.t>=1){ H.t=0; H.w0=H.a+th; H.w1=home[k]-Math.sign(o)*0.55; } else if(Math.abs(o)>0.12&&Math.abs(th)<0.05&&O.t>=1&&Math.abs(o)<0.92&&Math.abs(st.v||0)>=0){ H.t=0; H.w0=H.a+th; H.w1=home[k]; } } else { H.t=Math.min(1,H.t+dt/0.26); if(H.t>=1) H.a=H.w1-th; } }
   const wq=v.group.getWorldQuaternion(new THREE.Quaternion()), nD=new THREE.Vector3(-Math.cos(sp.tilt),-Math.sin(sp.tilt),0); // toward the driver

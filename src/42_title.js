@@ -15,11 +15,11 @@
 #tt .logo{position:absolute;left:5vw;bottom:13vh;z-index:4;line-height:.82;transform:rotate(-3deg);transform-origin:left bottom}
 #tt .logo b{display:block;font-size:min(19vw,190px);letter-spacing:.01em;color:#fff;-webkit-text-stroke:5px #0a0a0a;paint-order:stroke fill;text-shadow:7px 7px 0 #0a0a0a}
 #tt .logo i{display:inline-block;font-style:normal;margin-top:10px;background:#0a0a0a;color:#ffd24a;font-size:min(5vw,40px);padding:6px 16px 4px;letter-spacing:.12em}
-#tt .load{position:absolute;right:4vw;bottom:calc(9vh + 18px);z-index:4;display:flex;align-items:center;gap:12px;font:800 15px Manrope,sans-serif;letter-spacing:.16em;text-shadow:0 2px 6px #000}
+#tt .load{position:absolute;right:4vw;bottom:calc(9vh + 18px);z-index:4;display:flex;align-items:center;gap:12px;font:700 15px Arial;letter-spacing:.16em;text-shadow:0 2px 6px #000}
 #tt .load s{width:22px;height:22px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;animation:ttsp 1s linear infinite;text-decoration:none}
 @keyframes ttsp{to{transform:rotate(360deg)}}
 #tt .pct{position:absolute;left:0;bottom:9vh;height:4px;background:#ffd24a;z-index:4;transition:width .4s}
-#tt .press{position:absolute;left:0;right:0;bottom:calc(9vh + 24px);text-align:center;z-index:4;font:800 16px Manrope,sans-serif;letter-spacing:.3em;display:none;animation:ttbl 1.4s ease-in-out infinite;text-shadow:0 2px 8px #000}
+#tt .press{position:absolute;left:0;right:0;bottom:calc(9vh + 24px);text-align:center;z-index:4;font:700 16px Arial;letter-spacing:.3em;display:none;animation:ttbl 1.4s ease-in-out infinite;text-shadow:0 2px 8px #000}
 @keyframes ttbl{50%{opacity:.35}}
 #tt.ready .press{display:block} #tt.menu .press{display:none}
 #tt .menu{position:absolute;left:5vw;top:15vh;z-index:5;display:none;flex-direction:column;gap:6px;min-width:min(360px,80vw)}
@@ -27,13 +27,13 @@
 #start ~ .attr,body:not(.ingame) .attr{display:none!important}
 #tt.menu .menu{top:calc(9vh + 150px)}
 #tt .menu button{all:unset;cursor:pointer;font-family:Anton,Impact,sans-serif;font-size:min(7vw,36px);letter-spacing:.03em;padding:4px 18px;color:#fff;background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,0));text-shadow:2px 2px 0 #000}
-#tt .menu button small{display:block;font:600 12px Manrope,sans-serif;letter-spacing:.08em;color:rgba(255,255,255,.75);text-shadow:none;margin-top:-2px}
+#tt .menu button small{display:block;font:600 12px Arial;letter-spacing:.08em;color:rgba(255,255,255,.75);text-shadow:none;margin-top:-2px}
 #tt .menu button.sel,#tt .menu button:hover{background:#f4f1ea;color:#111;text-shadow:none} #tt .menu button.sel small,#tt .menu button:hover small{color:#444}
-#tt .menu .q{display:flex;gap:6px;padding:4px 18px} #tt .menu .q span{font:800 12px Manrope,sans-serif;padding:6px 10px;background:rgba(0,0,0,.6);cursor:pointer;letter-spacing:.1em} #tt .menu .q span.on{background:#ffd24a;color:#111}
-#tt .menu input{all:unset;font:700 15px Manrope,sans-serif;padding:8px 18px;background:rgba(0,0,0,.6);border-left:4px solid #ffd24a;color:#fff}
-#tt .help{position:absolute;right:4vw;top:calc(9vh + 20px);z-index:5;max-width:min(420px,44vw);font:600 13px/1.6 Manrope,sans-serif;background:rgba(0,0,0,.6);padding:14px 18px;display:none}
+#tt .menu .q{display:flex;gap:6px;padding:4px 18px} #tt .menu .q span{font:700 12px Arial;padding:6px 10px;background:rgba(0,0,0,.6);cursor:pointer;letter-spacing:.1em} #tt .menu .q span.on{background:#ffd24a;color:#111}
+#tt .menu input{all:unset;font:700 15px Arial;padding:8px 18px;background:rgba(0,0,0,.6);border-left:4px solid #ffd24a;color:#fff}
+#tt .help{position:absolute;right:4vw;top:calc(9vh + 20px);z-index:5;max-width:min(420px,44vw);font:600 13px/1.6 Arial;background:rgba(0,0,0,.6);padding:14px 18px;display:none}
 #tt.menu .help.on{display:block}
-#tt .cr{position:absolute;right:2vw;bottom:2vh;z-index:6;font:500 10px Manrope,sans-serif;color:rgba(255,255,255,.55)}
+#tt .cr{position:absolute;right:2vw;bottom:2vh;z-index:6;font:500 10px Arial;color:rgba(255,255,255,.55)}
 @media (max-width:760px),(max-height:520px){ #tt .logo b{font-size:min(16vw,120px);-webkit-text-stroke:3px #0a0a0a;text-shadow:4px 4px 0 #0a0a0a} #tt.menu .menu{top:calc(9vh + 110px);gap:2px} #tt .menu button{font-size:24px;padding:2px 14px} #tt .help{max-width:52vw;font-size:11px} }
 `; document.head.appendChild(st); })();
 const TT={el:null,i:0,t:0,arts:[],ready:false};

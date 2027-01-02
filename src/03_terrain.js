@@ -91,7 +91,7 @@ function paintGround(ALB_W){
     let s=vmin; const strips=[];
     while(s<vmax){ const w = ar<6000? (vmax-vmin+1) : rnd(14,46); strips.push([s,Math.min(vmax,s+w)]); s+=w; }
     a.save(); poly(a,P,pa); a.clip(); m.save(); poly(m,P,pm); m.clip();
-    for(const [s0,s1] of strips){ const crop=wpick(crops);
+    for(const [s0,s1] of strips){ const crop=l.crop||wpick(crops);
       const corners=[[u[0]*umin+v[0]*s0,u[1]*umin+v[1]*s0],[u[0]*umax+v[0]*s0,u[1]*umax+v[1]*s0],[u[0]*umax+v[0]*s1,u[1]*umax+v[1]*s1],[u[0]*umin+v[0]*s1,u[1]*umin+v[1]*s1]];
       const q0=pa(corners[0][0],corners[0][1]);
       const wsz=(crop==='hay'||crop==='stubble')?rnd(9,14):28;
