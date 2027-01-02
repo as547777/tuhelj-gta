@@ -365,3 +365,8 @@ Istraživanje sličnih igara, mjerenja i plan dalje: `ISTRAZIVANJE.md`.
 - `71_feel.js`: raskorak pri nišanjenju, dizanje nišana (`CLIMB`), bljesak, čahure, rupe u zidu, trzaj pogođenog (`hitPose`), okret i zakorak prije udarca (`fistTarget`).
 - `06g_kuce.js`: žljebovi i cijevi, sljemenjaci, zid tamniji uz tlo i pod strehom, prava cigla, stari crijep. Ne troši `RNG`, pa kuće ostaju iste.
 - Provjera gađanja je `gadj3` (traži čist pogled); stara gađa s fiksnog mjesta gdje je sad brežuljak.
+
+## Boks po snimci (2. 1. 2027.)
+- `tools/boks/izvoz.py <mapa s 14_01.bvh>` piše `src/72a_boks_podaci.js`: direkt, križni, kroše, aperkat i gard (CMU, osoba 14), 252 sličice u 34 KB. Izvorne `.bvh` nisu u repou; 13_17 je skinut, ali se ne koristi.
+- `72b_boks.js` zamjenjuje ručnu pozu: trup, kukovi i glava po zakretu, ruke i noge po smjeru kostiju, niže stopalo na tlu. U hodu noge ostaju hodu. Trenutak pogotka je `FIST.hitAt`.
+- Provjera `link2` ovisi o opterećenju računala; uspoređivati uvijek s verzijom bez promjene, istog trena.
