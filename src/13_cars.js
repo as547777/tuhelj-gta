@@ -59,7 +59,7 @@ function poseVehicle(v){ const s=v.st; const fx=-Math.sin(s.yaw), fz=-Math.cos(s
   v.group.position.set(s.x,s.y,s.z); v.group.rotation.set(s.roll,s.yaw+Math.PI/2,s.pitch,'YZX');
   for(const w of v.wheels){ w.spin.rotation.z=-s.spin; if(w.front) w.w.rotation.y=s.steer; } }
 function nearestVehicle(x,z,maxd,any){ let best=null, bd=maxd; for(const v of DRIVE){ if(v.remote&&!any) continue; const d=Math.hypot(v.st.x-x,v.st.z-z)-v.len*0.35; if(d<bd){ bd=d; best=v; } } return best; }
-function enterCar(v){ if(!v||v.remote) return; PLAYER.driving=v; v.drivenByMe=true; CARCAM.orbit=0; CARCAM.t=0; document.body.classList.add('driving'); UI.toast(v.truck?'Vatrogasno vozilo — sretno!':(GAME.touch?'Krug: volan i gas · Izađi dolje desno':'W/S gas i kočnica · A/D volan · Space ručna · E izlaz')); }
+function enterCar(v){ if(!v||v.remote) return; PLAYER.driving=v; v.drivenByMe=true; CARCAM.orbit=CARCAM.ot=0; CARCAM.t=0; document.body.classList.add('driving'); UI.toast(v.truck?'Vatrogasno vozilo — sretno!':(GAME.touch?'Krug: volan i gas · Izađi dolje desno':'W/S gas i kočnica · A/D volan · Space ručna · E izlaz')); }
 function exitCar(){ const v=PLAYER.driving; if(!v) return; if(v.exterior) for(const m of v.exterior) m.visible=true; if(v.interior) v.interior.visible=false; if(GAME.camera.fov!==72){ GAME.camera.fov=72; GAME.camera.updateProjectionMatrix(); } const s=v.st; const rx=Math.cos(s.yaw), rz=-Math.sin(s.yaw); let px=s.x-rx*(v.wid/2+0.9), pz=s.z-rz*(v.wid/2+0.9); if(BHASH.hit(px,pz,0.4)){ px=s.x+rx*(v.wid/2+0.9); pz=s.z+rz*(v.wid/2+0.9); }
   PLAYER.pos.set(px,groundAt(px,pz),pz); PLAYER.vel.set(0,0,0); PLAYER.yaw=s.yaw; PLAYER.pitch=0; v.drivenByMe=false; v.st.v=0; v.parkedBy='me'; PLAYER.driving=null; document.body.classList.remove('driving'); VEG.lastRebuild.set(1e9,0,1e9); if(v.beacon) v.beacon.material.emissiveIntensity=0.2; }
 function updateDriving(dt){ const v=PLAYER.driving; if(!v) return; const s=v.st; const P=v.phys||{maxV:v.truck?24:34,rev:-7,acc:v.truck?5.2:7.5,brake:16,maxSteer:v.truck?0.5:0.62,sv:9};
@@ -77,7 +77,7 @@ function updateDriving(dt){ const v=PLAYER.driving; if(!v) return; const s=v.st;
   s.x=clamp(s.x,M.XMIN-140,M.XMAX+140); s.z=clamp(s.z,M.ZMIN-140,M.ZMAX+140);
   s.spin+=s.v*dt/v.r; poseVehicle(v); if(v.beacon) v.beacon.material.emissiveIntensity=0.4+0.6*(Math.sin(GAME.time*12)>0?1:0);
   PLAYER.pos.set(s.x,s.y,s.z); PLAYER.vel.set(fx*s.v,0,fz*s.v);
-  CARCAM.t+=dt; if(CARCAM.t>1.1){ const q=Math.exp(-dt*2.2*Math.min(1,0.15+Math.abs(s.v)/5)); CARCAM.orbit*=q; CARCAM.pitch=0.12+(CARCAM.pitch-0.12)*q; }
+  CARCAM.t+=dt; if(CARCAM.t>0.9){ const q=Math.exp(-dt*2.4*Math.min(1,0.1+Math.abs(s.v)/5)); CARCAM.ot=(CARCAM.ot||0)*q; CARCAM.pitch=0.12+(CARCAM.pitch-0.12)*q; }
   const sp=document.getElementById('speedo'); if(sp) sp.textContent=Math.round(Math.abs(s.v)*3.6)+' km/h';
 }
 function carCamera(cam,dt){ const v=PLAYER.driving||PLAYER.riding; const s=v.st;
@@ -95,7 +95,7 @@ function carCamera(cam,dt){ const v=PLAYER.driving||PLAYER.riding; const s=v.st;
   // don't let walls and houses get between the camera and the car
   if(typeof tpsFree==='function'){ const a=new THREE.Vector3(s.x,s.y+1.4*big,s.z), b=new THREE.Vector3(tx,ty,tz); const fr=tpsFree(a,b); if(fr<1){ const q=a.lerp(b,Math.max(0.25,fr-0.05)); tx=q.x; ty=q.y; tz=q.z; } }
   const k=1-Math.exp(-dt*7); if(!CARCAM.init||cam.position.distanceTo(new THREE.Vector3(tx,ty,tz))>40){ cam.position.set(tx,ty,tz); CARCAM.init=true; } else { const kx=1-Math.exp(-dt*22); cam.position.x+=(tx-cam.position.x)*kx; cam.position.y+=(ty-cam.position.y)*k; cam.position.z+=(tz-cam.position.z)*kx; } /* horizontal follow is tight (no lag at speed), height stays soft */
-  const la=Math.min(4,Math.abs(s.v||0)*0.15); cam.lookAt(s.x-Math.sin(s.yaw)*la,s.y+1.2*big,s.z-Math.cos(s.yaw)*la); }
+  const la=Math.min(4,Math.abs(s.v||0)*0.15); const lk=la*Math.max(0,Math.cos(CARCAM.orbit)); cam.lookAt(s.x+fx*lk,s.y+1.2*big,s.z+fz*lk); /* along the camera's own line, so looking round does not swing the picture */ }
 function clusterTex(){ const c=cvs(512,200), g=c.getContext('2d'); g.fillStyle='#0b0c0e'; g.fillRect(0,0,512,200);
   const dial=(cx,max,step,lab)=>{ g.strokeStyle='#d9dde2'; g.lineWidth=3; g.beginPath(); g.arc(cx,100,82,Math.PI*0.75,Math.PI*2.25); g.stroke(); g.fillStyle='#e8ebee'; g.font='600 15px Manrope, Arial'; g.textAlign='center';
     for(let k=0;k<=max;k+=step){ const a=Math.PI*0.75+(k/max)*Math.PI*1.5; g.fillRect(0,0,0,0); g.beginPath(); g.moveTo(cx+Math.cos(a)*82,100+Math.sin(a)*82); g.lineTo(cx+Math.cos(a)*70,100+Math.sin(a)*70); g.stroke(); g.fillText(String(k),cx+Math.cos(a)*56,106+Math.sin(a)*56); }
@@ -179,7 +179,7 @@ function buildCars(scene){
   let nd=0;
   for(const [x,z,a,tag] of spots){ const type=wpick([['hatch',38],['sedan',25],['suv',21],['van',10],['sport2',6]]); const col=wpick(PAINTS);
     if(tag==='drive' && nd<8){ const v=makeCarGroup(type,col); placeVehicle(scene,v,x,z,Math.atan2(-Math.cos(a),-Math.sin(a))); nd++; continue; }
-    const y=groundAt(x,z); q.setFromAxisAngle(up,-a); m4.compose(new THREE.Vector3(x,y,z),q,new THREE.Vector3(1,1,1)); const C=colJ(lin(col),0.12);
+    const ca=Math.cos(a), sa=Math.sin(a), hF=groundAt(x+ca*1.28,z+sa*1.28), hB=groundAt(x-ca*1.28,z-sa*1.28), hL=groundAt(x+sa*0.72,z-ca*0.72), hR=groundAt(x-sa*0.72,z+ca*0.72); const y=(hF+hB+hL+hR)/4; /* all four wheels on the ground, leaning with the slope like the cars that drive */ q.setFromEuler(new THREE.Euler(Math.atan2(hL-hR,1.44),-a,Math.atan2(hF-hB,2.56),'YZX')); m4.compose(new THREE.Vector3(x,y,z),q,new THREE.Vector3(1,1,1)); const C=colJ(lin(col),0.12);
     const rec={x,z,a,type:typeof rcPick==='function'?rcPick(type,x,z):type,C,r:{}}; const mark=()=>{ for(const k in G) if(G[k]) rec.r[k]=[G[k].count]; }, done=()=>{ for(const k in G) if(G[k]){ if(!rec.r[k]) rec.r[k]=[0]; rec.r[k][1]=G[k].count; } }; mark(); PARKED.list.push(rec);
     { const Q=(typeof appendQCarStatic==='function')?appendQCarStatic(G,rec.type,m4,C):null; if(Q){ done(); rec.col=addCollider(x,z,a,Q.len,Q.wid,y-1,y+2); continue; } }
     const Gd=carGeos(CAR_SPECS[type]?type:'sedan');
@@ -218,10 +218,10 @@ function freeSpot(v){ const s=v.st; const fx=-Math.sin(s.yaw), fz=-Math.cos(s.ya
 
 function seatsOf(v){ return (v.formula||v.bike)?1:v.truck?6:5; }
 function riders(v){ let n=0; for(const R of NET.remotes.values()) if(R.pa===v.idx) n++; return n; }
-function enterAsPassenger(v){ if(!v) return; if(1+riders(v)>=seatsOf(v)){ UI.toast('Auto je puno'); return; } PLAYER.riding=v; CARCAM.orbit=0; CARCAM.init=false; document.body.classList.add('driving'); UI.toast('Sjedio si kao suvozač — E ili Izađi za izlaz'); }
+function enterAsPassenger(v){ if(!v) return; if(1+riders(v)>=seatsOf(v)){ UI.toast('Auto je puno'); return; } PLAYER.riding=v; CARCAM.orbit=CARCAM.ot=0; CARCAM.init=false; document.body.classList.add('driving'); UI.toast('Sjedio si kao suvozač — E ili Izađi za izlaz'); }
 function exitRide(){ const v=PLAYER.riding; if(!v) return; if(v.exterior) for(const m of v.exterior) m.visible=true; if(v.interior) v.interior.visible=false; if(GAME.camera.fov!==72){ GAME.camera.fov=72; GAME.camera.updateProjectionMatrix(); } const s=v.st; const rx=Math.cos(s.yaw), rz=-Math.sin(s.yaw); let px=s.x+rx*(v.wid/2+0.9), pz=s.z+rz*(v.wid/2+0.9); if(BHASH.hit(px,pz,0.4)){ px=s.x-rx*(v.wid/2+0.9); pz=s.z-rz*(v.wid/2+0.9); }
   PLAYER.pos.set(px,groundAt(px,pz),pz); PLAYER.vel.set(0,0,0); PLAYER.yaw=s.yaw; PLAYER.riding=null; document.body.classList.remove('driving'); VEG.lastRebuild.set(1e9,0,1e9); }
-function updateRiding(dt){ const v=PLAYER.riding; if(!v) return; const s=v.st; PLAYER.pos.set(s.x,s.y,s.z); CARCAM.t+=dt; if(CARCAM.t>1.4) CARCAM.orbit*=Math.exp(-dt*2.5); const sp=document.getElementById('speedo'); if(sp) sp.textContent=Math.round(Math.abs(s.v||0)*3.6)+' km/h'; }
+function updateRiding(dt){ const v=PLAYER.riding; if(!v) return; const s=v.st; PLAYER.pos.set(s.x,s.y,s.z); CARCAM.t+=dt; if(CARCAM.t>1.4) CARCAM.ot=(CARCAM.ot||0)*Math.exp(-dt*2.5); const sp=document.getElementById('speedo'); if(sp) sp.textContent=Math.round(Math.abs(s.v||0)*3.6)+' km/h'; }
 function useCarKey(){ if(gtaUse()) return; if(PLAYER.driving){ exitCar(); return; } if(PLAYER.riding){ exitRide(); return; } if(COMBAT.dead) return; let v=nearestVehicle(PLAYER.pos.x,PLAYER.pos.z,3.4,true); if(!v){ const g=grabbableCar(PLAYER.pos.x,PLAYER.pos.z,3.4); if(g) v=carjack(g); } if(!v){ if(nearValentina()) openDrinks('valentina'); else if(nearBar()) openDrinks(); else if(nearPoker()) pkOpen(); return; } COMBAT.armed=false; document.body.classList.remove('armed'); if(v.remote) enterAsPassenger(v); else { enterCar(v); if(COMBAT.bac>0.5) setTimeout(()=>UI.toast('Pijan si — bolje ne voziti! 🚫🍺'),900); } }
 
 function makeFormula(){ const g=new THREE.Group(); const M=(c,m=0.4,r=0.35)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r}); const red=M(0xc8161d,0.5,0.28), wht=M(0xf4f2ea,0.3,0.4), blk=M(0x151618,0.3,0.6), crb=M(0x2a2c30,0.4,0.5);

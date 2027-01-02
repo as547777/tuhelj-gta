@@ -34,10 +34,12 @@ const NOHEDGE=[]; function noHedge(x,z){ for(const c of NOHEDGE) if(Math.hypot(x
 const yieldFrame = ()=>new Promise(r=>{ let d=false; const go=()=>{ if(!d){ d=true; r(); } }; requestAnimationFrame(go); setTimeout(go,60); }); // timeout too: keeps loading in a background tab
 
 /* Geometry builder (non-indexed, flat normals, auto winding) */
+const GB_0=new Float32Array(0), GB_0B=new Int8Array(0);
 class GB {
-  constructor(){ this.p=[]; this.n=[]; this.uv=[]; this.c=[]; }
-  get count(){ return this.p.length/3; }
-  _v(P,N,U,C){ this.p.push(P[0],P[1],P[2]); this.n.push(N[0],N[1],N[2]); this.uv.push(U[0],U[1]); this.c.push(C.r,C.g,C.b); }
+  constructor(){ this.N=0; this.cap=0; this.p=this.uv=this.c=GB_0; this.n=GB_0B; } /* typed arrays from the start: plain arrays took 88 bytes a point and phones ran out of memory while loading */
+  _grow(){ const m=this.cap=this.cap?Math.ceil(this.cap*(this.cap>60000?1.35:2)):96, g=(a,T,k)=>{ const b=new T(m*k); b.set(a); return b; }; this.p=g(this.p,Float32Array,3); this.n=g(this.n,Int8Array,4); this.uv=g(this.uv,Float32Array,2); this.c=g(this.c,Float32Array,3); }
+  get count(){ return this.N; }
+  _v(P,N,U,C){ const i=this.N; if(i>=this.cap) this._grow(); this.N=i+1; const p=this.p,n=this.n,c=this.c,a=i*3,b=i*4; p[a]=P[0]; p[a+1]=P[1]; p[a+2]=P[2]; n[b]=Math.round(N[0]*127); n[b+1]=Math.round(N[1]*127); n[b+2]=Math.round(N[2]*127); this.uv[i*2]=U[0]; this.uv[i*2+1]=U[1]; c[a]=C.r; c[a+1]=C.g; c[a+2]=C.b; }
   tri(a,b,c,ua,ub,uc,C,out){
     let ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2], vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
     let nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx;
@@ -82,12 +84,12 @@ class GB {
   }
   geometry(){
     const g=new THREE.BufferGeometry();
-    g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3));
-    g.setAttribute('normal',new THREE.Float32BufferAttribute(this.n,3));
-    g.setAttribute('uv',new THREE.Float32BufferAttribute(this.uv,2));
-    g.setAttribute('color',new THREE.Float32BufferAttribute(this.c,3));
+    const N=this.N, c=this.c; g.setAttribute('position',new THREE.BufferAttribute(this.p.slice(0,N*3),3)); this.p=GB_0;
+    g.setAttribute('normal',new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(this.n.slice(0,N*4),4),3,0,true)); this.n=GB_0B;
+    g.setAttribute('uv',new THREE.BufferAttribute(this.uv.slice(0,N*2),2)); this.uv=GB_0;
+    { let mx=0; for(let i=0;i<N*3;i++) if(c[i]>mx) mx=c[i]; if(mx<=1){ const q=new Uint16Array(N*4); for(let i=0;i<N;i++){ q[i*4]=c[i*3]*65535+0.5; q[i*4+1]=c[i*3+1]*65535+0.5; q[i*4+2]=c[i*3+2]*65535+0.5; } g.setAttribute('color',new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(q,4),3,0,true)); } else g.setAttribute('color',new THREE.BufferAttribute(c.slice(0,N*3),3)); }
     g.computeBoundingSphere(); g.computeBoundingBox();
-    this._n=this.p.length/3; this.p=[]; this.n=[]; this.uv=[]; this.c=[]; // free the JS arrays: the GPU copy is all we need (phones ran out of memory)
+    this._n=N; this.N=this.cap=0; this.c=GB_0; // free the JS arrays: the GPU copy is all we need (phones ran out of memory)
     return g;
   }
 }

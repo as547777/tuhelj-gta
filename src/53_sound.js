@@ -24,8 +24,8 @@ function engineTick(dt){ if(!sndOk()){ if(SND.eng){ SND.eng.out.gain.value=0; SN
   let rpm=(sp<0.4?850:1100+k*(formula?7500:4200))*(SND.shiftT>0?0.82:1); if(tractor) rpm=700+sp*120; SND.rpm+=(rpm-SND.rpm)*Math.min(1,dt*9);
   const thr=clamp(acc/3,0,1); const cyl=tractor?3:4; const f=SND.rpm/60*cyl/2;
   E.o1.frequency.setTargetAtTime(f,t,0.03); E.o2.frequency.setTargetAtTime(f*0.5,t,0.03); E.o3.frequency.setTargetAtTime(f*2.01,t,0.03);
-  E.lp.frequency.setTargetAtTime(380+f*3.5+thr*1400,t,0.05); E.ng.gain.setTargetAtTime(0.04+thr*0.12,t,0.05); E.nf.frequency.setTargetAtTime(500+f*4,t,0.05);
-  E.out.gain.setTargetAtTime((tractor?0.1:0.075)+thr*0.05+Math.min(0.04,sp*0.0015),t,0.08);
+  E.lp.frequency.setTargetAtTime(380+f*3.5+thr*1400,t,0.05); E.ng.gain.setTargetAtTime(sp<0.5?0.01:0.03+thr*0.1,t,0.05); E.nf.frequency.setTargetAtTime(500+f*4,t,0.05);
+  E.out.gain.setTargetAtTime((tractor?0.07:sp<0.5?0.026:0.045)+thr*0.045+Math.min(0.035,sp*0.0014),t,0.08);
   // tyres: sideways grip used (speed × turn rate) and hard braking
   const yr=Math.abs(angDiffS(v.st.yaw,SND.yaw0===undefined?v.st.yaw:SND.yaw0))/Math.max(dt,1e-3); SND.yaw0=v.st.yaw; const lat=sp*yr; const brake=-acc;
   let sq=0; if(sp>6){ if(lat>8) sq=Math.min(1,(lat-8)/10); if(brake>9) sq=Math.max(sq,Math.min(1,(brake-9)/8)); if(v.hand||(typeof KEYS!=='undefined'&&KEYS&&KEYS.Space)) sq=Math.max(sq,0.6); }

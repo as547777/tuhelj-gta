@@ -3,7 +3,7 @@ const PLAYER={pos:new THREE.Vector3(),vel:new THREE.Vector3(),yaw:0,pitch:0,grou
 /* how strongly the mouse / finger turns the view: Postavke → OSJETLJIVOST */
 const MOUSE={k:1,px:0,t:0}; try{ const m=+localStorage.getItem('tuhelj_mis'); if(m>=0.2&&m<=3) MOUSE.k=m; }catch(e){}
 /* looking round while driving: a nudge of the mouse does nothing, a real move turns the camera, and it comes back by itself */
-function carLook(ax,ay,dead){ const t=performance.now(); if(t-MOUSE.t>350) MOUSE.px=0; MOUSE.t=t; MOUSE.px+=Math.abs(ax)+Math.abs(ay); if(MOUSE.px<dead*0.0011*MOUSE.k&&CARCAM.t>0.35) return; CARCAM.orbit=clamp(CARCAM.orbit-ax,-3.4,3.4); if(CARCAM.first) CARCAM.pitchFP=clamp(CARCAM.pitchFP-ay,-0.5,0.35); else CARCAM.pitch=clamp(CARCAM.pitch+ay,-0.08,0.6); CARCAM.t=0; }
+function carLook(ax,ay,dead){ const t=performance.now(); if(t-MOUSE.t>350) MOUSE.px=0; MOUSE.t=t; MOUSE.px+=ax; /* shaking left and right cancels out */ if(Math.abs(MOUSE.px)+Math.abs(ay)*0.5<dead*0.0022*MOUSE.k&&CARCAM.t>0.35) return; const mv=Math.abs(((PLAYER.driving||PLAYER.riding||{}).st||{}).v||0), g=1.0-0.3*Math.min(1,mv/14); CARCAM.ot=clamp((CARCAM.ot||0)-ax*g,-3.1,3.1); if(CARCAM.first) CARCAM.pitchFP=clamp(CARCAM.pitchFP-ay,-0.5,0.35); else CARCAM.pitch=clamp(CARCAM.pitch+ay*0.6,-0.08,0.6); CARCAM.t=0; }
 const KEYS={}; const TOUCH={mx:0,mz:0,active:false};
 function setupInput(canvas,onLockChange){
   addEventListener('keydown',e=>{ if(e.target&&e.target.tagName==='INPUT') return; KEYS[e.code]=true; if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault(); if(e.code==='KeyE' && PLAYER.enabled && GAME.started && !GAME.paused){ useCarKey(); } if(e.code==='KeyQ' && PLAYER.enabled && GAME.started && !GAME.paused) toggleGun(); { const dg=['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6'].indexOf(e.code); if(dg>=0 && PLAYER.enabled && GAME.started && !GAME.paused) selectSlot(dg); } if(e.code==='KeyR' && GAME.started) reloadGun(); if(e.code==='Escape' && COMBAT.menuOpen) closeDrinks(); if(e.code==='KeyV' && (PLAYER.driving||PLAYER.riding)){ CARCAM.first=!CARCAM.first; CARCAM.init=false; } if(e.code==='KeyF' && PLAYER.enabled && !PLAYER.driving){ toggleFly(); } });
@@ -37,7 +37,7 @@ function updatePlayer(dt){
   const run=(KEYS.ShiftLeft||KEYS.ShiftRight||TOUCH.run)&&OW.stam>1; const cy=Math.cos(P.yaw), sy=Math.sin(P.yaw);
   const wx=fx*cy+fz*sy, wz=-fx*sy+fz*cy;
   if(COMBAT.dead){ fx=0; fz=0; }
-  if(COMBAT.bac>0.45){ const w=Math.sin(GAME.time*1.3)*Math.min(0.6,COMBAT.bac*0.35); if(Math.abs(fx)+Math.abs(fz)>0.1) fx+=w; }
+  if(COMBAT.bac>0.9){ const w=Math.sin(GAME.time*0.9)*Math.min(0.4,(COMBAT.bac-0.8)*0.35); if(Math.abs(fx)+Math.abs(fz)>0.1) fx+=w; }
   if(P.fly){ const sp=run?75:24; const up=((KEYS.Space||TOUCH.up)?1:0)-((KEYS.KeyC||KEYS.ControlLeft||TOUCH.down)?1:0); const cp=Math.cos(P.pitch), spp=Math.sin(P.pitch);
     const fw=[-sy*cp, spp, -cy*cp], rt=[cy,0,-sy]; const tv=new THREE.Vector3((fw[0]*-fz+rt[0]*fx)*sp,(fw[1]*-fz+up*0.7)*sp,(fw[2]*-fz+rt[2]*fx)*sp);
     P.vel.lerp(tv,1-Math.exp(-dt*5)); P.pos.addScaledVector(P.vel,dt); const g=getHeight(P.pos.x,P.pos.z); if(P.pos.y<g+0.3) P.pos.y=g+0.3; if(P.pos.y>g+700) P.pos.y=g+700; }

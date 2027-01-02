@@ -6,10 +6,10 @@ const HOUSE_X={on:false,yb:0,wall:null};
 const GUTCOL=['#6d5b4c','#8b8d8c','#a9653f','#5b4335','#c9c8c2'];
 { const walls0=emitWalls, roof0=emitRoof, house0=emitHouse;
   /* the wall quads are cut into rows, and the vertex colours of the lowest and the highest row are darkened */
-  const shadeRows=(g,from,y0,e)=>{ const n=g.p.length/3; for(let i=from;i<n;i++){ const y=g.p[i*3+1]; const lo=clamp((y0+1.5-y)/1.5,0,1), hi=clamp((y-(e-0.55))/0.55,0,1); const k=(1-0.3*lo*lo)*(y>e+0.02?1:1-0.26*hi*hi); g.c[i*3]*=k; g.c[i*3+1]*=k*(1-0.015*lo); g.c[i*3+2]*=k*(1-0.05*lo); } };
+  const shadeRows=(g,from,y0,e)=>{ const n=g.count; for(let i=from;i<n;i++){ const y=g.p[i*3+1]; const lo=clamp((y0+1.5-y)/1.5,0,1), hi=clamp((y-(e-0.55))/0.55,0,1); const k=(1-0.3*lo*lo)*(y>e+0.02?1:1-0.26*hi*hi); g.c[i*3]*=k; g.c[i*3+1]*=k*(1-0.015*lo); g.c[i*3+2]*=k*(1-0.05*lo); } };
   emitWalls=function(cs,f,ang,hl,hw,yb,e,roof,pitch,C,mat,ext=15,k=0.5,gs){
     if((mat!=='wall'&&mat!=='brick')||e-yb<2) return walls0(cs,f,ang,hl,hw,yb,e,roof,pitch,C,mat,ext,k,gs);
-    const p=f(0,0,0), g=cs.get(mat,p[0],p[2]); const y0=HOUSE_X.on?HOUSE_X.y0:yb+0.9; const from=g.p.length/3;
+    const p=f(0,0,0), g=cs.get(mat,p[0],p[2]); const y0=HOUSE_X.on?HOUSE_X.y0:yb+0.9; const from=g.count;
     const uvS=mat==='wall'?3:2; const rows=[yb,y0+0.05,y0+0.75,y0+1.5,e-0.55,e].filter((y,i,a)=>i===0||i===a.length-1||(y>yb+0.05&&y<e-0.05)).sort((a,b)=>a-b);
     for(let sk=0;sk<4;sk++){ const si=sideInfo(sk,hl,hw), N=worldN(ang,si.n); const L=[si.n[0]*si.d-si.r[0]*si.e, si.n[1]*si.d-si.r[1]*si.e], R=[si.n[0]*si.d+si.r[0]*si.e, si.n[1]*si.d+si.r[1]*si.e];
       for(let i=0;i<rows.length-1;i++){ const a=rows[i], b=rows[i+1]; g.quad(f(L[0],a,L[1]),f(R[0],a,R[1]),f(R[0],b,R[1]),f(L[0],b,L[1]),[0,a/uvS],[si.len/uvS,a/uvS],[si.len/uvS,b/uvS],[0,b/uvS],C,N); } }

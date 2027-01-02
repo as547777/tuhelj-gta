@@ -20,7 +20,9 @@ function fistHit(){ const p=PLAYER.pos, f=PLAYER.yaw; const fx=-Math.sin(f), fz=
   hurtPerson(best.P,22,true); fistSnd(true); try{ const q=best.P.A.group.position; puff(new THREE.Vector3(q.x,q.y+1.4,q.z),0.5,0xcfcfcf); }catch(e){}
   try{ if(!best.P.A.dead) bubble(best.P.A,['Au!','Joj!','Kaj delaš?!','Ti si lud!'][Math.floor(Math.random()*4)],1.6); }catch(e){}
   try{ if(typeof crimeEvent==='function'&&Math.random()<0.35&&!best.P.crew) crimeEvent(p.x,p.z,1); }catch(e){} }
-function fistTick(dt){ FIST.cd=Math.max(0,FIST.cd-dt); FIST.stance=Math.max(0,(FIST.stance||0)-dt); if(COMBAT.armed||PLAYER.driving) FIST.stance=0; if(FIST.t<0) return; FIST.t+=dt; FIST.stance=2.5; if(!FIST.hitDone&&FIST.t>(FIST.hitAt||FIST.dur*0.42)){ FIST.hitDone=true; fistHit(); COMBAT.recoil=Math.max(COMBAT.recoil,0.035); } if(FIST.t>FIST.dur) FIST.t=-1; }
+/* fists stay up only while there is someone to fight */
+function fistNear(){ const p=PLAYER.pos; for(const P of allPeople()){ const A=P.A; if(!A||A.dead||!A.group.visible||A===ME_AV) continue; const q=A.group.position; if(Math.abs(q.x-p.x)<3.5&&Math.abs(q.z-p.z)<3.5) return true; } return false; }
+function fistTick(dt){ FIST.cd=Math.max(0,FIST.cd-dt); FIST.stance=Math.max(0,(FIST.stance||0)-dt); if(COMBAT.armed||PLAYER.driving) FIST.stance=0; if(FIST.t<0) return; FIST.t+=dt; FIST.stance=Math.max(FIST.stance,fistNear()?2.5:0.7); if(!FIST.hitDone&&FIST.t>(FIST.hitAt||FIST.dur*0.42)){ FIST.hitDone=true; fistHit(); COMBAT.recoil=Math.max(COMBAT.recoil,0.035); } if(FIST.t>FIST.dur) FIST.t=-1; }
 // rotate a bone about an axis given in the avatar's own space (X sideways, Y up, Z forward)
 const _fxa=new THREE.Vector3(), _fxq=new THREE.Quaternion(), _fxr=new THREE.Quaternion(), _fxp=new THREE.Quaternion(), FX_X=new THREE.Vector3(1,0,0), FX_Y=new THREE.Vector3(0,1,0), FX_Z=new THREE.Vector3(0,0,1);
 function boneRotA(root,bone,ax,ang){ if(!bone||!bone.parent||!ang) return; bone.parent.updateWorldMatrix(true,false); root.getWorldQuaternion(_fxr); bone.parent.getWorldQuaternion(_fxp); _fxa.copy(ax).applyQuaternion(_fxr).applyQuaternion(_fxp.invert()).normalize(); _fxq.setFromAxisAngle(_fxa,ang); bone.quaternion.premultiply(_fxq); }
@@ -50,7 +52,9 @@ function fistPose(){ if(!ME_AV||!ME_AV.real||!ME_AV.real.m.visible) return; cons
 { const _fg=fireGun; fireGun=function(){ if(!COMBAT.armed){ punch(); return; } return _fg(); }; }
 { const _tl=tpsLate; tpsLate=function(){ _tl(); try{ fistPose(); }catch(e){} }; }
 { const _ct=combatTick; combatTick=function(dt){ _ct(dt); try{ fistTick(dt); }catch(e){} }; }
-document.addEventListener('mousedown',e=>{ if(e.button!==0||COMBAT.armed) return; const cv=GAME.renderer&&GAME.renderer.domElement; if(!(document.pointerLockElement===cv||GAME.dragLook)) return; punch(); });
+document.addEventListener('mousedown',e=>{ if(e.button!==0||COMBAT.armed) return; const cv=GAME.renderer&&GAME.renderer.domElement; if(document.pointerLockElement===cv){ punch(); return; } if(GAME.dragLook&&e.target===cv) FIST.dl={x:e.clientX,y:e.clientY,t:performance.now()}; });
+/* where the mouse is held to look round, only a short click without moving is a punch */
+document.addEventListener('mouseup',e=>{ const d=FIST.dl; FIST.dl=null; if(!d||e.button!==0||COMBAT.armed||performance.now()-d.t>230||Math.hypot(e.clientX-d.x,e.clientY-d.y)>5) return; punch(); });
 // phone: with no gun the red button becomes a fist
 (function(){ const st=document.createElement('style'); st.textContent=`body.touch.ingame:not(.armed):not(.driving):not(.flying) #firebtn{display:flex!important;background:rgba(200,120,40,.55)!important}
 body.touch:not(.armed) #firebtn svg{display:none} body.touch:not(.armed) #firebtn::after{content:"✊";font-size:38px;line-height:1}`; document.head.appendChild(st); })();
